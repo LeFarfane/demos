@@ -1,0 +1,433 @@
+---
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    reproducir: '▶ Reproducir llamada',
+    reiniciar: 'Reiniciar',
+    bloque: 'Bloque de audio',
+    velocidad: 'Velocidad',
+    dice: 'Lo que se dice',
+    diceSub: 'Audio de la llamada: inventada y en inglés, como en el trabajo real.',
+    imprime: 'Lo que imprime la herramienta',
+    imprimeSub: 'Salida en consola con la hora de cada fragmento. «…» marca una frase que quedó partida.',
+    progreso: 'Avance de la llamada',
+  },
+  en: {
+    reproducir: '▶ Play call',
+    reiniciar: 'Restart',
+    bloque: 'Audio block',
+    velocidad: 'Speed',
+    dice: 'What is said',
+    diceSub: 'The call audio: invented, in English, as in the real work.',
+    imprime: 'What the tool prints',
+    imprimeSub: 'Console output with each fragment’s timestamp. "…" marks a sentence that got split.',
+    progreso: 'Call progress',
+  },
+}[lang];
+---
+
+<div class="demo demo-transcriptor" data-demo-transcriptor data-lang={lang}>
+  <div class="demo__barra">
+    <div class="controles-t">
+      <button type="button" class="accion accion--principal" data-play>{t.reproducir}</button>
+      <button type="button" class="accion" data-reiniciar>{t.reiniciar}</button>
+    </div>
+    <div class="filtros">
+      <span class="filtros__etq">{t.bloque}</span>
+      <div class="segmentado" role="group" aria-label={t.bloque}>
+        <button type="button" aria-pressed="true" data-bloque="0.5">0.5 s</button>
+        <button type="button" aria-pressed="false" data-bloque="1">1 s</button>
+        <button type="button" aria-pressed="false" data-bloque="2">2 s</button>
+        <button type="button" aria-pressed="false" data-bloque="4">4 s</button>
+      </div>
+      <span class="filtros__etq">{t.velocidad}</span>
+      <div class="segmentado" role="group" aria-label={t.velocidad}>
+        <button type="button" aria-pressed="true" data-velocidad="1">×1</button>
+        <button type="button" aria-pressed="false" data-velocidad="2">×2</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="progreso" role="progressbar" aria-label={t.progreso} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progreso>
+    <div class="progreso__pista"><div class="progreso__barra" data-barra></div></div>
+    <span class="progreso__tiempo" data-tiempo>0:00</span>
+  </div>
+
+  <div class="rejilla-2">
+    <section class="panel-t">
+      <h3>{t.dice}<span>{t.diceSub}</span></h3>
+      <ol class="dialogo" data-dialogo lang="en"></ol>
+    </section>
+    <section class="panel-t">
+      <h3>{t.imprime}<span>{t.imprimeSub}</span></h3>
+      <pre class="terminal" data-terminal lang="en"></pre>
+    </section>
+  </div>
+
+  <div class="cifras" data-metricas></div>
+</div>
+
+<style is:global>
+  .controles-t {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .progreso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progreso__pista {
+    flex: 1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--surface-3);
+  }
+
+  .progreso__barra {
+    width: 0;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .progreso__tiempo {
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-t {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .panel-t h3 {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    font-weight: 620;
+  }
+
+  .panel-t h3 span {
+    color: var(--ink-2);
+    font-size: 0.76rem;
+    font-weight: 400;
+  }
+
+  .dialogo {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    height: 300px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .dialogo li {
+    padding-left: 10px;
+    border-left: 2px solid transparent;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .dialogo li.hablando {
+    border-left-color: var(--accent);
+  }
+
+  .dialogo .quien {
+    display: block;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .terminal {
+    height: 300px;
+    margin: 0;
+    padding: 12px 14px;
+    overflow-y: auto;
+    border-radius: 8px;
+    background: #141413;
+    color: #e8e7e1;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .terminal .ts {
+    color: #86b6ef;
+  }
+
+  .terminal__linea.rota::after {
+    content: ' …';
+    color: #eda100;
+  }
+
+  .terminal__espera {
+    color: #9a988f;
+  }
+
+  .terminal .cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 1.05em;
+    margin-left: 2px;
+    background: #e8e7e1;
+    vertical-align: text-bottom;
+    animation: parpadeo 1s steps(1) infinite;
+  }
+
+  @keyframes parpadeo {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .terminal .cursor {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/transcripcion.json';
+  import { html } from '../../lib/graficas';
+
+  type Palabra = { p: string; t: number; ui: number; ultima: boolean };
+  type Linea = { imprime: number; texto: string; latencias: number[]; rompe: boolean };
+  type Quien = 'nurse' | 'patient';
+
+  const RELOJ_BASE = 10 * 3600 + 32 * 60 + 5; // la llamada empieza a las 10:32:05
+
+  const TEXTOS = {
+    es: {
+      hablantes: { nurse: 'Enfermera', patient: 'Paciente' } as Record<Quien, string>,
+      reproducir: '▶ Reproducir llamada',
+      pausar: '❚❚ Pausar',
+      repetir: '↺ Repetir',
+      escuchando: 'Escuchando…',
+      latencia: 'Latencia media',
+      latenciaSub: 'de que se dice una palabra a que aparece en pantalla',
+      lineas: 'Líneas impresas',
+      lineasSub: 'en toda la llamada',
+      partidas: 'Frases partidas',
+      partidasSub: (n: number) => `de ${n} intervenciones`,
+    },
+    en: {
+      hablantes: { nurse: 'Nurse', patient: 'Patient' } as Record<Quien, string>,
+      reproducir: '▶ Play call',
+      pausar: '❚❚ Pause',
+      repetir: '↺ Replay',
+      escuchando: 'Listening…',
+      latencia: 'Average latency',
+      latenciaSub: 'from a word being said to it appearing on screen',
+      lineas: 'Lines printed',
+      lineasSub: 'across the whole call',
+      partidas: 'Split sentences',
+      partidasSub: (n: number) => `of ${n} turns`,
+    },
+  };
+
+  // Cada palabra recibe un instante dentro de su intervención, repartido parejo.
+  const palabras: Palabra[] = datos.dialogo.flatMap((u, ui) => {
+    const w = u.texto.split(' ');
+    return w.map((p, i) => ({ p, t: u.ini + ((i + 0.5) / w.length) * (u.fin - u.ini), ui, ultima: i === w.length - 1 }));
+  });
+  const finAudio = datos.dialogo[datos.dialogo.length - 1].fin;
+
+  /**
+   * Lo que imprimiría la herramienta con bloques de `B` segundos: cada bloque
+   * se transcribe al cerrarse, más un tiempo de proceso estimado para CPU con
+   * un modelo int8. Los bloques sin voz no imprimen nada (filtro VAD).
+   */
+  function lineasPara(B: number): Linea[] {
+    const proceso = 0.25 + 0.3 * B;
+    const grupos = new Map<number, Palabra[]>();
+    for (const w of palabras) {
+      const k = Math.floor(w.t / B);
+      grupos.set(k, [...(grupos.get(k) ?? []), w]);
+    }
+    return [...grupos.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([k, ws]) => {
+        const imprime = (k + 1) * B + proceso;
+        return { imprime, texto: ws.map((w) => w.p).join(' '), latencias: ws.map((w) => imprime - w.t), rompe: !ws[ws.length - 1].ultima };
+      });
+  }
+
+  function frasesPartidas(B: number) {
+    return datos.dialogo.filter((_, ui) => new Set(palabras.filter((w) => w.ui === ui).map((w) => Math.floor(w.t / B))).size > 1).length;
+  }
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-transcriptor]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const X = TEXTOS[lang];
+    const dec1 = new Intl.NumberFormat(lang === 'es' ? 'es-MX' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    let B = 0.5;
+    let velocidad = 1;
+    let s = 0;
+    let corriendo = false;
+    let anterior = 0;
+    let lineas = lineasPara(B);
+    let duracion = Math.max(...lineas.map((l) => l.imprime)) + 0.4;
+    let dichas = -1;
+    let impresas = -1;
+
+    const play = raiz.querySelector<HTMLButtonElement>('[data-play]')!;
+    const barra = raiz.querySelector<HTMLElement>('[data-barra]')!;
+    const progreso = raiz.querySelector<HTMLElement>('[data-progreso]')!;
+    const tiempo = raiz.querySelector<HTMLElement>('[data-tiempo]')!;
+    const dialogo = raiz.querySelector<HTMLOListElement>('[data-dialogo]')!;
+    const terminal = raiz.querySelector<HTMLElement>('[data-terminal]')!;
+    const metricas = raiz.querySelector<HTMLElement>('[data-metricas]')!;
+
+    const dos = (n: number) => String(n).padStart(2, '0');
+    const relojDe = (seg: number) => {
+      const total = RELOJ_BASE + Math.floor(seg);
+      return `${dos(Math.floor(total / 3600))}:${dos(Math.floor((total % 3600) / 60))}:${dos(total % 60)}`;
+    };
+    const mmss = (seg: number) => `${Math.floor(seg / 60)}:${dos(Math.floor(seg % 60))}`;
+
+    function pintarDialogo() {
+      dialogo.replaceChildren();
+      datos.dialogo.forEach((u, ui) => {
+        const oidas = palabras.filter((w) => w.ui === ui && w.t <= s);
+        if (!oidas.length) return;
+        const li = html('li', s < u.fin ? 'hablando' : '', undefined, dialogo);
+        html('span', 'quien', X.hablantes[u.quien as Quien], li);
+        li.append(document.createTextNode(oidas.map((w) => w.p).join(' ')));
+      });
+      dialogo.scrollTop = dialogo.scrollHeight;
+    }
+
+    function pintarTerminal() {
+      terminal.replaceChildren();
+      const visibles = lineas.filter((l) => l.imprime <= s);
+      if (!visibles.length) {
+        html('span', 'terminal__espera', X.escuchando, terminal);
+        terminal.append('\n');
+      }
+      for (const l of visibles) {
+        const fila = html('span', l.rompe ? 'terminal__linea rota' : 'terminal__linea', undefined, terminal);
+        html('span', 'ts', `[${relojDe(l.imprime)}]`, fila);
+        fila.append(document.createTextNode(` ${l.texto}`));
+        terminal.append('\n');
+      }
+      html('span', 'cursor', '', terminal).setAttribute('aria-hidden', 'true');
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function pintar(forzar = false) {
+      const avance = Math.min(1, s / duracion);
+      barra.style.width = `${avance * 100}%`;
+      progreso.setAttribute('aria-valuenow', String(Math.round(avance * 100)));
+      tiempo.textContent = `${mmss(Math.min(s, finAudio))} / ${mmss(finAudio)}`;
+      const nDichas = palabras.filter((w) => w.t <= s).length;
+      if (forzar || nDichas !== dichas) {
+        dichas = nDichas;
+        pintarDialogo();
+      }
+      const nImpresas = lineas.filter((l) => l.imprime <= s).length;
+      if (forzar || nImpresas !== impresas) {
+        impresas = nImpresas;
+        pintarTerminal();
+      }
+    }
+
+    function cifra(etiqueta: string, valor: string, sub: string) {
+      const c = html('div', 'cifra', undefined, metricas);
+      html('span', 'cifra__etiqueta', etiqueta, c);
+      html('span', 'cifra__valor', valor, c);
+      html('span', 'cifra__delta', sub, c);
+    }
+
+    function pintarMetricas() {
+      metricas.replaceChildren();
+      const latencias = lineas.flatMap((l) => l.latencias);
+      const media = latencias.reduce((a, b) => a + b, 0) / latencias.length;
+      cifra(X.latencia, `${dec1.format(media)} s`, X.latenciaSub);
+      cifra(X.lineas, String(lineas.length), X.lineasSub);
+      cifra(X.partidas, String(frasesPartidas(B)), X.partidasSub(datos.dialogo.length));
+    }
+
+    function cuadro(ahora: number) {
+      if (!corriendo) return;
+      s = Math.min(duracion, s + ((ahora - anterior) / 1000) * velocidad);
+      anterior = ahora;
+      pintar();
+      if (s >= duracion) {
+        corriendo = false;
+        play.textContent = X.repetir;
+        return;
+      }
+      requestAnimationFrame(cuadro);
+    }
+
+    play.addEventListener('click', () => {
+      if (corriendo) {
+        corriendo = false;
+        play.textContent = X.reproducir;
+        return;
+      }
+      if (s >= duracion) s = 0;
+      corriendo = true;
+      play.textContent = X.pausar;
+      anterior = performance.now();
+      requestAnimationFrame(cuadro);
+    });
+
+    raiz.querySelector('[data-reiniciar]')!.addEventListener('click', () => {
+      s = 0;
+      pintar(true);
+      if (!corriendo) play.textContent = X.reproducir;
+    });
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-bloque]').forEach((b, _, todos) =>
+      b.addEventListener('click', () => {
+        todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        // Cambiar el bloque a media llamada recalcula lo impreso hasta ahora.
+        B = Number(b.dataset.bloque);
+        lineas = lineasPara(B);
+        duracion = Math.max(...lineas.map((l) => l.imprime)) + 0.4;
+        pintarMetricas();
+        pintar(true);
+      }),
+    );
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-velocidad]').forEach((b, _, todos) =>
+      b.addEventListener('click', () => {
+        todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        velocidad = Number(b.dataset.velocidad);
+      }),
+    );
+
+    pintarMetricas();
+    pintar(true);
+  }
+</script>

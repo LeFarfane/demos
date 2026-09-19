@@ -1,0 +1,653 @@
+/* =====================================================================
+   Primitivas compartidas por las demos: controles, cifras, tarjetas de
+   gráfica, tooltip, tablas y marcas. Los elementos se crean desde
+   JavaScript, por eso estos estilos son globales y no de componente.
+   ===================================================================== */
+[hidden] {
+  display: none !important;
+}
+
+.demo {
+  display: grid;
+  gap: 16px;
+  padding: clamp(12px, 2.4vw, 22px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+
+.demo__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.demo__nota {
+  color: var(--ink-2);
+  font-size: 0.82rem;
+}
+
+.demo__panel {
+  display: grid;
+  gap: 14px;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.filtros__etq {
+  color: var(--ink-2);
+  font-size: 0.82rem;
+}
+
+.filtros__rango {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.segmentado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.segmentado button {
+  padding: 0.38rem 0.75rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.segmentado button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.segmentado button[aria-pressed='true'],
+.segmentado button[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 560;
+}
+
+.rejilla-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .rejilla-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------------ cifras */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.cifra {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.cifra__etiqueta {
+  color: var(--ink-2);
+  font-size: 0.8rem;
+}
+
+.cifra__valor {
+  font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.cifra__delta {
+  color: var(--ink-2);
+  font-size: 0.76rem;
+}
+
+.delta-bien {
+  color: var(--good-text);
+  font-weight: 600;
+}
+
+.delta-mal {
+  color: var(--bad-text);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------- tarjeta de gráfica */
+.grafica {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.grafica__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+
+.grafica__titulo {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 620;
+}
+
+.grafica__sub {
+  display: block;
+  max-width: 64ch;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.grafica__lienzo {
+  position: relative;
+  min-height: 40px;
+}
+
+.grafica__nota {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+}
+
+.boton-tabla {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boton-tabla:hover {
+  border-color: var(--axis);
+  color: var(--ink);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  list-style: none;
+}
+
+.leyenda__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.muestra {
+  display: inline-block;
+  flex: none;
+}
+
+.muestra--caja {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.muestra--linea {
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.muestra--punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.muestra--hueco {
+  width: 9px;
+  height: 9px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+/* ------------------------------------------------------------ tooltip */
+.tooltip {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  min-width: 160px;
+  max-width: 280px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.tooltip[data-visible='true'] {
+  opacity: 1;
+}
+
+.tooltip__titulo {
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.tooltip__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.tooltip__etq {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-2);
+}
+
+.tooltip__valor {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- tablas */
+.tabla-datos-envoltura {
+  overflow-x: auto;
+}
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.tabla-datos th,
+.tabla-datos td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla-datos th {
+  color: var(--ink-2);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla-datos .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tabla-datos tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* ---------------------------------------------------------------- SVG */
+.svg-grafica {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-sans);
+  touch-action: pan-y;
+}
+
+.svg-grafica:focus {
+  outline: none;
+}
+
+.svg-grafica:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.svg-grafica text {
+  fill: var(--axis-ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-grafica .rejilla line {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.svg-grafica .eje-base {
+  stroke: var(--axis);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.svg-grafica .linea {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.svg-grafica .area {
+  opacity: 0.1;
+}
+
+.svg-grafica .punto-final,
+.svg-grafica .punto-hover {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.svg-grafica .etiqueta-final {
+  fill: var(--ink-2);
+  font-weight: 600;
+}
+
+.svg-grafica .cruz {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  opacity: 0.55;
+  shape-rendering: crispEdges;
+}
+
+.svg-grafica .capa-hover {
+  cursor: crosshair;
+}
+
+.svg-grafica .capa-hover:focus {
+  outline: none;
+}
+
+.svg-grafica .titulo-eje {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+}
+
+.svg-grafica .pd {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.svg-grafica .pd--hueco {
+  fill: var(--surface);
+  stroke-width: 2;
+}
+
+.svg-grafica .pd-resaltado {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.svg-grafica .etiqueta-punto {
+  fill: var(--ink-2);
+  font-size: 10.5px;
+}
+
+.svg-grafica .zona-texto {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.svg-grafica .referencia {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------ mapa de calor */
+.calor {
+  display: grid;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+}
+
+.calor__col {
+  padding-bottom: 2px;
+  color: var(--axis-ink);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.calor__fila {
+  padding-right: 6px;
+  color: var(--ink-2);
+}
+
+.calor__celda {
+  display: block;
+  height: 24px;
+  border-radius: 3px;
+}
+
+.calor__celda:hover,
+.calor__celda:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+
+.calor__celda--cerrado {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.calor-b1 { background: var(--seq-1); }
+.calor-b2 { background: var(--seq-2); }
+.calor-b3 { background: var(--seq-3); }
+.calor-b4 { background: var(--seq-4); }
+.calor-b5 { background: var(--seq-5); }
+.calor-b6 { background: var(--seq-6); }
+.calor-b7 { background: var(--seq-7); }
+
+.calor__escala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 0.74rem;
+}
+
+.calor__tiras {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.calor__tiras span {
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------ barras horizontales */
+.barras {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barras__fila {
+  display: grid;
+  grid-template-columns: var(--ancho-etiqueta, 38%) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 3px 4px;
+  border-radius: 6px;
+}
+
+.barras__fila:hover,
+.barras__fila:focus-visible {
+  outline: none;
+  background: var(--surface-2);
+}
+
+.barras__etiqueta {
+  overflow: hidden;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.barras__pista {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.barras__barra {
+  flex: none;
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+}
+
+.barras__valor {
+  color: var(--ink-2);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.agrupadas {
+  display: grid;
+  gap: 14px;
+}
+
+.agrupadas__titulo {
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------ nivel (status) */
+.nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nivel svg {
+  width: 10px;
+  height: 10px;
+}
+
+.nivel--critico svg { fill: var(--critical); }
+.nivel--alto svg { fill: var(--serious); }
+.nivel--vigilar svg { fill: var(--warning); }
+.nivel--ok svg { fill: var(--good); }
+
+.metrica-estrella {
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.86rem;
+}
+
+.metrica-estrella strong {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------ botones de acción */
+.accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 540;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.accion:hover {
+  border-color: var(--ink-2);
+}
+
+.accion--principal {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.accion--principal:hover {
+  border-color: var(--ink-2);
+  background: var(--ink-2);
+}
+
+.mini-cifras--columna {
+  grid-template-columns: 1fr;
+}

@@ -1,0 +1,77 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import '../styles/demos.css';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import { otroIdioma, type Idioma } from '../i18n/ui';
+import { url } from '../i18n/rutas';
+
+interface Props {
+  lang: Idioma;
+  /** Ruta de esta misma página en el otro idioma. */
+  alternativo: string;
+  titulo?: string;
+  descripcion?: string;
+}
+
+const { lang, alternativo, titulo, descripcion } = Astro.props;
+
+const porOmision = {
+  es: {
+    titulo: 'Eduardo Farfán — Datos, procesos y software',
+    descripcion:
+      'Portafolio de Eduardo Farfán, ingeniero en biotecnología: plataformas de datos, software a la medida y pipelines de análisis, con demos interactivas sobre datos simulados.',
+    saltar: 'Saltar al contenido',
+  },
+  en: {
+    titulo: 'Eduardo Farfán — Data, processes & software',
+    descripcion:
+      'Portfolio of Eduardo Farfán, biotechnology engineer: data platforms, custom software and analysis pipelines, with interactive demos on simulated data.',
+    saltar: 'Skip to content',
+  },
+}[lang];
+
+const tituloFinal = titulo ? `${titulo} · Eduardo Farfán` : porOmision.titulo;
+const desc = descripcion ?? porOmision.descripcion;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const alterna = new URL(alternativo, Astro.site);
+const otro = otroIdioma(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={desc} />
+    <meta name="author" content="Eduardo Farfán" />
+    <link rel="canonical" href={canonica} />
+    <link rel="alternate" hreflang={lang} href={canonica} />
+    <link rel="alternate" hreflang={otro} href={alterna} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
+    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      try {
+        var tema = localStorage.getItem('tema');
+        if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">{porOmision.saltar}</a>
+    <Encabezado lang={lang} alternativo={alternativo} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie lang={lang} alternativo={alternativo} />
+  </body>
+</html>

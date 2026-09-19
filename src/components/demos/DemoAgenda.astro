@@ -1,0 +1,1257 @@
+---
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    nota: 'Martes simulado · 8 médicos · 6 consultorios',
+    reproducir: '▶ Reproducir el día',
+    hora: 'Hora simulada',
+    ir: 'Ir a una hora',
+    restablecer: 'Restablecer',
+    tablero: 'Tablero del día: médicos en columnas, horas en filas',
+    estados: 'Estados de una cita',
+    ahoraMismo: 'Ahora mismo',
+    enSala: 'En sala',
+    vanTarde: 'Van tarde',
+    porCobrar: 'Por cobrar',
+    listaEspera: 'Lista de espera',
+    qrTitulo: 'Llegada por QR',
+    qrTexto: 'El paciente escanea un cartel en el mostrador y teclea su teléfono en su propio celular. Pruébalo: la llegada aparece en el tablero.',
+    qrNota: 'Se piden los 10 dígitos —no los últimos 4— y una cita cancelada responde igual que un número inexistente: nadie puede adivinar quién viene hoy.',
+    qrEtiqueta: 'Teléfono a 10 dígitos',
+    qrBoton: 'Llegué',
+    qrProbar: 'Usar un número de hoy',
+    pantalla: 'Registro de llegada',
+  },
+  en: {
+    nota: 'Simulated Tuesday · 8 physicians · 6 rooms',
+    reproducir: '▶ Play the day',
+    hora: 'Simulated time',
+    ir: 'Jump to a time',
+    restablecer: 'Reset',
+    tablero: 'The day’s board: physicians in columns, hours in rows',
+    estados: 'Appointment states',
+    ahoraMismo: 'Right now',
+    enSala: 'Waiting room',
+    vanTarde: 'Running late',
+    porCobrar: 'Payment pending',
+    listaEspera: 'Wait list',
+    qrTitulo: 'QR check-in',
+    qrTexto: 'The patient scans a poster at the front desk and types their phone number on their own phone. Try it: the arrival shows up on the board.',
+    qrNota: 'It asks for all 10 digits —not the last 4— and a cancelled appointment answers exactly like a number that doesn’t exist: nobody can guess who is coming today.',
+    qrEtiqueta: '10-digit phone number',
+    qrBoton: 'I’m here',
+    qrProbar: 'Use one of today’s numbers',
+    pantalla: 'Arrival check-in',
+  },
+}[lang];
+---
+
+<div class="demo demo-agenda" data-demo-agenda data-lang={lang}>
+  <div class="agenda-controles">
+    <button type="button" class="accion accion--principal" data-play>{t.reproducir}</button>
+    <input type="range" class="agenda-slider" data-slider min="480" max="1200" step="1" value="700" aria-label={t.hora} />
+    <output class="agenda-reloj" data-reloj>11:40</output>
+    <div class="segmentado" role="group" aria-label={t.ir}>
+      <button type="button" data-ir="570">9:30</button>
+      <button type="button" data-ir="750">12:30</button>
+      <button type="button" data-ir="1050">17:30</button>
+    </div>
+    <button type="button" class="accion" data-restablecer>{t.restablecer}</button>
+    <p class="demo__nota agenda-nota">{t.nota}</p>
+  </div>
+
+  <ul class="agenda-leyenda" data-leyenda-estados aria-label={t.estados}></ul>
+
+  <div class="agenda-cuerpo">
+    <div class="tablero" data-tablero role="region" aria-label={t.tablero} tabindex="0"></div>
+    <aside class="agenda-riel">
+      <section class="riel-tarjeta" data-detalle></section>
+      <section class="riel-tarjeta">
+        <h3 class="riel-titulo">{t.ahoraMismo}</h3>
+        <div class="riel-grupo">
+          <h4>{t.enSala} <span data-cuenta="sala"></span></h4>
+          <ul class="riel-lista" data-riel="sala"></ul>
+        </div>
+        <div class="riel-grupo">
+          <h4>{t.vanTarde} <span data-cuenta="tarde"></span></h4>
+          <ul class="riel-lista" data-riel="tarde"></ul>
+        </div>
+        <div class="riel-grupo">
+          <h4>{t.porCobrar} <span data-cuenta="cobrar"></span></h4>
+          <ul class="riel-lista" data-riel="cobrar"></ul>
+        </div>
+      </section>
+      <section class="riel-tarjeta">
+        <h3 class="riel-titulo">{t.listaEspera}</h3>
+        <ul class="riel-lista" data-espera></ul>
+      </section>
+    </aside>
+  </div>
+
+  <div class="qr-demo">
+    <div class="qr-demo__texto">
+      <h3>{t.qrTitulo}</h3>
+      <p>{t.qrTexto}</p>
+      <p class="qr-demo__nota">{t.qrNota}</p>
+    </div>
+    <form class="telefono" data-qr novalidate>
+      <p class="telefono__marca">{t.pantalla}</p>
+      <label for={`qr-${lang}`}>{t.qrEtiqueta}</label>
+      <input id={`qr-${lang}`} data-qr-input inputmode="numeric" autocomplete="off" placeholder="442 000 0000" maxlength="16" />
+      <div class="telefono__acciones">
+        <button type="submit" class="accion accion--principal">{t.qrBoton}</button>
+        <button type="button" class="accion" data-qr-probar>{t.qrProbar}</button>
+      </div>
+      <div class="telefono__mensaje" data-qr-mensaje aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<style is:global>
+  .demo-agenda .e-futura { --c: var(--est-futura); --c-bg: var(--est-futura-bg); }
+  .demo-agenda .e-confirmada { --c: var(--est-confirmada); --c-bg: var(--est-confirmada-bg); }
+  .demo-agenda .e-tarde { --c: var(--est-tarde); --c-bg: var(--est-tarde-bg); }
+  .demo-agenda .e-en_sala { --c: var(--est-sala); --c-bg: var(--est-sala-bg); }
+  .demo-agenda .e-en_consulta { --c: var(--est-consulta); --c-bg: var(--est-consulta-bg); }
+  .demo-agenda .e-atendida { --c: var(--est-atendida); --c-bg: var(--est-atendida-bg); }
+  .demo-agenda .e-no_asistio { --c: var(--est-noasistio); --c-bg: var(--est-noasistio-bg); }
+  .demo-agenda .e-cancelada { --c: var(--est-cancelada); --c-bg: var(--est-cancelada-bg); }
+
+  .agenda-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .agenda-slider {
+    flex: 1 1 200px;
+    min-width: 150px;
+    accent-color: var(--accent);
+  }
+
+  .agenda-reloj {
+    min-width: 5.4ch;
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .agenda-nota {
+    flex-basis: 100%;
+  }
+
+  .agenda-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .estado-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink-2);
+    font-size: 0.76rem;
+  }
+
+  .estado-chip i {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 3px;
+    border-left: 3px solid var(--c);
+    border-radius: 4px;
+    background: var(--c-bg);
+    color: var(--c);
+    font-size: 0.62rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .agenda-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+    gap: 14px;
+  }
+
+  @media (max-width: 980px) {
+    .agenda-cuerpo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tablero {
+    position: relative;
+    max-height: 620px;
+    overflow: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface);
+    overscroll-behavior: contain;
+  }
+
+  .tablero__cabecera,
+  .tablero__cuerpo {
+    display: grid;
+    grid-template-columns: 56px repeat(var(--cols, 8), minmax(160px, 1fr));
+    min-width: calc(56px + var(--cols, 8) * 160px);
+  }
+
+  .tablero__cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+
+  .tablero__esquina {
+    position: sticky;
+    left: 0;
+    z-index: 7;
+    background: var(--surface);
+  }
+
+  .tablero__cabeza {
+    padding: 8px 10px;
+    border-left: 1px solid var(--hairline);
+    line-height: 1.3;
+  }
+
+  .tablero__cabeza strong {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 620;
+  }
+
+  .tablero__cabeza span {
+    display: block;
+    color: var(--ink-2);
+    font-size: 0.7rem;
+  }
+
+  .tablero__cuerpo {
+    position: relative;
+  }
+
+  .tablero__horas {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    border-right: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+
+  .tablero__hora {
+    position: absolute;
+    right: 8px;
+    transform: translateY(-50%);
+    color: var(--axis-ink);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+
+  .tablero__hora:first-child {
+    transform: translateY(2px);
+  }
+
+  .tablero__col {
+    position: relative;
+    border-left: 1px solid var(--hairline);
+    background: var(--surface-2);
+  }
+
+  .tablero__turno {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+  }
+
+  .tablero__linea {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tablero__ahora {
+    position: absolute;
+    left: 56px;
+    right: 0;
+    z-index: 5;
+    border-top: 2px solid var(--critical);
+    pointer-events: none;
+  }
+
+  .tablero__ahora-etq {
+    position: absolute;
+    left: -54px;
+    top: -10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--critical);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cita {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+    padding: 2px 6px 2px 7px;
+    border: 0;
+    border-left: 3px solid var(--c);
+    border-radius: 5px;
+    background: var(--c-bg);
+    color: var(--ink);
+    font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .cita:hover {
+    box-shadow: inset 0 0 0 1px var(--c);
+  }
+
+  .cita[aria-pressed='true'] {
+    z-index: 2;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .cita:focus-visible {
+    z-index: 2;
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .cita__fila {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .cita__hora {
+    flex: none;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+  }
+
+  .cita__nombre {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .cita__simbolo {
+    flex: none;
+    color: var(--c);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .cita__pago {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid var(--est-atendida);
+    border-radius: 50%;
+    color: var(--est-atendida);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .cita__pago--pagado {
+    background: var(--est-atendida);
+    color: var(--surface);
+  }
+
+  .cita__detalle {
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.66rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .cita--tachada .cita__nombre {
+    color: var(--ink-2);
+    text-decoration: line-through;
+  }
+
+  .agenda-riel {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+  }
+
+  .riel-tarjeta {
+    padding: 12px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .riel-titulo {
+    font-size: 0.92rem;
+    font-weight: 620;
+  }
+
+  .riel-grupo h4 {
+    margin: 12px 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .riel-lista {
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .riel-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 0.78rem;
+    text-align: left;
+  }
+
+  button.riel-item {
+    cursor: pointer;
+  }
+
+  button.riel-item:hover {
+    background: var(--surface-3);
+  }
+
+  .riel-item__nombre {
+    font-weight: 600;
+  }
+
+  .riel-item__dato {
+    color: var(--ink-2);
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .riel-vacio {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .ficha-cita__cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ficha-cita__datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin: 12px 0 0;
+  }
+
+  .ficha-cita__datos dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .ficha-cita__datos dd {
+    margin: 1px 0 0;
+    font-size: 0.8rem;
+  }
+
+  .ficha-cita__sellos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ficha-cita__sellos li {
+    display: grid;
+    gap: 1px;
+    padding: 6px 4px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    text-align: center;
+  }
+
+  .ficha-cita__sellos li.hecho {
+    background: var(--accent-soft);
+  }
+
+  .ficha-cita__sellos span {
+    color: var(--ink-2);
+    font-size: 0.64rem;
+  }
+
+  .ficha-cita__sellos strong {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .ficha-cita__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .accion--texto {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-2);
+    text-decoration: underline;
+  }
+
+  .qr-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+    align-items: center;
+    gap: 16px 28px;
+    padding: 16px 18px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  @media (max-width: 760px) {
+    .qr-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .qr-demo__texto h3 {
+    font-size: 1rem;
+    font-weight: 620;
+  }
+
+  .qr-demo__texto p {
+    margin-top: 6px;
+    color: var(--ink-2);
+    font-size: 0.88rem;
+  }
+
+  .qr-demo__texto .qr-demo__nota {
+    font-size: 0.8rem;
+  }
+
+  .telefono {
+    display: grid;
+    gap: 8px;
+    padding: 18px 16px;
+    border: 1px solid var(--axis);
+    border-radius: 24px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+
+  .telefono__marca {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .telefono label {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .telefono input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--axis);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+  }
+
+  .telefono__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .telefono__mensaje {
+    display: grid;
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+
+  .telefono__pregunta {
+    font-weight: 600;
+  }
+
+  .telefono__listo {
+    color: var(--good-text);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/agenda.json';
+  import { html } from '../../lib/graficas';
+
+  type Guion = { llega: number; entra: number; sale: number; paga: number | null } | { noAsiste: true } | null;
+  type Cita = { id: number; doc: number; pac: string; tel: string; pv: boolean; ini: number; fin: number; est: string; g: Guion };
+  type Visible = 'futura' | 'confirmada' | 'tarde' | 'en_sala' | 'en_consulta' | 'atendida' | 'no_asistio' | 'cancelada';
+  type Sellos = { llega: number | null; entra: number | null; sale: number | null; paga: number | null; estado: 'cancelada' | 'no_asistio' | null };
+  type Manual = Sellos & { confirmada: boolean };
+
+  const citas = datos.citas as unknown as Cita[];
+  const PX = 1.2; // píxeles por minuto
+  const INICIAL = 700; // 11:40
+
+  const ORDEN: Visible[] = ['futura', 'confirmada', 'tarde', 'en_sala', 'en_consulta', 'atendida', 'no_asistio', 'cancelada'];
+  // Sin símbolo a propósito en "sin confirmar": la ausencia del ✓ es la señal.
+  const SIMBOLO: Record<Visible, string> = {
+    futura: '',
+    confirmada: '✓',
+    tarde: '!',
+    en_sala: '◍',
+    en_consulta: '◉',
+    atendida: '✓✓',
+    no_asistio: '✕',
+    cancelada: '⊘',
+  };
+
+  const ESPECIALIDADES_EN: Record<string, string> = {
+    'Medicina interna': 'Internal medicine',
+    Cardiología: 'Cardiology',
+    Pediatría: 'Pediatrics',
+    Dermatología: 'Dermatology',
+    Ginecología: 'Gynecology',
+    Ortopedia: 'Orthopedics',
+    Nutrición: 'Nutrition',
+    Otorrinolaringología: 'ENT',
+  };
+
+  const TEXTOS = {
+    es: {
+      estados: {
+        futura: 'Sin confirmar',
+        confirmada: 'Confirmada',
+        tarde: 'Va tarde',
+        en_sala: 'En sala',
+        en_consulta: 'En consulta',
+        atendida: 'Ya se atendió',
+        no_asistio: 'No asistió',
+        cancelada: 'Canceló',
+      } as Record<Visible, string>,
+      reproducir: '▶ Reproducir el día',
+      pausar: '❚❚ Pausar',
+      cons: 'Cons.',
+      llego: 'llegó',
+      entro: 'entró',
+      salio: 'salió',
+      noAsistio: 'no asistió',
+      cancelo: 'canceló',
+      pagado: 'Pagado',
+      faltaCobrar: 'Falta cobrar',
+      espera: 'espera',
+      min: 'min',
+      nadie: 'Nadie por ahora.',
+      cualquiera: 'Cualquier médico',
+      desde: 'desde',
+      primeraVez: 'Primera vez',
+      subsecuente: 'Subsecuente',
+      ficha: 'Ficha de la cita',
+      tocaCita: 'Toca una cita del tablero para ver su ficha y la siguiente acción.',
+      medico: 'Médico',
+      consultorio: 'Consultorio',
+      horario: 'Horario',
+      tipo: 'Tipo',
+      telefono: 'Teléfono',
+      sellos: ['Llegó', 'Entró', 'Salió', 'Pagó'],
+      acciones: {
+        confirmar: 'Confirmar',
+        llego: 'Llegó',
+        entro: 'Pasó a consulta',
+        termino: 'Terminó',
+        cobrar: 'Cobrar',
+        noAsistio: 'No asistió',
+        cancelo: 'Canceló',
+        deshacer: 'Deshacer cambios',
+      },
+      qrPregunta: (pac: string, h: string, doc: string) => `¿Es usted ${pac}, ${h} con ${doc}?`,
+      qrSi: 'Sí, soy yo',
+      qrNo: 'No soy yo',
+      qrListo: 'Listo. Recepción ya sabe que llegó; tome asiento, por favor.',
+      qrNoEncontrado: 'No encontramos una cita para hoy con ese número. Por favor pase a recepción.',
+      qrDiez: 'Escriba los 10 dígitos de su teléfono.',
+      qrSinCandidatos: 'No hay citas próximas sin llegada. Mueve el reloj del tablero.',
+      qrOtro: 'De acuerdo. Por favor pase a recepción.',
+    },
+    en: {
+      estados: {
+        futura: 'Unconfirmed',
+        confirmada: 'Confirmed',
+        tarde: 'Running late',
+        en_sala: 'Waiting room',
+        en_consulta: 'With doctor',
+        atendida: 'Seen',
+        no_asistio: 'No-show',
+        cancelada: 'Cancelled',
+      } as Record<Visible, string>,
+      reproducir: '▶ Play the day',
+      pausar: '❚❚ Pause',
+      cons: 'Room',
+      llego: 'arrived',
+      entro: 'went in',
+      salio: 'left',
+      noAsistio: 'no-show',
+      cancelo: 'cancelled',
+      pagado: 'Paid',
+      faltaCobrar: 'Payment pending',
+      espera: 'waiting',
+      min: 'min',
+      nadie: 'Nobody right now.',
+      cualquiera: 'Any physician',
+      desde: 'since',
+      primeraVez: 'First visit',
+      subsecuente: 'Follow-up',
+      ficha: 'Appointment details',
+      tocaCita: 'Tap an appointment on the board to see its details and next action.',
+      medico: 'Physician',
+      consultorio: 'Room',
+      horario: 'Time',
+      tipo: 'Type',
+      telefono: 'Phone',
+      sellos: ['Arrived', 'Went in', 'Left', 'Paid'],
+      acciones: {
+        confirmar: 'Confirm',
+        llego: 'Arrived',
+        entro: 'Send in',
+        termino: 'Finished',
+        cobrar: 'Take payment',
+        noAsistio: 'No-show',
+        cancelo: 'Cancelled',
+        deshacer: 'Undo changes',
+      },
+      qrPregunta: (pac: string, h: string, doc: string) => `Are you ${pac}, ${h} with ${doc}?`,
+      qrSi: 'Yes, that’s me',
+      qrNo: 'That’s not me',
+      qrListo: 'All set. The front desk knows you’re here; please take a seat.',
+      qrNoEncontrado: 'We couldn’t find an appointment today for that number. Please go to the front desk.',
+      qrDiez: 'Enter all 10 digits of your phone number.',
+      qrSinCandidatos: 'No upcoming appointments without an arrival. Move the board’s clock.',
+      qrOtro: 'Okay. Please go to the front desk.',
+    },
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-agenda]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const X = TEXTOS[lang];
+    const { apertura, cierre, doctores } = datos;
+    let T = INICIAL;
+    let seleccion: number | null = null;
+    let reloj = 0;
+    const manual = new Map<number, Manual>();
+
+    const dos = (n: number) => String(n).padStart(2, '0');
+    const hora = (min: number) => {
+      const h = Math.floor(min / 60);
+      const m = Math.round(min % 60);
+      if (lang === 'es') return `${h}:${dos(m)}`;
+      return `${((h + 11) % 12) + 1}:${dos(m)} ${h < 12 ? 'am' : 'pm'}`;
+    };
+    const nombreDoc = (i: number) => (lang === 'en' ? doctores[i].nombre.replace(/^Dra\. /, 'Dr. ') : doctores[i].nombre);
+    const docCorto = (i: number) => {
+      const partes = nombreDoc(i).split(' ');
+      return `${partes[0]} ${partes[partes.length - 1]}`;
+    };
+    const especialidad = (i: number) => (lang === 'en' ? (ESPECIALIDADES_EN[doctores[i].esp] ?? doctores[i].esp) : doctores[i].esp);
+    const telefono = (t: string) => `${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6)}`;
+    const telefonoOculto = (t: string) => `${t.slice(0, 3)} ••• ••${t.slice(8)}`;
+    const hasta = (v: number | null | undefined) => (v !== null && v !== undefined && v <= T ? v : null);
+
+    // ------------------------------------------------ estado de cada cita
+    // Réplica de la lógica del sistema real: en la base solo hay un estado y
+    // sellos de hora; lo que se pinta se deriva de eso más el reloj.
+    function sellosGuion(c: Cita): Sellos {
+      const s: Sellos = { llega: null, entra: null, sale: null, paga: null, estado: null };
+      if (c.est === 'cancelada') {
+        s.estado = 'cancelada';
+        return s;
+      }
+      const g = c.g;
+      if (!g) return s;
+      if ('noAsiste' in g) {
+        if (T >= c.ini + 30) s.estado = 'no_asistio';
+        return s;
+      }
+      s.llega = hasta(g.llega);
+      s.entra = hasta(g.entra);
+      s.sale = hasta(g.sale);
+      s.paga = hasta(g.paga);
+      return s;
+    }
+
+    function sellos(c: Cita): Sellos {
+      const m = manual.get(c.id);
+      if (!m) return sellosGuion(c);
+      return { llega: hasta(m.llega), entra: hasta(m.entra), sale: hasta(m.sale), paga: hasta(m.paga), estado: m.estado };
+    }
+
+    const confirmada = (c: Cita) => manual.get(c.id)?.confirmada ?? c.est === 'confirmada';
+
+    function visible(c: Cita, s: Sellos): Visible {
+      if (s.estado === 'cancelada') return 'cancelada';
+      if (s.estado === 'no_asistio') return 'no_asistio';
+      if (s.sale !== null) return 'atendida';
+      if (s.entra !== null) return 'en_consulta';
+      if (s.llega !== null) return 'en_sala';
+      // "Va tarde" no se guarda: es una lectura del reloj.
+      if (T > c.ini) return 'tarde';
+      return confirmada(c) ? 'confirmada' : 'futura';
+    }
+
+    function detalle(v: Visible, c: Cita, s: Sellos) {
+      switch (v) {
+        case 'tarde':
+          return `+${T - c.ini} ${X.min}`;
+        case 'en_sala':
+          return `${X.llego} ${hora(s.llega!)}`;
+        case 'en_consulta':
+          return `${X.entro} ${hora(s.entra!)}`;
+        case 'atendida':
+          return `${X.salio} ${hora(s.sale!)}`;
+        case 'no_asistio':
+          return X.noAsistio;
+        case 'cancelada':
+          return X.cancelo;
+        default:
+          return `${hora(c.ini)}–${hora(c.fin)}`;
+      }
+    }
+
+    /** Pasa una cita a control manual, conservando lo que ya ocurrió según el guion. */
+    function tomar(c: Cita): Manual {
+      let m = manual.get(c.id);
+      if (!m) {
+        m = { ...sellosGuion(c), confirmada: c.est === 'confirmada' };
+        manual.set(c.id, m);
+      }
+      return m;
+    }
+
+    // ---------------------------------------------------------- leyenda
+    const leyenda = raiz.querySelector<HTMLUListElement>('[data-leyenda-estados]')!;
+    for (const v of ORDEN) {
+      const li = html('li', `estado-chip e-${v}`, undefined, leyenda);
+      html('i', '', SIMBOLO[v], li).setAttribute('aria-hidden', 'true');
+      li.append(document.createTextNode(X.estados[v]));
+    }
+
+    // ---------------------------------------------------------- tablero
+    const tablero = raiz.querySelector<HTMLElement>('[data-tablero]')!;
+    tablero.style.setProperty('--cols', String(doctores.length));
+    const cabecera = html('div', 'tablero__cabecera', undefined, tablero);
+    const cuerpo = html('div', 'tablero__cuerpo', undefined, tablero);
+    cuerpo.style.height = `${(cierre - apertura) * PX}px`;
+    html('div', 'tablero__esquina', undefined, cabecera);
+    const horas = html('div', 'tablero__horas', undefined, cuerpo);
+    for (let h = apertura; h < cierre; h += 60) {
+      html('span', 'tablero__hora', hora(h), horas).style.top = `${(h - apertura) * PX}px`;
+    }
+    const columnas = doctores.map((d, i) => {
+      const cab = html('div', 'tablero__cabeza', undefined, cabecera);
+      html('strong', '', nombreDoc(i), cab);
+      html('span', '', `${especialidad(i)} · ${X.cons} ${d.consultorio}`, cab);
+      const col = html('div', 'tablero__col', undefined, cuerpo);
+      for (const [a, b] of d.turnos) {
+        const turno = html('div', 'tablero__turno', undefined, col);
+        turno.style.top = `${(a - apertura) * PX}px`;
+        turno.style.height = `${(b - a) * PX}px`;
+      }
+      for (let h = apertura + 60; h < cierre; h += 60) {
+        html('div', 'tablero__linea', undefined, col).style.top = `${(h - apertura) * PX}px`;
+      }
+      return col;
+    });
+    const ahora = html('div', 'tablero__ahora', undefined, cuerpo);
+    const ahoraEtq = html('span', 'tablero__ahora-etq', '', ahora);
+
+    const bloques = new Map<number, HTMLButtonElement>();
+    for (const c of citas) {
+      const b = html('button', 'cita', undefined, columnas[c.doc]);
+      b.type = 'button';
+      b.style.top = `${(c.ini - apertura) * PX + 1}px`;
+      b.style.height = `${(c.fin - c.ini) * PX - 2}px`;
+      b.addEventListener('click', () => seleccionar(c.id, false));
+      bloques.set(c.id, b);
+    }
+
+    // ------------------------------------------------------------- riel
+    const detalleEl = raiz.querySelector<HTMLElement>('[data-detalle]')!;
+    const riel = {
+      sala: raiz.querySelector<HTMLUListElement>('[data-riel="sala"]')!,
+      tarde: raiz.querySelector<HTMLUListElement>('[data-riel="tarde"]')!,
+      cobrar: raiz.querySelector<HTMLUListElement>('[data-riel="cobrar"]')!,
+    };
+    const cuentas = {
+      sala: raiz.querySelector<HTMLElement>('[data-cuenta="sala"]')!,
+      tarde: raiz.querySelector<HTMLElement>('[data-cuenta="tarde"]')!,
+      cobrar: raiz.querySelector<HTMLElement>('[data-cuenta="cobrar"]')!,
+    };
+    const espera = raiz.querySelector<HTMLUListElement>('[data-espera]')!;
+    for (const e of datos.espera) {
+      const item = html('div', 'riel-item', undefined, html('li', '', undefined, espera));
+      html('span', 'riel-item__nombre', e.pac, item);
+      html('span', 'riel-item__dato', `${e.doc === null ? X.cualquiera : docCorto(e.doc)} · ${X.desde} ${hora(e.desde)}`, item);
+    }
+
+    const firmas = new Map<string, string>();
+    function lista(clave: keyof typeof riel, items: { c: Cita; dato: string }[]) {
+      const firma = items.map((i) => `${i.c.id}:${i.dato}`).join('|');
+      if (firmas.get(clave) === firma) return;
+      firmas.set(clave, firma);
+      const ul = riel[clave];
+      ul.replaceChildren();
+      cuentas[clave].textContent = items.length ? `· ${items.length}` : '';
+      if (!items.length) {
+        html('li', 'riel-vacio', X.nadie, ul);
+        return;
+      }
+      for (const { c, dato } of items) {
+        const b = html('button', 'riel-item', undefined, html('li', '', undefined, ul));
+        b.type = 'button';
+        b.dataset.id = String(c.id);
+        html('span', 'riel-item__nombre', c.pac, b);
+        html('span', 'riel-item__dato', dato, b);
+      }
+    }
+    for (const ul of Object.values(riel)) {
+      ul.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+        if (b) seleccionar(Number(b.dataset.id), true);
+      });
+    }
+
+    // ----------------------------------------------------------- pintar
+    const slider = raiz.querySelector<HTMLInputElement>('[data-slider]')!;
+    const relojEl = raiz.querySelector<HTMLOutputElement>('[data-reloj]')!;
+    let firmaDetalle = '';
+
+    function pintar() {
+      slider.value = String(T);
+      relojEl.textContent = hora(T);
+      const estado = new Map<number, { v: Visible; s: Sellos }>();
+
+      for (const c of citas) {
+        const s = sellos(c);
+        const v = visible(c, s);
+        estado.set(c.id, { v, s });
+        const b = bloques.get(c.id)!;
+        const det = detalle(v, c, s);
+        b.className = `cita e-${v}${v === 'cancelada' || v === 'no_asistio' ? ' cita--tachada' : ''}`;
+        b.setAttribute('aria-pressed', String(seleccion === c.id));
+        b.setAttribute('aria-label', `${hora(c.ini)}, ${c.pac}, ${nombreDoc(c.doc)}. ${X.estados[v]}: ${det}`);
+        b.replaceChildren();
+        const fila = html('span', 'cita__fila', undefined, b);
+        html('span', 'cita__hora', hora(c.ini), fila);
+        html('span', 'cita__nombre', c.pac, fila);
+        // El pago es una insignia encima del estado, no un estado más.
+        if (v === 'en_sala' || v === 'en_consulta' || v === 'atendida') {
+          const pagado = s.paga !== null;
+          html('span', `cita__pago${pagado ? ' cita__pago--pagado' : ''}`, '$', fila).title = pagado ? X.pagado : X.faltaCobrar;
+        }
+        if (SIMBOLO[v]) html('span', 'cita__simbolo', SIMBOLO[v], fila);
+        if ((c.fin - c.ini) * PX >= 32) html('span', 'cita__detalle', det, b);
+      }
+
+      ahora.hidden = T < apertura || T > cierre;
+      ahora.style.top = `${(T - apertura) * PX}px`;
+      ahoraEtq.textContent = hora(T);
+
+      const de = (c: Cita) => estado.get(c.id)!;
+      lista(
+        'sala',
+        citas
+          .filter((c) => de(c).v === 'en_sala')
+          .map((c) => ({ c, minutos: T - de(c).s.llega! }))
+          .sort((a, b) => b.minutos - a.minutos)
+          .map(({ c, minutos }) => ({ c, dato: `${docCorto(c.doc)} · ${X.espera} ${minutos} ${X.min}` })),
+      );
+      lista(
+        'tarde',
+        citas
+          .filter((c) => de(c).v === 'tarde')
+          .sort((a, b) => a.ini - b.ini)
+          .map((c) => ({ c, dato: `${hora(c.ini)} · +${T - c.ini} ${X.min}` })),
+      );
+      lista(
+        'cobrar',
+        citas.filter((c) => de(c).v === 'atendida' && de(c).s.paga === null).map((c) => ({ c, dato: docCorto(c.doc) })),
+      );
+      pintarDetalle(estado);
+    }
+
+    function pintarDetalle(estado: Map<number, { v: Visible; s: Sellos }>) {
+      const c = seleccion === null ? undefined : citas.find((x) => x.id === seleccion);
+      const e = c ? estado.get(c.id)! : undefined;
+      const firma = c && e ? `${c.id}|${e.v}|${e.s.llega}|${e.s.entra}|${e.s.sale}|${e.s.paga}|${manual.has(c.id)}|${e.v === 'tarde' ? T : ''}` : 'vacio';
+      if (firma === firmaDetalle) return;
+      firmaDetalle = firma;
+      detalleEl.replaceChildren();
+
+      if (!c || !e) {
+        html('h3', 'riel-titulo', X.ficha, detalleEl);
+        html('p', 'riel-vacio', X.tocaCita, detalleEl);
+        return;
+      }
+
+      const cab = html('div', 'ficha-cita__cabeza', undefined, detalleEl);
+      html('h3', 'riel-titulo', c.pac, cab);
+      const chip = html('span', `estado-chip e-${e.v}`, undefined, cab);
+      html('i', '', SIMBOLO[e.v], chip).setAttribute('aria-hidden', 'true');
+      chip.append(document.createTextNode(X.estados[e.v]));
+
+      const dl = html('dl', 'ficha-cita__datos', undefined, detalleEl);
+      const dato = (dt: string, dd: string) => {
+        const d = html('div', '', undefined, dl);
+        html('dt', '', dt, d);
+        html('dd', '', dd, d);
+      };
+      dato(X.medico, nombreDoc(c.doc));
+      dato(X.consultorio, String(doctores[c.doc].consultorio));
+      dato(X.horario, `${hora(c.ini)}–${hora(c.fin)}`);
+      dato(X.tipo, c.pv ? X.primeraVez : X.subsecuente);
+      dato(X.telefono, telefonoOculto(c.tel));
+
+      const marcas = html('ol', 'ficha-cita__sellos', undefined, detalleEl);
+      [e.s.llega, e.s.entra, e.s.sale, e.s.paga].forEach((v, i) => {
+        const li = html('li', v === null ? '' : 'hecho', undefined, marcas);
+        html('span', '', X.sellos[i], li);
+        html('strong', '', v === null ? '—' : hora(v), li);
+      });
+
+      const acciones = html('div', 'ficha-cita__acciones', undefined, detalleEl);
+      const boton = (texto: string, aplicar: (m: Manual) => void, principal = false) => {
+        const b = html('button', principal ? 'accion accion--principal' : 'accion', texto, acciones);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          aplicar(tomar(c));
+          firmaDetalle = '';
+          pintar();
+        });
+      };
+      if (e.v === 'futura' || e.v === 'confirmada' || e.v === 'tarde') {
+        boton(
+          X.acciones.llego,
+          (m) => {
+            m.llega = T;
+            m.estado = null;
+          },
+          true,
+        );
+        if (e.v === 'futura') boton(X.acciones.confirmar, (m) => (m.confirmada = true));
+        boton(X.acciones.noAsistio, (m) => (m.estado = 'no_asistio'));
+        boton(X.acciones.cancelo, (m) => (m.estado = 'cancelada'));
+      }
+      if (e.v === 'en_sala') boton(X.acciones.entro, (m) => (m.entra = T), true);
+      if (e.v === 'en_consulta') boton(X.acciones.termino, (m) => (m.sale = T), true);
+      if ((e.v === 'en_sala' || e.v === 'en_consulta' || e.v === 'atendida') && e.s.paga === null) {
+        boton(X.acciones.cobrar, (m) => (m.paga = T), e.v === 'atendida');
+      }
+      if (manual.has(c.id)) {
+        const b = html('button', 'accion accion--texto', X.acciones.deshacer, acciones);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          manual.delete(c.id);
+          firmaDetalle = '';
+          pintar();
+        });
+      }
+    }
+
+    function seleccionar(id: number, desdeRiel: boolean) {
+      seleccion = seleccion === id && !desdeRiel ? null : id;
+      firmaDetalle = '';
+      pintar();
+      if (seleccion === null) return;
+      if (desdeRiel) bloques.get(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      else if (window.matchMedia('(max-width: 980px)').matches) detalleEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    // --------------------------------------------------------- reloj
+    const play = raiz.querySelector<HTMLButtonElement>('[data-play]')!;
+    const objetivo = () => Math.max(0, cabecera.offsetHeight + (T - apertura) * PX - tablero.clientHeight / 3);
+    const centrar = (suave: boolean) => tablero.scrollTo({ top: objetivo(), behavior: suave ? 'smooth' : 'auto' });
+    const seguir = () => {
+      const y = cabecera.offsetHeight + (T - apertura) * PX;
+      if (y < tablero.scrollTop + cabecera.offsetHeight || y > tablero.scrollTop + tablero.clientHeight - 40) centrar(false);
+    };
+    const detener = () => {
+      window.clearInterval(reloj);
+      reloj = 0;
+      play.textContent = X.reproducir;
+    };
+
+    play.addEventListener('click', () => {
+      if (reloj) return detener();
+      if (T >= cierre) T = apertura;
+      play.textContent = X.pausar;
+      reloj = window.setInterval(() => {
+        T = Math.min(cierre, T + 2);
+        pintar();
+        seguir();
+        if (T >= cierre) detener();
+      }, 150);
+    });
+    slider.addEventListener('input', () => {
+      T = Number(slider.value);
+      pintar();
+    });
+    raiz.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => {
+      b.textContent = hora(Number(b.dataset.ir));
+      b.addEventListener('click', () => {
+        detener();
+        T = Number(b.dataset.ir);
+        pintar();
+        centrar(true);
+      });
+    });
+    raiz.querySelector('[data-restablecer]')!.addEventListener('click', () => {
+      detener();
+      manual.clear();
+      seleccion = null;
+      T = INICIAL;
+      firmaDetalle = '';
+      firmas.clear();
+      pintar();
+      centrar(true);
+    });
+
+    // ------------------------------------------------------ llegada QR
+    const form = raiz.querySelector<HTMLFormElement>('[data-qr]')!;
+    const entrada = raiz.querySelector<HTMLInputElement>('[data-qr-input]')!;
+    const mensaje = raiz.querySelector<HTMLElement>('[data-qr-mensaje]')!;
+    const pendientes = () =>
+      citas.filter((c) => {
+        const v = visible(c, sellos(c));
+        return v === 'futura' || v === 'confirmada' || v === 'tarde';
+      });
+
+    raiz.querySelector('[data-qr-probar]')!.addEventListener('click', () => {
+      mensaje.replaceChildren();
+      const candidata = pendientes()
+        .filter((c) => c.ini >= T - 45 && c.ini <= T + 90)
+        .sort((a, b) => Math.abs(a.ini - T) - Math.abs(b.ini - T))[0];
+      if (!candidata) {
+        html('p', '', X.qrSinCandidatos, mensaje);
+        return;
+      }
+      entrada.value = telefono(candidata.tel);
+      entrada.focus();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      mensaje.replaceChildren();
+      const digitos = entrada.value.replace(/\D/g, '');
+      if (digitos.length !== 10) {
+        html('p', '', X.qrDiez, mensaje);
+        return;
+      }
+      // Cancelada, ya registrada o inexistente responden igual: no se revela nada.
+      const c = pendientes()
+        .filter((x) => x.tel === digitos)
+        .sort((a, b) => a.ini - b.ini)[0];
+      if (!c) {
+        html('p', '', X.qrNoEncontrado, mensaje);
+        return;
+      }
+      html('p', 'telefono__pregunta', X.qrPregunta(c.pac, hora(c.ini), docCorto(c.doc)), mensaje);
+      const acciones = html('div', 'telefono__acciones', undefined, mensaje);
+      const si = html('button', 'accion accion--principal', X.qrSi, acciones);
+      const no = html('button', 'accion', X.qrNo, acciones);
+      si.type = 'button';
+      no.type = 'button';
+      si.addEventListener('click', () => {
+        const m = tomar(c);
+        m.llega = T;
+        m.estado = null;
+        seleccion = c.id;
+        firmaDetalle = '';
+        pintar();
+        entrada.value = '';
+        mensaje.replaceChildren();
+        html('p', 'telefono__listo', X.qrListo, mensaje);
+      });
+      no.addEventListener('click', () => {
+        mensaje.replaceChildren();
+        html('p', '', X.qrOtro, mensaje);
+      });
+    });
+
+    pintar();
+    requestAnimationFrame(() => centrar(false));
+  }
+</script>

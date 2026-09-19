@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Caso from '../../components/Caso.astro';
+import { proyectos, type Proyecto } from '../../data/proyectos';
+import { rutaProyecto } from '../../i18n/rutas';
+
+export function getStaticPaths() {
+  return proyectos.map((proyecto) => ({ params: { slug: proyecto.slug.es }, props: { proyecto } }));
+}
+
+type Props = { proyecto: Proyecto };
+const { proyecto } = Astro.props;
+---
+
+<Base lang="es" alternativo={rutaProyecto('en', proyecto.slug.en)} titulo={proyecto.titulo.es} descripcion={proyecto.resumen.es}>
+  <Caso proyecto={proyecto} lang="es" />
+</Base>

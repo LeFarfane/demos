@@ -1,0 +1,27 @@
+---
+import type { Paso } from '../data/proyectos';
+
+interface Props {
+  titulo: string;
+  pasos: Paso[];
+  nota?: string;
+}
+
+const { titulo, pasos, nota } = Astro.props;
+---
+
+<figure class="flujo">
+  <figcaption class="flujo__titulo">{titulo}</figcaption>
+  <ol class="flujo__pasos">
+    {
+      pasos.map((paso, i) => (
+        <li class="flujo__paso">
+          <span class="flujo__num">{paso.etiqueta ?? String(i + 1).padStart(2, '0')}</span>
+          <strong>{paso.titulo}</strong>
+          <span class="flujo__detalle">{paso.detalle}</span>
+        </li>
+      ))
+    }
+  </ol>
+  {nota && <p class="flujo__nota">{nota}</p>}
+</figure>

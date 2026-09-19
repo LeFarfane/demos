@@ -1,0 +1,296 @@
+---
+import type { Idioma } from '../i18n/ui';
+import { perfil, experiencia, formacion, habilidades } from '../data/perfil';
+import { proyectos } from '../data/proyectos';
+import { url } from '../i18n/rutas';
+import TarjetaProyecto from './TarjetaProyecto.astro';
+import AvisoSimulado from './AvisoSimulado.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  es: {
+    ceja: 'Portafolio · 2026',
+    lead: 'Construyo sistemas completos para negocios reales y para investigación: desde entender qué pregunta necesita respuesta hasta dejar corriendo, cada noche y sin supervisión, lo que la responde.',
+    lead2: 'Aquí hay cuatro proyectos. Cada uno trae una demo que puedes usar.',
+    verProyectos: 'Ver proyectos',
+    escribeme: 'Escríbeme',
+    ficha: [
+      ['Ahora', 'Opero dos sistemas en producción para clientes: una plataforma de datos y una agenda médica.'],
+      ['Stack', 'Python · SQL · dbt · Postgres · TypeScript · Docker'],
+      ['Idiomas', 'Español · Inglés C2 · Japonés en curso'],
+    ],
+    base: 'Base',
+    proyectosTitulo: 'Proyectos',
+    proyectosIntro:
+      'Los dos primeros son sistemas en producción para clientes. Sus demos imitan la forma de los datos reales, pero cada número, nombre y producto es simulado: la información de mis clientes se queda en sus sistemas.',
+    otro: {
+      ceja: 'También',
+      titulo: 'Código postal a partir de coordenadas',
+      texto:
+        'Herramienta de línea de comandos en Python, sin dependencias, que obtiene el código postal de miles de coordenadas: Census (ZCTA) en EE. UU. y OpenStreetMap en el resto, con votación entre puntos vecinos cerca de las fronteras y un ritmo que respeta a los servicios públicos.',
+    },
+    enfoqueTitulo: 'Cómo trabajo',
+    enfoqueIntro: 'Lo mismo en un negocio que en un laboratorio: que el número sea correcto, que la decisión quede escrita y que la herramienta se use.',
+    principios: [
+      [
+        'Entender el negocio antes que el código',
+        'La agenda empezó con un documento que dice tanto lo que se necesita como lo que no: sin expediente clínico, sin facturación, sin agendamiento en línea. Ese criterio descartó más de una docena de herramientas comerciales.',
+      ],
+      [
+        'Decisiones por escrito',
+        'Cada decisión no obvia queda registrada con su contexto, las opciones que se consideraron y sus consecuencias. El código demuestra que sé escribir; la bitácora, que sé decidir.',
+      ],
+      [
+        'Privacidad desde el diseño',
+        'Nunca consulto una base en producción: trabajo sobre réplicas con usuarios de solo lectura, guardo el mínimo de datos personales y muestro mi trabajo con datos simulados.',
+      ],
+      [
+        'Lo más simple que resuelva',
+        'Postgres y dbt en lugar de un lago de datos; Metabase en lugar de programar reportes; un link con iCal en lugar de una app para los médicos. Menos piezas, menos fallas.',
+      ],
+      [
+        'Verificar contra la realidad',
+        'Las pruebas cuadran el detalle contra el encabezado al centavo, y una cifra se da por buena cuando el dueño la reconoce en su propio corte de caja.',
+      ],
+      [
+        'Entregar por fases',
+        'Cada fase deja algo que se puede usar por sí solo. Si el proyecto se pausa, lo construido sigue sirviendo; si crece, crece sobre algo que ya funciona.',
+      ],
+    ],
+    experienciaTitulo: 'Experiencia',
+    formacion: 'Formación',
+    certificaciones: 'Certificaciones',
+    idiomas: 'Idiomas',
+    habilidades: 'Herramientas',
+    contactoTitulo: '¿Hablamos?',
+    contactoTexto:
+      'Busco un rol de ingeniería donde aplicar planeación estructurada, control de calidad y análisis de datos, y también tomo proyectos a la medida para negocios. La forma más rápida de encontrarme es por correo.',
+    cv: 'Descargar CV',
+  },
+  en: {
+    ceja: 'Portfolio · 2026',
+    lead: 'I build complete systems for real businesses and for research: from working out which question needs an answer to leaving the thing that answers it running every night, unattended.',
+    lead2: 'Below are four projects. Each one comes with a demo you can use.',
+    verProyectos: 'See projects',
+    escribeme: 'Get in touch',
+    ficha: [
+      ['Now', 'I run two production systems for clients: a data platform and a medical scheduling app.'],
+      ['Stack', 'Python · SQL · dbt · Postgres · TypeScript · Docker'],
+      ['Languages', 'Spanish · English C2 · Japanese in progress'],
+    ],
+    base: 'Based in',
+    proyectosTitulo: 'Projects',
+    proyectosIntro:
+      'The first two are production systems for clients. Their demos mimic the shape of the real data, but every number, name and product is simulated: my clients’ information stays in their systems.',
+    otro: {
+      ceja: 'Also',
+      titulo: 'ZIP codes from coordinates',
+      texto:
+        'A dependency-free Python command-line tool that finds the postal code for thousands of coordinates: Census (ZCTA) in the US and OpenStreetMap elsewhere, with neighbor voting near boundaries and a request rate that respects public services.',
+    },
+    enfoqueTitulo: 'How I work',
+    enfoqueIntro: 'The same in a business as in a lab: the number has to be right, the decision has to be written down, and the tool has to get used.',
+    principios: [
+      [
+        'Understand the business before the code',
+        'The scheduling system began with a document stating what is needed and what is not: no medical records, no invoicing, no online self-booking. That rule set ruled out more than a dozen commercial tools.',
+      ],
+      [
+        'Decisions in writing',
+        'Every non-obvious decision is recorded with its context, the options considered and its consequences. The code shows I can write; the decision log shows I can decide.',
+      ],
+      [
+        'Privacy by design',
+        'I never query a production database: I work on replicas behind read-only users, keep personal data to a minimum, and show my work with simulated data.',
+      ],
+      [
+        'The simplest thing that works',
+        'Postgres and dbt instead of a data lake; Metabase instead of hand-built reports; an iCal link instead of an app for physicians. Fewer parts, fewer failures.',
+      ],
+      [
+        'Check against reality',
+        'Tests reconcile line items against ticket headers to the cent, and a figure only counts once the owner recognizes it in their own cash-register close.',
+      ],
+      [
+        'Deliver in phases',
+        'Every phase leaves something usable on its own. If the project pauses, what exists keeps working; if it grows, it grows on something that already works.',
+      ],
+    ],
+    experienciaTitulo: 'Experience',
+    formacion: 'Education',
+    certificaciones: 'Certifications',
+    idiomas: 'Languages',
+    habilidades: 'Tools',
+    contactoTitulo: 'Let’s talk',
+    contactoTexto:
+      'I’m looking for an engineering role where I can apply structured planning, quality control and data analysis, and I also take on custom projects for businesses. Email is the fastest way to reach me.',
+    cv: 'Download CV',
+  },
+}[lang];
+---
+
+<section class="hero">
+  <div class="contenedor hero__rejilla">
+    <div>
+      <p class="ceja">{t.ceja}</p>
+      <h1 class="hero__nombre">{perfil.nombre}</h1>
+      <p class="hero__rol">{perfil.rol[lang]}</p>
+      <p class="hero__lead">{t.lead} {t.lead2}</p>
+      <div class="hero__acciones">
+        <a class="boton boton--primario" href="#proyectos">{t.verProyectos}</a>
+        <a class="boton boton--secundario" href={`mailto:${perfil.correo}`}>{t.escribeme}</a>
+      </div>
+    </div>
+    <aside class="tarjeta ficha">
+      <dl>
+        {
+          t.ficha.map(([dt, dd]) => (
+            <div>
+              <dt>{dt}</dt>
+              <dd>{dd}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>{t.base}</dt>
+          <dd>{perfil.ubicacion[lang]}</dd>
+        </div>
+      </dl>
+      <AvisoSimulado lang={lang} />
+    </aside>
+  </div>
+</section>
+
+<section id="proyectos" class="seccion">
+  <div class="contenedor">
+    <header class="seccion__cabecera">
+      <h2 class="seccion__titulo">{t.proyectosTitulo}</h2>
+      <p class="seccion__intro">{t.proyectosIntro}</p>
+    </header>
+    <div class="rejilla-proyectos">
+      {proyectos.map((p, i) => <TarjetaProyecto proyecto={p} lang={lang} indice={i + 1} />)}
+    </div>
+    <article class="tarjeta otro-proyecto">
+      <div>
+        <p class="ceja">{t.otro.ceja}</p>
+        <h3>{t.otro.titulo}</h3>
+        <p>{t.otro.texto}</p>
+      </div>
+      <ul class="chips">
+        <li class="chip">Python</li>
+        <li class="chip">REST APIs</li>
+        <li class="chip">CSV</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section id="enfoque" class="seccion">
+  <div class="contenedor">
+    <header class="seccion__cabecera">
+      <h2 class="seccion__titulo">{t.enfoqueTitulo}</h2>
+      <p class="seccion__intro">{t.enfoqueIntro}</p>
+    </header>
+    <div class="principios">
+      {
+        t.principios.map(([titulo, texto], i) => (
+          <article class="principio">
+            <span class="principio__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{titulo}</h3>
+            <p>{texto}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section id="experiencia" class="seccion">
+  <div class="contenedor">
+    <header class="seccion__cabecera">
+      <h2 class="seccion__titulo">{t.experienciaTitulo}</h2>
+    </header>
+    <div class="dos-columnas">
+      <ol class="linea-tiempo">
+        {
+          experiencia.map((e) => (
+            <li>
+              <p class="lt__periodo">{e.periodo[lang]}</p>
+              <div>
+                <h3 class="lt__rol">{e.rol[lang]}</h3>
+                <p class="lt__lugar">{e.lugar[lang]}</p>
+                <ul class="lt__puntos">
+                  {e.puntos[lang].map((punto) => (
+                    <li>{punto}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="bloque-lateral">
+        <div>
+          <h3>{t.formacion}</h3>
+          <p>{formacion.titulo[lang]}</p>
+        </div>
+        <div>
+          <h3>{t.certificaciones}</h3>
+          <p>{formacion.certificaciones[lang]}</p>
+        </div>
+        <div>
+          <h3>{t.idiomas}</h3>
+          <p>{formacion.idiomas[lang]}</p>
+        </div>
+        <div>
+          <h3>{t.habilidades}</h3>
+          {
+            habilidades.map((h) => (
+              <div class="grupo-habilidades">
+                <h4>{h.grupo[lang]}</h4>
+                <ul class="chips">
+                  {h.items.map((item) => (
+                    <li class="chip">{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" class="seccion">
+  <div class="contenedor">
+    <div class="tarjeta contacto">
+      <p class="ceja">{perfil.nombre}</p>
+      <h2>{t.contactoTitulo}</h2>
+      <p>{t.contactoTexto}</p>
+      <div class="contacto__enlaces">
+        <a class="boton boton--primario" href={`mailto:${perfil.correo}`}>{perfil.correo}</a>
+        <a class="boton boton--secundario" href={perfil.github} rel="me">GitHub</a>
+        {
+          perfil.linkedin && (
+            <a class="boton boton--secundario" href={perfil.linkedin} rel="me">
+              LinkedIn
+            </a>
+          )
+        }
+        {
+          perfil.cv && (
+            <a class="boton boton--secundario" href={url(perfil.cv)}>
+              {t.cv}
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>

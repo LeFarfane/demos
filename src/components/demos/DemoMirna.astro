@@ -1,0 +1,290 @@
+---
+import type { Idioma } from '../../i18n/ui';
+import TarjetaGrafica from './TarjetaGrafica.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    conjunto: 'Conjunto',
+    corte: 'padj ≤',
+    umbral: '|log2FC| ≥',
+    umbrales: 'Umbrales de significancia',
+    volcan: 'Volcán de expresión diferencial',
+    volcanSub: 'Cada punto es un miRNA. Pasa el cursor o usa las flechas para ver sus valores; los umbrales se ajustan arriba.',
+    concordancia: 'Concordancia entre conjuntos',
+    concordanciaSub: 'miRNAs significativos en al menos dos conjuntos y en el mismo sentido, ordenados por el Z combinado de Stouffer.',
+  },
+  en: {
+    conjunto: 'Dataset',
+    corte: 'padj ≤',
+    umbral: '|log2FC| ≥',
+    umbrales: 'Significance thresholds',
+    volcan: 'Differential expression volcano plot',
+    volcanSub: 'Each dot is a miRNA. Hover or use the arrow keys to read its values; adjust the thresholds above.',
+    concordancia: 'Concordance across datasets',
+    concordanciaSub: 'miRNAs significant in at least two datasets and in the same direction, ranked by the combined Stouffer Z.',
+  },
+}[lang];
+---
+
+<div class="demo demo-mirna" data-demo-mirna data-lang={lang}>
+  <div class="demo__barra">
+    <div class="segmentado" role="group" aria-label={t.conjunto}>
+      <button type="button" aria-pressed="true" data-conjunto="A">A</button>
+      <button type="button" aria-pressed="false" data-conjunto="B">B</button>
+      <button type="button" aria-pressed="false" data-conjunto="C">C</button>
+    </div>
+    <p class="demo__nota" data-comparacion></p>
+  </div>
+  <div class="filtros" role="group" aria-label={t.umbrales}>
+    <span class="filtros__etq">{t.corte}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="false" data-corte="0.01">0.01</button>
+      <button type="button" aria-pressed="true" data-corte="0.05">0.05</button>
+      <button type="button" aria-pressed="false" data-corte="0.1">0.10</button>
+    </div>
+    <span class="filtros__etq">{t.umbral}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="false" data-umbral="0.5">0.5</button>
+      <button type="button" aria-pressed="true" data-umbral="1">1</button>
+      <button type="button" aria-pressed="false" data-umbral="1.5">1.5</button>
+    </div>
+  </div>
+  <div class="cifras" data-kpis></div>
+  <div class="rejilla-mirna">
+    <TarjetaGrafica id="volcan" titulo={t.volcan} sub={t.volcanSub} lang={lang} />
+    <TarjetaGrafica id="concordancia" titulo={t.concordancia} sub={t.concordanciaSub} lang={lang} tabla={false} />
+  </div>
+</div>
+
+<style is:global>
+  .rejilla-mirna {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .demo-mirna .tabla-datos th,
+  .demo-mirna .tabla-datos td {
+    padding-inline: 0.45rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1040px) {
+    .rejilla-mirna {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .direccion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .direccion svg {
+    width: 9px;
+    height: 9px;
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/mirna.json';
+  import { alRedimensionar, dispersion, formateadores, html, leyenda, svg, tablaDatos, tarjeta, ticksDesdeCero, type Idioma } from '../../lib/graficas';
+
+  type Fila = [string, number, number, number]; // id, log2FC, padj, baseMean
+  type Clase = 'sube' | 'baja' | 'ns';
+
+  const COLOR: Record<Clase, string> = { sube: 'var(--div-pos)', baja: 'var(--div-neg)', ns: 'var(--deemph)' };
+
+  const TEXTOS = {
+    es: {
+      detectados: 'miRNAs detectados',
+      detectadosSub: 'tras el filtro RPM ≥ 100',
+      suben: 'Suben',
+      bajan: 'Bajan',
+      criterio: (c: string, u: string) => `padj ≤ ${c} y |log2FC| ≥ ${u}`,
+      muestras: 'Muestras',
+      muestrasSub: 'casos contra controles',
+      sube: 'Sube',
+      baja: 'Baja',
+      ns: 'Sin cambio significativo',
+      direccion: 'Dirección',
+      conjuntos: 'Conjuntos',
+      z: 'Z',
+      miRNA: 'miRNA',
+      verTabla: 'Ver tabla',
+      verGrafica: 'Ver gráfica',
+      desc: 'Gráfica de volcán: log2 fold change contra −log10 de la p ajustada. La vista de tabla lista los miRNAs significativos.',
+      vacio: 'Ningún miRNA pasa los umbrales en al menos dos conjuntos.',
+    },
+    en: {
+      detectados: 'miRNAs detected',
+      detectadosSub: 'after the RPM ≥ 100 filter',
+      suben: 'Up',
+      bajan: 'Down',
+      criterio: (c: string, u: string) => `padj ≤ ${c} and |log2FC| ≥ ${u}`,
+      muestras: 'Samples',
+      muestrasSub: 'cases versus controls',
+      sube: 'Up',
+      baja: 'Down',
+      ns: 'Not significant',
+      direccion: 'Direction',
+      conjuntos: 'Datasets',
+      z: 'Z',
+      miRNA: 'miRNA',
+      verTabla: 'View table',
+      verGrafica: 'View chart',
+      desc: 'Volcano plot: log2 fold change against −log10 adjusted p. The table view lists the significant miRNAs.',
+      vacio: 'No miRNA passes the thresholds in at least two datasets.',
+    },
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-mirna]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
+    let conjunto = 'A';
+    let corte = 0.05;
+    let umbral = 1;
+
+    const gVolcan = tarjeta(raiz, 'volcan', botones);
+    const gConc = tarjeta(raiz, 'concordancia', botones);
+    const kpis = raiz.querySelector<HTMLElement>('[data-kpis]')!;
+    const comparacion = raiz.querySelector<HTMLElement>('[data-comparacion]')!;
+
+    const actual = () => datos.conjuntos.find((c) => c.id === conjunto)!;
+    const filas = () => actual().puntos as Fila[];
+    const clase = (r: Fila): Clase => (r[2] <= corte && r[1] >= umbral ? 'sube' : r[2] <= corte && r[1] <= -umbral ? 'baja' : 'ns');
+    const menosLog = (p: number) => -Math.log10(Math.max(p, 1e-300));
+    const padj = (p: number) => (p < 0.001 ? p.toExponential(1) : p.toFixed(3));
+    const lfc = (v: number) => `${v > 0 ? '+' : ''}${f.dec2(v)}`;
+    const detalle = (r: Fila) => [
+      { etiqueta: 'log2FC', valor: lfc(r[1]) },
+      { etiqueta: 'padj', valor: padj(r[2]) },
+      { etiqueta: 'baseMean', valor: f.entero(r[3]) },
+    ];
+
+    const volcan = alRedimensionar(gVolcan.lienzo, (ancho) => {
+      const datosFilas = filas();
+      const L = Math.max(3, Math.ceil(Math.max(...datosFilas.map((r) => Math.abs(r[1])))));
+      const ticksY = ticksDesdeCero(Math.max(4, ...datosFilas.map((r) => menosLog(r[2]))), 4);
+      const pasoX = L > 4 ? 2 : 1;
+      const ticksX: number[] = [];
+      for (let v = -L; v <= L; v += pasoX) ticksX.push(v);
+      // Los grises primero, para que los significativos queden encima.
+      const orden = [...datosFilas].sort((a, b) => Number(clase(a) !== 'ns') - Number(clase(b) !== 'ns'));
+      const destacados = datosFilas
+        .filter((r) => clase(r) !== 'ns')
+        .sort((a, b) => a[2] - b[2])
+        .slice(0, ancho < 520 ? 3 : 5);
+      dispersion(gVolcan.lienzo, ancho, {
+        puntos: orden.map((r) => ({ x: r[1], y: menosLog(r[2]), color: COLOR[clase(r)], titulo: r[0], filas: detalle(r) })),
+        dominioX: [-L, L],
+        dominioY: [0, ticksY[ticksY.length - 1]],
+        ticksX,
+        ticksY,
+        formatoX: (v) => (v > 0 ? `+${v}` : String(v)),
+        formatoY: (v) => f.entero(v),
+        tituloX: 'log2 fold change →',
+        tituloY: '↑ −log10(padj)',
+        alto: ancho < 520 ? 320 : 380,
+        descripcion: T.desc,
+        tooltip: gVolcan.tooltip,
+        etiquetas: destacados.map((r) => ({ x: r[1], y: menosLog(r[2]), texto: r[0].replace('hsa-', '') })),
+        fondo: (capa, sx, sy) => {
+          const y = sy(menosLog(corte));
+          svg('line', { x1: sx(-L), x2: sx(L), y1: y, y2: y, class: 'referencia' }, capa);
+          svg('line', { x1: sx(-umbral), x2: sx(-umbral), y1: sy(ticksY[ticksY.length - 1]), y2: sy(0), class: 'referencia' }, capa);
+          svg('line', { x1: sx(umbral), x2: sx(umbral), y1: sy(ticksY[ticksY.length - 1]), y2: sy(0), class: 'referencia' }, capa);
+        },
+      });
+    });
+
+    function cifra(etiqueta: string, valor: string, sub: string) {
+      const c = html('div', 'cifra', undefined, kpis);
+      html('span', 'cifra__etiqueta', etiqueta, c);
+      html('span', 'cifra__valor', valor, c);
+      html('span', 'cifra__delta', sub, c);
+    }
+
+    function pintar() {
+      const c = actual();
+      const datosFilas = filas();
+      const suben = datosFilas.filter((r) => clase(r) === 'sube');
+      const bajan = datosFilas.filter((r) => clase(r) === 'baja');
+      comparacion.textContent = `${c[lang].nombre} · ${c[lang].comparacion}`;
+
+      kpis.replaceChildren();
+      const criterio = T.criterio(String(corte), String(umbral));
+      cifra(T.detectados, f.entero(datosFilas.length), T.detectadosSub);
+      cifra(T.suben, f.entero(suben.length), criterio);
+      cifra(T.bajan, f.entero(bajan.length), criterio);
+      cifra(T.muestras, `${c.muestras[0]} / ${c.muestras[1]}`, T.muestrasSub);
+
+      leyenda(gVolcan.leyenda, [
+        { etiqueta: `${T.sube} (${suben.length})`, color: COLOR.sube, forma: 'punto' },
+        { etiqueta: `${T.baja} (${bajan.length})`, color: COLOR.baja, forma: 'punto' },
+        { etiqueta: `${T.ns} (${datosFilas.length - suben.length - bajan.length})`, color: COLOR.ns, forma: 'punto' },
+      ]);
+      const significativos = [...suben, ...bajan].sort((a, b) => a[2] - b[2]);
+      tablaDatos(
+        gVolcan.tabla,
+        [{ titulo: T.miRNA }, { titulo: T.direccion }, { titulo: 'log2FC', num: true }, { titulo: 'padj', num: true }, { titulo: 'baseMean', num: true }],
+        significativos.map((r) => [r[0], clase(r) === 'sube' ? T.sube : T.baja, lfc(r[1]), padj(r[2]), f.entero(r[3])]),
+      );
+      volcan.forzar();
+    }
+
+    // Concordancia: no depende de los controles, se pinta una vez.
+    const envoltura = html('div', 'tabla-datos-envoltura', undefined, gConc.lienzo);
+    if (!datos.concordancia.length) html('p', 'grafica__nota', T.vacio, envoltura);
+    else {
+      const tabla = html('table', 'tabla-datos', undefined, envoltura);
+      const cab = html('tr', '', undefined, html('thead', '', undefined, tabla));
+      for (const [titulo, num] of [
+        [T.miRNA, false],
+        [T.direccion, false],
+        [T.conjuntos, false],
+        [T.z, true],
+      ] as const) {
+        html('th', num ? 'num' : '', titulo, cab).setAttribute('scope', 'col');
+      }
+      const cuerpo = html('tbody', '', undefined, tabla);
+      for (const m of datos.concordancia) {
+        const tr = html('tr', '', undefined, cuerpo);
+        html('td', '', m.id.replace('hsa-', ''), tr);
+        const celda = html('td', '', undefined, tr);
+        const d = html('span', 'direccion', undefined, celda);
+        const icono = svg('svg', { viewBox: '0 0 10 10', 'aria-hidden': 'true' }, d);
+        svg('path', { d: m.dir > 0 ? 'M5 1 9.5 9H0.5Z' : 'M5 9 9.5 1H0.5Z' }, icono).style.fill = m.dir > 0 ? COLOR.sube : COLOR.baja;
+        d.append(document.createTextNode(m.dir > 0 ? T.sube : T.baja));
+        html('td', '', m.en.join(' · '), tr);
+        html('td', 'num', `${m.z > 0 ? '+' : ''}${f.dec2(m.z)}`, tr);
+      }
+    }
+
+    const grupo = (selector: string, alCambiar: (valor: string) => void) =>
+      raiz.querySelectorAll<HTMLButtonElement>(selector).forEach((b, _, todos) =>
+        b.addEventListener('click', () => {
+          todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          alCambiar(b.dataset.conjunto ?? b.dataset.corte ?? b.dataset.umbral ?? '');
+          pintar();
+        }),
+      );
+    grupo('[data-conjunto]', (v) => (conjunto = v));
+    grupo('[data-corte]', (v) => (corte = Number(v)));
+    grupo('[data-umbral]', (v) => (umbral = Number(v)));
+
+    pintar();
+  }
+</script>

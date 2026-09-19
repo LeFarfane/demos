@@ -1,0 +1,114 @@
+---
+import { otroIdioma, type Idioma } from '../i18n/ui';
+import { inicio } from '../i18n/rutas';
+
+interface Props {
+  lang: Idioma;
+  alternativo: string;
+}
+
+const { lang, alternativo } = Astro.props;
+const t = {
+  es: {
+    enlaces: [
+      ['#proyectos', 'Proyectos'],
+      ['#enfoque', 'Cómo trabajo'],
+      ['#experiencia', 'Experiencia'],
+      ['#contacto', 'Contacto'],
+    ],
+    principal: 'Navegación principal',
+    menu: 'Abrir menú',
+    tema: 'Cambiar entre tema claro y oscuro',
+    idioma: 'Read this page in English',
+    inicio: 'Eduardo Farfán, inicio',
+  },
+  en: {
+    enlaces: [
+      ['#proyectos', 'Projects'],
+      ['#enfoque', 'How I work'],
+      ['#experiencia', 'Experience'],
+      ['#contacto', 'Contact'],
+    ],
+    principal: 'Main navigation',
+    menu: 'Open menu',
+    tema: 'Toggle light and dark theme',
+    idioma: 'Leer esta página en español',
+    inicio: 'Eduardo Farfán, home',
+  },
+}[lang];
+const raiz = inicio(lang);
+const otro = otroIdioma(lang);
+---
+
+<header class="encabezado">
+  <div class="contenedor encabezado__fila">
+    <a class="marca" href={raiz} aria-label={t.inicio}>
+      <span class="marca__monograma" aria-hidden="true">EF</span>
+      <span class="marca__nombre">Eduardo Farfán</span>
+    </a>
+    <nav class="nav" aria-label={t.principal}>
+      <ul>
+        {
+          t.enlaces.map(([ancla, texto]) => (
+            <li>
+              <a href={`${raiz}${ancla}`}>{texto}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="encabezado__acciones">
+      <a class="accion-icono" href={alternativo} hreflang={otro} lang={otro} title={t.idioma} aria-label={t.idioma}>
+        {otro.toUpperCase()}
+      </a>
+      <button class="accion-icono" type="button" data-tema-boton title={t.tema} aria-label={t.tema}>
+        <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+        </svg>
+        <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+      </button>
+      <details class="menu-movil">
+        <summary class="accion-icono" aria-label={t.menu}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </summary>
+        <ul>
+          {
+            t.enlaces.map(([ancla, texto]) => (
+              <li>
+                <a href={`${raiz}${ancla}`}>{texto}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  const raiz = document.documentElement;
+  const oscuroSistema = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const temaActual = () => raiz.dataset.theme ?? (oscuroSistema() ? 'dark' : 'light');
+
+  document.querySelector('[data-tema-boton]')?.addEventListener('click', () => {
+    const siguiente = temaActual() === 'dark' ? 'light' : 'dark';
+    raiz.dataset.theme = siguiente;
+    try {
+      localStorage.setItem('tema', siguiente);
+    } catch {
+      /* sin almacenamiento: el tema dura lo que dure la página */
+    }
+  });
+
+  // El menú móvil se cierra al elegir una sección o al tocar fuera.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu-movil');
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.removeAttribute('open')));
+  document.addEventListener('click', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.removeAttribute('open');
+  });
+</script>

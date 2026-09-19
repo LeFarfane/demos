@@ -1,0 +1,34 @@
+---
+import type { Idioma } from '../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+  variante?: 'corta' | 'demo';
+}
+
+const { lang, variante = 'corta' } = Astro.props;
+const t = {
+  es: {
+    corta: ['', 'Todas las demos usan datos simulados. La información de mis clientes nunca sale de sus sistemas.'],
+    demo: [
+      'Datos simulados.',
+      'Esta demo corre sobre datos generados con semilla fija: imitan la forma de los reales, pero ningún número, producto o nombre pertenece a un cliente.',
+    ],
+  },
+  en: {
+    corta: ['', 'Every demo runs on simulated data. My clients’ information never leaves their systems.'],
+    demo: [
+      'Simulated data.',
+      'This demo runs on data generated from a fixed seed: it mimics the shape of the real thing, but no number, product or name belongs to a client.',
+    ],
+  },
+}[lang][variante];
+---
+
+<p class="aviso-simulado">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"></path>
+    <path d="M7.5 15h9"></path>
+  </svg>
+  <span>{t[0] && <strong>{t[0]} </strong>}{t[1]}</span>
+</p>

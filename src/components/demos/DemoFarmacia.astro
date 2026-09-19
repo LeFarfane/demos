@@ -1,0 +1,590 @@
+---
+import type { Idioma } from '../../i18n/ui';
+import TarjetaGrafica from './TarjetaGrafica.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    tableros: 'Tableros',
+    ejecutivo: 'Ejecutivo',
+    operativo: 'Operativo',
+    nota: 'Farmacia simulada · 2 años de tickets de mostrador',
+    periodo: 'Periodo',
+    mes: 'Último mes',
+    trimestre: 'Trimestre',
+    anio: '12 meses',
+    serie: 'Venta y utilidad',
+    calor: '¿A qué hora se vende?',
+    calorSub: 'Tickets promedio por hora del día. El domingo se abre de 9 a 15 h.',
+    genpat: 'Genéricos contra patente',
+    categorias: 'Utilidad por categoría',
+    categoriasSub: 'En pesos, del periodo elegido.',
+    top: 'Lo más vendido',
+    topSub: 'Piezas vendidas en el periodo.',
+    corte: 'Foto del inventario al 31 de agosto de 2026',
+    riesgo: 'Cobertura contra caducidad',
+    riesgoSub: 'Cada punto es el lote más próximo a caducar de un producto. Arriba de la diagonal, la existencia dura más que el lote.',
+    accion: 'Qué hacer esta semana',
+    accionSub: 'Los 12 lotes con más valor en riesgo, con la acción sugerida.',
+    estrella: 'Métrica estrella: días de cobertura contra días a caducidad.',
+    estrellaTexto:
+      'Si hay 40 piezas de algo que se vende a 2 por mes y caduca en 5 meses, hoy ya se sabe que 30 se van a tirar. Es predicción de merma con aritmética, y vale dinero.',
+  },
+  en: {
+    tableros: 'Dashboards',
+    ejecutivo: 'Executive',
+    operativo: 'Operations',
+    nota: 'Simulated pharmacy · 2 years of counter tickets',
+    periodo: 'Period',
+    mes: 'Last month',
+    trimestre: 'Quarter',
+    anio: '12 months',
+    serie: 'Sales and profit',
+    calor: 'When do sales happen?',
+    calorSub: 'Average tickets per hour of the day. Sundays open 9 a.m. to 3 p.m.',
+    genpat: 'Generics versus brand-name',
+    categorias: 'Profit by category',
+    categoriasSub: 'In pesos, for the selected period.',
+    top: 'Best sellers',
+    topSub: 'Units sold in the period.',
+    corte: 'Inventory snapshot as of August 31, 2026',
+    riesgo: 'Coverage versus expiry',
+    riesgoSub: 'Each dot is a product’s soonest-expiring lot. Above the diagonal, the stock outlasts the lot.',
+    accion: 'What to do this week',
+    accionSub: 'The 12 lots with the most value at risk, with the suggested action.',
+    estrella: 'North-star metric: days of coverage versus days to expiry.',
+    estrellaTexto:
+      'If there are 40 units of something that sells 2 a month and expires in 5 months, you already know today that 30 will be thrown away. That is shrink prediction with arithmetic, and it is worth money.',
+  },
+}[lang];
+---
+
+<div class="demo demo-farmacia" data-demo-farmacia data-lang={lang}>
+  <div class="demo__barra">
+    <div class="segmentado" role="tablist" aria-label={t.tableros}>
+      <button type="button" role="tab" aria-selected="true" data-tab="ejecutivo">{t.ejecutivo}</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="operativo">{t.operativo}</button>
+    </div>
+    <p class="demo__nota">{t.nota}</p>
+  </div>
+
+  <div class="demo__panel" role="tabpanel" data-panel="ejecutivo" aria-label={t.ejecutivo}>
+    <div class="filtros" role="group" aria-label={t.periodo}>
+      <span class="filtros__etq">{t.periodo}</span>
+      <div class="segmentado">
+        <button type="button" aria-pressed="true" data-periodo="mes">{t.mes}</button>
+        <button type="button" aria-pressed="false" data-periodo="trimestre">{t.trimestre}</button>
+        <button type="button" aria-pressed="false" data-periodo="anio">{t.anio}</button>
+      </div>
+      <span class="filtros__rango" data-rango></span>
+    </div>
+    <div class="cifras" data-kpis></div>
+    <TarjetaGrafica id="serie" titulo={t.serie} lang={lang} />
+    <div class="rejilla-2">
+      <TarjetaGrafica id="calor" titulo={t.calor} sub={t.calorSub} lang={lang} />
+      <TarjetaGrafica id="genpat" titulo={t.genpat} lang={lang}>
+        <p class="grafica__nota" data-nota-genpat></p>
+      </TarjetaGrafica>
+    </div>
+    <div class="rejilla-2">
+      <TarjetaGrafica id="categorias" titulo={t.categorias} sub={t.categoriasSub} lang={lang} />
+      <TarjetaGrafica id="top" titulo={t.top} sub={t.topSub} lang={lang} />
+    </div>
+  </div>
+
+  <div class="demo__panel" role="tabpanel" data-panel="operativo" aria-label={t.operativo} hidden>
+    <p class="filtros__rango">{t.corte}</p>
+    <div class="cifras" data-kpis-op></div>
+    <p class="metrica-estrella"><strong>{t.estrella}</strong> {t.estrellaTexto}</p>
+    <TarjetaGrafica id="riesgo" titulo={t.riesgo} sub={t.riesgoSub} lang={lang} />
+    <TarjetaGrafica id="accion" titulo={t.accion} sub={t.accionSub} lang={lang} tabla={false} />
+  </div>
+</div>
+
+<script>
+  import datos from '../../data/demo/farmacia.json';
+  import {
+    barrasAgrupadas,
+    barrasH,
+    dispersion,
+    formateadores,
+    graficaLineas,
+    html,
+    leyenda,
+    mapaCalor,
+    alRedimensionar,
+    svg,
+    tablaDatos,
+    tarjeta,
+    type Idioma,
+  } from '../../lib/graficas';
+
+  type ClavePeriodo = 'mes' | 'trimestre' | 'anio';
+  type Punto = { f: string; v: number; u: number; t: number; dias?: number };
+  type Kpis = { venta: number; utilidad: number; margen: number; tickets: number; ticketPromedio: number; piezas: number };
+  type Lote = (typeof datos.operativo.lotes)[number];
+  type Nivel = 'critico' | 'alto' | 'vigilar' | 'ok';
+
+  const TEXTOS = {
+    es: {
+      venta: 'Venta',
+      utilidad: 'Utilidad',
+      margen: 'Margen',
+      ticket: 'Ticket promedio',
+      tickets: 'tickets',
+      ticketsDia: 'Tickets',
+      ticketsDiaProm: 'Tickets por día',
+      vs: 'vs.',
+      pts: 'pts',
+      subDia: 'Por día, en pesos. Pasa el cursor sobre la gráfica o usa las flechas del teclado.',
+      subSemana: 'Promedio diario de cada semana, en pesos.',
+      semanaDel: 'Semana del',
+      dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+      diasCortos: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+      ticketsProm: 'Tickets promedio',
+      cerrado: 'Cerrado',
+      menos: 'Menos',
+      mas: 'Más',
+      gen: 'Genéricos',
+      pat: 'Patente',
+      gpInsight: (pv: string, pu: string) => `La patente se lleva ${pv} de la venta del par; el genérico, ${pu} de la utilidad.`,
+      gpNota: (mg: string, mp: string) => `Margen sobre venta: genéricos ${mg} · patente ${mp}.`,
+      piezas: 'Piezas',
+      pzas: 'pzas',
+      categoria: 'Categoría',
+      fecha: 'Fecha',
+      hora: 'Hora',
+      dia: 'Día',
+      grupo: 'Grupo',
+      producto: 'Producto',
+      verTabla: 'Ver tabla',
+      verGrafica: 'Ver gráfica',
+      valorRiesgo: 'Valor en riesgo de caducar',
+      aCosto: 'a costo de compra',
+      lotesRiesgo: 'Lotes en riesgo',
+      deLotes: (n: string) => `de ${n} que caducan en 12 meses`,
+      sinMov: 'Productos sin venta',
+      sinMovSub: 'en los últimos 90 días',
+      inmovilizado: 'Valor inmovilizado',
+      inmovilizadoSub: 'existencia sin movimiento, a costo',
+      caducaEn: 'Caduca en',
+      cobertura: 'Cobertura',
+      lote: 'Lote',
+      ventaDiaria: 'Venta diaria',
+      enRiesgo: 'En riesgo',
+      valor: 'Valor',
+      nivel: 'Nivel',
+      accion: 'Acción',
+      diasU: 'días',
+      sinVenta: 'sin venta',
+      masDe: (n: string) => `más de ${n} días`,
+      riesgo: 'Caducará antes de venderse',
+      aTiempo: 'Se vende a tiempo',
+      fuera: 'Sin venta o más de 540 días',
+      niveles: { critico: 'Crítico', alto: 'Alto', vigilar: 'Vigilar', ok: 'Sin riesgo' } as Record<Nivel, string>,
+      ejeX: 'Días para caducar',
+      ejeY: 'Días de cobertura del lote',
+      descSerie: 'Gráfica de líneas de venta y utilidad. La vista de tabla tiene todos los valores.',
+      descRiesgo: 'Gráfica de dispersión de cobertura contra caducidad por lote. La vista de tabla tiene los lotes en riesgo.',
+    },
+    en: {
+      venta: 'Sales',
+      utilidad: 'Profit',
+      margen: 'Margin',
+      ticket: 'Average ticket',
+      tickets: 'tickets',
+      ticketsDia: 'Tickets',
+      ticketsDiaProm: 'Tickets per day',
+      vs: 'vs.',
+      pts: 'pts',
+      subDia: 'Per day, in pesos. Hover over the chart or use the arrow keys.',
+      subSemana: 'Daily average for each week, in pesos.',
+      semanaDel: 'Week of',
+      dias: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      diasCortos: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      ticketsProm: 'Average tickets',
+      cerrado: 'Closed',
+      menos: 'Fewer',
+      mas: 'More',
+      gen: 'Generics',
+      pat: 'Brand-name',
+      gpInsight: (pv: string, pu: string) => `Brand-name takes ${pv} of the pair’s sales; generics take ${pu} of the profit.`,
+      gpNota: (mg: string, mp: string) => `Margin on sales: generics ${mg} · brand-name ${mp}.`,
+      piezas: 'Units',
+      pzas: 'units',
+      categoria: 'Category',
+      fecha: 'Date',
+      hora: 'Hour',
+      dia: 'Day',
+      grupo: 'Group',
+      producto: 'Product',
+      verTabla: 'View table',
+      verGrafica: 'View chart',
+      valorRiesgo: 'Value at risk of expiring',
+      aCosto: 'at purchase cost',
+      lotesRiesgo: 'Lots at risk',
+      deLotes: (n: string) => `of ${n} expiring within 12 months`,
+      sinMov: 'Products with no sales',
+      sinMovSub: 'in the last 90 days',
+      inmovilizado: 'Idle stock value',
+      inmovilizadoSub: 'stock with no movement, at cost',
+      caducaEn: 'Expires in',
+      cobertura: 'Coverage',
+      lote: 'Lot',
+      ventaDiaria: 'Daily sales',
+      enRiesgo: 'At risk',
+      valor: 'Value',
+      nivel: 'Level',
+      accion: 'Action',
+      diasU: 'days',
+      sinVenta: 'no sales',
+      masDe: (n: string) => `over ${n} days`,
+      riesgo: 'Will expire before it sells',
+      aTiempo: 'Sells in time',
+      fuera: 'No sales or over 540 days',
+      niveles: { critico: 'Critical', alto: 'High', vigilar: 'Watch', ok: 'No risk' } as Record<Nivel, string>,
+      ejeX: 'Days to expiry',
+      ejeY: 'Days of coverage for the lot',
+      descSerie: 'Line chart of sales and profit. The table view has every value.',
+      descRiesgo: 'Scatter plot of coverage versus expiry per lot. The table view lists the lots at risk.',
+    },
+  };
+
+  const ICONOS: Record<Nivel, string> = {
+    critico: 'M5 0.6 9.6 9.4H0.4Z',
+    alto: 'M5 0 10 5 5 10 0 5Z',
+    vigilar: 'M5 0.5a4.5 4.5 0 1 0 0.01 0Z',
+    ok: 'M1 5.2 4 8.2 9 2',
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-farmacia]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
+    const nombreCat = Object.fromEntries(datos.meta.categorias.map((c) => [c.id, c[lang]]));
+    let periodo: ClavePeriodo = 'mes';
+
+    // ---------------------------------------------------------- pestañas
+    const pestanas = raiz.querySelectorAll<HTMLButtonElement>('[data-tab]');
+    pestanas.forEach((b) =>
+      b.addEventListener('click', () => {
+        pestanas.forEach((o) => o.setAttribute('aria-selected', String(o === b)));
+        raiz.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+      }),
+    );
+
+    // ---------------------------------------------------------- ejecutivo
+    const gSerie = tarjeta(raiz, 'serie', botones);
+    const gCalor = tarjeta(raiz, 'calor', botones);
+    const gGenpat = tarjeta(raiz, 'genpat', botones);
+    const gCat = tarjeta(raiz, 'categorias', botones);
+    const gTop = tarjeta(raiz, 'top', botones);
+    const kpis = raiz.querySelector<HTMLElement>('[data-kpis]')!;
+    const rango = raiz.querySelector<HTMLElement>('[data-rango]')!;
+    const notaGenpat = raiz.querySelector<HTMLElement>('[data-nota-genpat]')!;
+
+    const actual = () => datos.periodos[periodo];
+
+    const serie = alRedimensionar(gSerie.lienzo, (ancho) => {
+      const p = actual();
+      const semanal = p.serie.gran === 'semana';
+      const puntos = p.serie.puntos as Punto[];
+      graficaLineas<Punto>(gSerie.lienzo, ancho, {
+        puntos,
+        series: [
+          { etiqueta: T.venta, color: 'var(--series-1)', valor: (q) => q.v },
+          { etiqueta: T.utilidad, color: 'var(--series-2)', valor: (q) => q.u },
+        ],
+        etiquetaX: (q) => f.fecha(q.f, semanal ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' }),
+        tituloPunto: (q) =>
+          semanal ? `${T.semanaDel} ${f.fecha(q.f, { day: 'numeric', month: 'short', year: 'numeric' })}` : f.fecha(q.f, { weekday: 'long', day: 'numeric', month: 'long' }),
+        formato: f.moneda,
+        formatoEje: f.monedaCompacta,
+        extra: (q) => [{ etiqueta: semanal ? T.ticketsDiaProm : T.ticketsDia, valor: semanal ? f.dec1(q.t) : f.entero(q.t) }],
+        area: true,
+        alto: ancho < 520 ? 220 : 260,
+        descripcion: T.descSerie,
+        tooltip: gSerie.tooltip,
+      });
+    });
+
+    function cifra(cont: HTMLElement, etiqueta: string, valor: string, delta?: { texto: string; bien: boolean | null }, sub?: string) {
+      const c = html('div', 'cifra', undefined, cont);
+      html('span', 'cifra__etiqueta', etiqueta, c);
+      html('span', 'cifra__valor', valor, c);
+      if (delta || sub) {
+        const d = html('span', 'cifra__delta', undefined, c);
+        if (delta) {
+          const clase = delta.bien === null ? '' : delta.bien ? 'delta-bien' : 'delta-mal';
+          html('span', clase, delta.texto, d);
+        }
+        if (sub) d.append(document.createTextNode(delta ? ` ${sub}` : sub));
+      }
+    }
+
+    function cambio(actualV: number, previoV: number) {
+      const r = previoV ? actualV / previoV - 1 : 0;
+      const flecha = r > 0.0005 ? '▲' : r < -0.0005 ? '▼' : '■';
+      return { texto: `${flecha} ${f.pct(Math.abs(r))}`, bien: Math.abs(r) < 0.0005 ? null : r > 0 };
+    }
+
+    function pintarEjecutivo() {
+      const p = actual();
+      const k = p.kpis as Kpis;
+      const kp = p.kpisPrevio as Kpis;
+      const previo = `${T.vs} ${lang === 'es' ? p.previoEs : p.previoEn}`;
+      rango.textContent = lang === 'es' ? p.es : p.en;
+
+      kpis.replaceChildren();
+      cifra(kpis, T.venta, f.moneda(k.venta), cambio(k.venta, kp.venta), previo);
+      cifra(kpis, T.utilidad, f.moneda(k.utilidad), cambio(k.utilidad, kp.utilidad), previo);
+      const dm = (k.margen - kp.margen) * 100;
+      cifra(
+        kpis,
+        T.margen,
+        f.pct(k.margen),
+        { texto: `${dm > 0.05 ? '▲' : dm < -0.05 ? '▼' : '■'} ${f.dec1(Math.abs(dm))} ${T.pts}`, bien: Math.abs(dm) < 0.05 ? null : dm > 0 },
+        previo,
+      );
+      cifra(kpis, T.ticket, f.moneda(k.ticketPromedio), undefined, `${f.entero(k.tickets)} ${T.tickets}`);
+
+      // Serie
+      const semanal = p.serie.gran === 'semana';
+      if (gSerie.sub) gSerie.sub.textContent = semanal ? T.subSemana : T.subDia;
+      leyenda(gSerie.leyenda, [
+        { etiqueta: T.venta, color: 'var(--series-1)', forma: 'linea' },
+        { etiqueta: T.utilidad, color: 'var(--series-2)', forma: 'linea' },
+      ]);
+      tablaDatos(
+        gSerie.tabla,
+        [{ titulo: semanal ? T.semanaDel : T.fecha }, { titulo: T.venta, num: true }, { titulo: T.utilidad, num: true }, { titulo: semanal ? T.ticketsDiaProm : T.ticketsDia, num: true }],
+        (p.serie.puntos as Punto[]).map((q) => [f.fecha(q.f, { day: 'numeric', month: 'short', year: 'numeric' }), f.moneda(q.v), f.moneda(q.u), semanal ? f.dec1(q.t) : f.entero(q.t)]),
+      );
+      serie.forzar();
+
+      // Mapa de calor
+      const horas = p.calor.horas.map((h) => String(h));
+      mapaCalor(gCalor.lienzo, {
+        filas: p.calor.filas,
+        etFilas: T.diasCortos,
+        etColumnas: horas,
+        tituloCelda: (fi, c) => `${T.dias[fi]}, ${p.calor.horas[c]}:00–${p.calor.horas[c] + 1}:00`,
+        etiquetaValor: T.ticketsProm,
+        formato: f.dec1,
+        cerrado: T.cerrado,
+        escala: [T.menos, T.mas],
+        tooltip: gCalor.tooltip,
+      });
+      tablaDatos(
+        gCalor.tabla,
+        [{ titulo: T.dia }, ...horas.map((h) => ({ titulo: `${h}:00`, num: true }))],
+        p.calor.filas.map((fila, i) => [T.dias[i], ...fila.map((v) => (v === null ? '—' : f.dec1(v)))]),
+      );
+
+      // Genéricos contra patente: una sola escala en pesos para los dos grupos.
+      const gen = p.categorias.find((c) => c.id === 'GEN')!;
+      const pat = p.categorias.find((c) => c.id === 'PAT')!;
+      const detalle = (c: typeof gen) => [
+        { etiqueta: T.venta, valor: f.moneda(c.v) },
+        { etiqueta: T.utilidad, valor: f.moneda(c.u) },
+        { etiqueta: T.margen, valor: f.pct(c.u / c.v) },
+        { etiqueta: T.piezas, valor: f.entero(c.p) },
+      ];
+      leyenda(gGenpat.leyenda, [
+        { etiqueta: T.gen, color: 'var(--series-1)', forma: 'caja' },
+        { etiqueta: T.pat, color: 'var(--series-2)', forma: 'caja' },
+      ]);
+      barrasAgrupadas(gGenpat.lienzo, {
+        anchoEtiqueta: '6.5rem',
+        tooltip: gGenpat.tooltip,
+        grupos: [
+          {
+            etiqueta: T.venta,
+            filas: [
+              { etiqueta: T.gen, valor: gen.v, texto: f.monedaCompacta(gen.v), color: 'var(--series-1)', detalle: detalle(gen) },
+              { etiqueta: T.pat, valor: pat.v, texto: f.monedaCompacta(pat.v), color: 'var(--series-2)', detalle: detalle(pat) },
+            ],
+          },
+          {
+            etiqueta: T.utilidad,
+            filas: [
+              { etiqueta: T.gen, valor: gen.u, texto: f.monedaCompacta(gen.u), color: 'var(--series-1)', detalle: detalle(gen) },
+              { etiqueta: T.pat, valor: pat.u, texto: f.monedaCompacta(pat.u), color: 'var(--series-2)', detalle: detalle(pat) },
+            ],
+          },
+        ],
+      });
+      if (gGenpat.sub) gGenpat.sub.textContent = T.gpInsight(f.pct0(pat.v / (gen.v + pat.v)), f.pct0(gen.u / (gen.u + pat.u)));
+      notaGenpat.textContent = T.gpNota(f.pct0(gen.u / gen.v), f.pct0(pat.u / pat.v));
+      tablaDatos(
+        gGenpat.tabla,
+        [{ titulo: T.grupo }, { titulo: T.venta, num: true }, { titulo: T.utilidad, num: true }, { titulo: T.margen, num: true }, { titulo: T.piezas, num: true }],
+        [gen, pat].map((c, i) => [i ? T.pat : T.gen, f.moneda(c.v), f.moneda(c.u), f.pct(c.u / c.v), f.entero(c.p)]),
+      );
+
+      // Utilidad por categoría
+      const cats = [...p.categorias].sort((a, b) => b.u - a.u);
+      barrasH(gCat.lienzo, {
+        color: 'var(--series-1)',
+        anchoEtiqueta: '42%',
+        tooltip: gCat.tooltip,
+        filas: cats.map((c) => ({
+          etiqueta: nombreCat[c.id],
+          valor: c.u,
+          texto: f.monedaCompacta(c.u),
+          detalle: [
+            { etiqueta: T.utilidad, valor: f.moneda(c.u) },
+            { etiqueta: T.venta, valor: f.moneda(c.v) },
+            { etiqueta: T.margen, valor: f.pct(c.u / c.v) },
+          ],
+        })),
+      });
+      tablaDatos(
+        gCat.tabla,
+        [{ titulo: T.categoria }, { titulo: T.utilidad, num: true }, { titulo: T.venta, num: true }, { titulo: T.margen, num: true }, { titulo: T.piezas, num: true }],
+        cats.map((c) => [nombreCat[c.id], f.moneda(c.u), f.moneda(c.v), f.pct(c.u / c.v), f.entero(c.p)]),
+      );
+
+      // Lo más vendido
+      barrasH(gTop.lienzo, {
+        color: 'var(--series-1)',
+        anchoEtiqueta: '55%',
+        tooltip: gTop.tooltip,
+        filas: p.top.map((q) => ({
+          etiqueta: q.nombre,
+          valor: q.p,
+          texto: `${f.entero(q.p)} ${T.pzas}`,
+          detalle: [
+            { etiqueta: T.piezas, valor: f.entero(q.p) },
+            { etiqueta: T.venta, valor: f.moneda(q.v) },
+            { etiqueta: T.categoria, valor: nombreCat[q.cat] },
+          ],
+        })),
+      });
+      tablaDatos(
+        gTop.tabla,
+        [{ titulo: T.producto }, { titulo: T.categoria }, { titulo: T.piezas, num: true }, { titulo: T.venta, num: true }],
+        p.top.map((q) => [q.nombre, nombreCat[q.cat], f.entero(q.p), f.moneda(q.v)]),
+      );
+    }
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-periodo]').forEach((b, _, todos) =>
+      b.addEventListener('click', () => {
+        periodo = b.dataset.periodo as ClavePeriodo;
+        todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        pintarEjecutivo();
+      }),
+    );
+
+    pintarEjecutivo();
+
+    // ---------------------------------------------------------- operativo
+    const op = datos.operativo;
+    const kpisOp = raiz.querySelector<HTMLElement>('[data-kpis-op]')!;
+    cifra(kpisOp, T.valorRiesgo, f.moneda(op.kpis.valorRiesgo), undefined, T.aCosto);
+    cifra(kpisOp, T.lotesRiesgo, f.entero(op.kpis.lotesRiesgo), undefined, T.deLotes(f.entero(op.kpis.lotesRevisados)));
+    cifra(kpisOp, T.sinMov, f.entero(op.kpis.sinMovimiento), undefined, T.sinMovSub);
+    cifra(kpisOp, T.inmovilizado, f.moneda(op.kpis.valorInmovilizado), undefined, T.inmovilizadoSub);
+
+    const gRiesgo = tarjeta(raiz, 'riesgo', botones);
+    const gAccion = tarjeta(raiz, 'accion', botones);
+    const cobertura = (l: Lote) => (l.fuera ? (l.vd > 0 ? T.masDe(f.entero(op.tope)) : T.sinVenta) : `${f.entero(l.y)} ${T.diasU}`);
+    const color = (l: Lote) => (l.pr > 0 ? 'var(--critical)' : 'var(--axis-ink)');
+
+    leyenda(gRiesgo.leyenda, [
+      { etiqueta: T.riesgo, color: 'var(--critical)', forma: 'punto' },
+      { etiqueta: T.aTiempo, color: 'var(--axis-ink)', forma: 'punto' },
+      { etiqueta: T.fuera, color: 'var(--critical)', forma: 'hueco' },
+    ]);
+
+    alRedimensionar(gRiesgo.lienzo, (ancho) => {
+      const ticksY = [0, 90, 180, 270, 360, 450, 540];
+      dispersion(gRiesgo.lienzo, ancho, {
+        puntos: op.lotes.map((l) => ({
+          x: l.x,
+          y: l.y,
+          color: color(l),
+          hueco: l.fuera,
+          titulo: l.n,
+          filas: [
+            { etiqueta: T.caducaEn, valor: `${f.entero(l.x)} ${T.diasU}` },
+            { etiqueta: T.cobertura, valor: cobertura(l) },
+            { etiqueta: T.lote, valor: `${f.entero(l.lote)} ${T.pzas}` },
+            { etiqueta: T.ventaDiaria, valor: `${f.dec2(l.vd)} ${T.pzas}` },
+            { etiqueta: T.enRiesgo, valor: `${f.entero(l.pr)} ${T.pzas} · ${f.moneda(l.vr)}` },
+          ],
+        })),
+        dominioX: [0, 365],
+        dominioY: [0, op.tope],
+        ticksX: [0, 60, 120, 180, 240, 300, 365],
+        ticksY: ancho < 480 ? [0, 180, 360, 540] : ticksY,
+        formatoX: (v) => f.entero(v),
+        formatoY: (v) => f.entero(v),
+        tituloX: `${T.ejeX} →`,
+        tituloY: `↑ ${T.ejeY}`,
+        alto: ancho < 520 ? 300 : 360,
+        descripcion: T.descRiesgo,
+        tooltip: gRiesgo.tooltip,
+        fondo: (capa, sx, sy) => {
+          // Zona de riesgo: la existencia del lote dura más que el lote mismo.
+          const zona = svg('path', { d: `M${sx(0)} ${sy(0)} L${sx(365)} ${sy(365)} L${sx(365)} ${sy(op.tope)} L${sx(0)} ${sy(op.tope)} Z` }, capa);
+          zona.style.fill = 'var(--critical)';
+          zona.style.opacity = '0.06';
+          svg('line', { x1: sx(0), y1: sy(0), x2: sx(365), y2: sy(365), class: 'referencia' }, capa);
+          // Las etiquetas de zona van donde casi no hay puntos: arriba a la
+          // izquierda y entre la diagonal y la nube de lotes que sí se venden.
+          const t1 = svg('text', { x: sx(8), y: sy(op.tope * 0.9), class: 'zona-texto' }, capa);
+          t1.textContent = T.riesgo;
+          const t2 = svg('text', { x: sx(357), y: sy(150), 'text-anchor': 'end', class: 'zona-texto' }, capa);
+          t2.textContent = T.aTiempo;
+        },
+      });
+    });
+
+    const enRiesgo = op.lotes.filter((l) => l.pr > 0).sort((a, b) => b.vr - a.vr);
+    tablaDatos(
+      gRiesgo.tabla,
+      [{ titulo: T.producto }, { titulo: T.caducaEn, num: true }, { titulo: T.cobertura, num: true }, { titulo: T.enRiesgo, num: true }, { titulo: T.valor, num: true }],
+      enRiesgo.map((l) => [l.n, `${l.x} ${T.diasU}`, cobertura(l), `${f.entero(l.pr)} ${T.pzas}`, f.moneda(l.vr)]),
+    );
+
+    // Tabla de acción: el nivel lleva icono y etiqueta, nunca solo color.
+    const envoltura = html('div', 'tabla-datos-envoltura', undefined, gAccion.lienzo);
+    const tabla = html('table', 'tabla-datos', undefined, envoltura);
+    const cab = html('tr', '', undefined, html('thead', '', undefined, tabla));
+    for (const [titulo, num] of [
+      [T.producto, false],
+      [T.caducaEn, true],
+      [T.cobertura, true],
+      [T.enRiesgo, true],
+      [T.valor, true],
+      [T.nivel, false],
+      [T.accion, false],
+    ] as const) {
+      html('th', num ? 'num' : '', titulo, cab).setAttribute('scope', 'col');
+    }
+    const cuerpo = html('tbody', '', undefined, tabla);
+    for (const l of op.tabla) {
+      const tr = html('tr', '', undefined, cuerpo);
+      html('td', '', l.n, tr);
+      html('td', 'num', `${l.x} ${T.diasU}`, tr);
+      html('td', 'num', cobertura(l), tr);
+      html('td', 'num', `${f.entero(l.pr)} ${T.pzas}`, tr);
+      html('td', 'num', f.moneda(l.vr), tr);
+      const celda = html('td', '', undefined, tr);
+      const nivel = l.nv as Nivel;
+      const chip = html('span', `nivel nivel--${nivel}`, undefined, celda);
+      const icono = svg('svg', { viewBox: '0 0 10 10', 'aria-hidden': 'true' }, chip);
+      svg('path', { d: ICONOS[nivel] }, icono);
+      chip.append(document.createTextNode(T.niveles[nivel]));
+      html('td', '', l.accion[lang], tr);
+    }
+  }
+</script>

@@ -1,0 +1,152 @@
+---
+import type { Idioma } from '../i18n/ui';
+import { proyectos, type Proyecto } from '../data/proyectos';
+import { inicio, rutaProyecto } from '../i18n/rutas';
+import AvisoSimulado from './AvisoSimulado.astro';
+import Flujo from './Flujo.astro';
+import DemoFarmacia from './demos/DemoFarmacia.astro';
+import DemoAgenda from './demos/DemoAgenda.astro';
+import DemoMirna from './demos/DemoMirna.astro';
+import DemoTranscriptor from './demos/DemoTranscriptor.astro';
+
+interface Props {
+  proyecto: Proyecto;
+  lang: Idioma;
+}
+
+const { proyecto: p, lang } = Astro.props;
+
+// El texto largo de cada caso vive en Markdown, uno por idioma.
+const cuerpos = import.meta.glob<{ Content: (props: Record<string, unknown>) => unknown }>('../casos/*/*.md', { eager: true });
+const Contenido = cuerpos[`../casos/${lang}/${p.id}.md`]?.Content;
+
+const demos = { farmacia: DemoFarmacia, agenda: DemoAgenda, mirna: DemoMirna, transcriptor: DemoTranscriptor };
+const Demo = demos[p.id];
+
+const i = proyectos.indexOf(p);
+const anterior = proyectos[i - 1];
+const siguiente = proyectos[i + 1];
+
+const t = {
+  es: {
+    volver: '← Todos los proyectos',
+    rol: 'Rol',
+    estado: 'Estado',
+    anio: 'Año',
+    stack: 'Stack',
+    demo: 'Demo interactiva',
+    cifras: 'En números',
+    codigo: 'Código',
+    verRepo: 'Ver el repositorio en GitHub →',
+    privadoCliente: 'Repositorio privado: es un proyecto de cliente.',
+    privado: 'Repositorio privado.',
+    anterior: 'Anterior',
+    siguiente: 'Siguiente',
+  },
+  en: {
+    volver: '← All projects',
+    rol: 'Role',
+    estado: 'Status',
+    anio: 'Year',
+    stack: 'Stack',
+    demo: 'Interactive demo',
+    cifras: 'By the numbers',
+    codigo: 'Code',
+    verRepo: 'View the repository on GitHub →',
+    privadoCliente: 'Private repository: this is a client project.',
+    privado: 'Private repository.',
+    anterior: 'Previous',
+    siguiente: 'Next',
+  },
+}[lang];
+---
+
+<article>
+  <header class="contenedor caso-cabecera">
+    <nav class="migas" aria-label={t.volver}>
+      <a href={`${inicio(lang)}#proyectos`}>{t.volver}</a>
+    </nav>
+    <p class="ceja">{p.tipo[lang]}</p>
+    <h1 class="caso-titulo">{p.titulo[lang]}</h1>
+    <p class="caso-resumen">{p.resumen[lang]}</p>
+    <dl class="caso-meta">
+      <div>
+        <dt>{t.rol}</dt>
+        <dd>{p.rol[lang]}</dd>
+      </div>
+      <div>
+        <dt>{t.estado}</dt>
+        <dd><span class={`estado estado--${p.tono}`}>{p.estado[lang]}</span></dd>
+      </div>
+      <div>
+        <dt>{t.anio}</dt>
+        <dd>{p.anio}</dd>
+      </div>
+      <div>
+        <dt>{t.stack}</dt>
+        <dd>{p.stack.slice(0, 4).join(' · ')}</dd>
+      </div>
+    </dl>
+  </header>
+
+  <section class="contenedor caso-demo" aria-label={t.demo}>
+    <AvisoSimulado lang={lang} variante="demo" />
+    <Demo lang={lang} />
+  </section>
+
+  <section class="contenedor caso-cuerpo">
+    <div class="prosa">{Contenido && <Contenido />}</div>
+    <aside>
+      <div>
+        <h2>{t.cifras}</h2>
+        <ul class="mini-cifras mini-cifras--columna">
+          {
+            p.cifras.map((c) => (
+              <li>
+                <strong>{c.valor}</strong>
+                <span>{c.etiqueta[lang]}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>{t.stack}</h2>
+        <ul class="chips">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+      </div>
+      <div>
+        <h2>{t.codigo}</h2>
+        {
+          p.repo ? (
+            <a href={p.repo}>{t.verRepo}</a>
+          ) : (
+            <p class="flujo__detalle">{p.tono === 'produccion' ? t.privadoCliente : t.privado}</p>
+          )
+        }
+      </div>
+    </aside>
+  </section>
+
+  <section class="contenedor caso-flujo">
+    <Flujo titulo={p.flujo.titulo[lang]} pasos={p.flujo.pasos[lang]} nota={p.flujo.nota[lang]} />
+  </section>
+
+  <nav class="contenedor caso-nav" aria-label={lang === 'es' ? 'Otros proyectos' : 'Other projects'}>
+    {
+      anterior && (
+        <a href={rutaProyecto(lang, anterior.slug[lang])}>
+          <span>← {t.anterior}</span>
+          {anterior.titulo[lang]}
+        </a>
+      )
+    }
+    {
+      siguiente && (
+        <a class="siguiente" href={rutaProyecto(lang, siguiente.slug[lang])}>
+          <span>{t.siguiente} →</span>
+          {siguiente.titulo[lang]}
+        </a>
+      )
+    }
+  </nav>
+</article>

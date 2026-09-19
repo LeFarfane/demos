@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Inicio from '../components/Inicio.astro';
+import { inicio } from '../i18n/rutas';
+---
+
+<Base lang="es" alternativo={inicio('en')}>
+  <Inicio lang="es" />
+</Base>

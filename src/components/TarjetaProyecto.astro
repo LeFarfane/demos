@@ -1,0 +1,43 @@
+---
+import type { Idioma } from '../i18n/ui';
+import type { Proyecto } from '../data/proyectos';
+import { rutaProyecto } from '../i18n/rutas';
+import Glifo from './Glifo.astro';
+
+interface Props {
+  proyecto: Proyecto;
+  lang: Idioma;
+  indice: number;
+}
+
+const { proyecto: p, lang, indice } = Astro.props;
+const verCaso = lang === 'es' ? 'Ver caso y demo →' : 'Case study & demo →';
+---
+
+<article class="tarjeta proyecto-tarjeta">
+  <div class="proyecto-tarjeta__glifo">
+    <Glifo id={p.id} />
+  </div>
+  <div class="proyecto-tarjeta__cuerpo">
+    <p class="ceja">{String(indice).padStart(2, '0')} · {p.tipo[lang]}</p>
+    <h3><a href={rutaProyecto(lang, p.slug[lang])}>{p.titulo[lang]}</a></h3>
+    <p class="proyecto-tarjeta__resumen">{p.resumen[lang]}</p>
+    <ul class="mini-cifras">
+      {
+        p.cifras.map((c) => (
+          <li>
+            <strong>{c.valor}</strong>
+            <span>{c.etiqueta[lang]}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="chips" aria-label="Stack">
+      {p.stack.slice(0, 6).map((s) => <li class="chip">{s}</li>)}
+    </ul>
+    <div class="proyecto-tarjeta__pie">
+      <span class={`estado estado--${p.tono}`}>{p.estado[lang]}</span>
+      <span class="ver-caso" aria-hidden="true">{verCaso}</span>
+    </div>
+  </div>
+</article>

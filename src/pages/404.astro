@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { inicio } from '../i18n/rutas';
+---
+
+<Base lang="es" alternativo={inicio('en')} titulo="Página no encontrada">
+  <section class="hero">
+    <div class="contenedor">
+      <p class="ceja">404</p>
+      <h1 class="hero__nombre">Esta página no existe.</h1>
+      <p class="hero__lead" lang="en">This page doesn’t exist.</p>
+      <div class="hero__acciones">
+        <a class="boton boton--primario" href={inicio('es')}>Volver al inicio</a>
+        <a class="boton boton--secundario" href={inicio('en')} lang="en">Back to home</a>
+      </div>
+    </div>
+  </section>
+</Base>

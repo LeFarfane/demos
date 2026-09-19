@@ -1,0 +1,34 @@
+---
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  id: string;
+  titulo: string;
+  sub?: string;
+  lang: Idioma;
+  /** Muestra el botón para alternar con la vista de tabla. */
+  tabla?: boolean;
+}
+
+const { id, titulo, sub, lang, tabla = true } = Astro.props;
+---
+
+<figure class="grafica" data-g={id}>
+  <figcaption class="grafica__cabecera">
+    <span>
+      <span class="grafica__titulo">{titulo}</span>
+      <span class="grafica__sub" data-sub>{sub}</span>
+    </span>
+    {
+      tabla && (
+        <button type="button" class="boton-tabla" data-boton-tabla aria-pressed="false">
+          {lang === 'es' ? 'Ver tabla' : 'View table'}
+        </button>
+      )
+    }
+  </figcaption>
+  <ul class="leyenda" data-leyenda hidden></ul>
+  <div class="grafica__lienzo" data-lienzo></div>
+  <div class="tabla-datos-envoltura" data-tabla hidden></div>
+  <slot />
+</figure>

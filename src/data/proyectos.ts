@@ -1,0 +1,234 @@
+import type { Bilingue } from '../i18n/ui';
+
+export type IdProyecto = 'farmacia' | 'agenda' | 'mirna' | 'transcriptor';
+
+export type Paso = { etiqueta?: string; titulo: string; detalle: string };
+
+export type Proyecto = {
+  id: IdProyecto;
+  slug: Bilingue;
+  anio: string;
+  tipo: Bilingue;
+  estado: Bilingue;
+  /** Color del indicador de estado. */
+  tono: 'produccion' | 'concluido' | 'propio';
+  titulo: Bilingue;
+  resumen: Bilingue;
+  rol: Bilingue;
+  stack: string[];
+  cifras: { valor: string; etiqueta: Bilingue }[];
+  flujo: { titulo: Bilingue; pasos: Bilingue<Paso[]>; nota: Bilingue };
+  /** Solo repositorios públicos: los de clientes son privados y no se enlazan. */
+  repo?: string;
+};
+
+export const proyectos: Proyecto[] = [
+  {
+    id: 'farmacia',
+    slug: { es: 'plataforma-datos-farmacia', en: 'pharmacy-data-platform' },
+    anio: '2026',
+    tipo: { es: 'Cliente · Farmacia independiente', en: 'Client · Independent pharmacy' },
+    estado: { es: 'En producción', en: 'In production' },
+    tono: 'produccion',
+    titulo: {
+      es: 'Plataforma de datos para una farmacia independiente',
+      en: 'Data platform for an independent pharmacy',
+    },
+    resumen: {
+      es: 'Del punto de venta a un modelo dimensional que responde qué se vende, cuánto deja y qué está por caducar — sin tocar jamás la caja en operación.',
+      en: 'From the point of sale to a dimensional model that answers what sells, what it earns and what is about to expire — without ever touching the live register.',
+    },
+    rol: {
+      es: 'Diseño, ingeniería de datos, análisis y operación',
+      en: 'Design, data engineering, analysis and operations',
+    },
+    stack: ['Python', 'dbt', 'PostgreSQL', 'MySQL', 'Metabase', 'Docker', 'systemd', 'rclone'],
+    cifras: [
+      { valor: '19', etiqueta: { es: 'modelos dbt', en: 'dbt models' } },
+      { valor: '120+', etiqueta: { es: 'pruebas de datos', en: 'data tests' } },
+      { valor: '7', etiqueta: { es: 'decisiones documentadas', en: 'documented decisions' } },
+    ],
+    flujo: {
+      titulo: { es: 'Cómo viaja un dato, cada noche', en: 'How a data point travels, every night' },
+      pasos: {
+        es: [
+          { titulo: 'Punto de venta', detalle: 'SICAR en caja. Nunca se consulta en vivo.' },
+          { titulo: 'Respaldo diario', detalle: 'SICAR lo sube a Drive; rclone lo baja por ID y lo archiva con fecha.' },
+          { titulo: 'Réplica', detalle: 'MySQL en contenedor, restaurada cada noche, con usuario de solo lectura.' },
+          { titulo: 'Capa raw', detalle: 'Ingesta en Python de una lista explícita de tablas, con upsert por llave.' },
+          { titulo: 'dbt', detalle: 'Staging tipa y limpia; marts arma hechos y dimensiones, con pruebas.' },
+          { titulo: 'Metabase', detalle: 'Tres tableros conectados solo a marts, detrás de Cloudflare Access.' },
+        ],
+        en: [
+          { titulo: 'Point of sale', detalle: 'SICAR at the register. Never queried live.' },
+          { titulo: 'Daily backup', detalle: 'SICAR uploads it to Drive; rclone fetches it by ID and archives it by date.' },
+          { titulo: 'Replica', detalle: 'Containerized MySQL, restored nightly, behind a read-only user.' },
+          { titulo: 'Raw layer', detalle: 'Python ingests an explicit list of tables, upserting by key.' },
+          { titulo: 'dbt', detalle: 'Staging types and cleans; marts build facts and dimensions, with tests.' },
+          { titulo: 'Metabase', detalle: 'Three dashboards reading only from marts, behind Cloudflare Access.' },
+        ],
+      },
+      nota: {
+        es: 'La cadena corre sola de lunes a viernes a las 20:30 con un timer de systemd, y al terminar envía un latido a Uptime Kuma: si un día hábil no llega, la alerta cae en Discord.',
+        en: 'The chain runs unattended Monday to Friday at 20:30 on a systemd timer and sends a heartbeat to Uptime Kuma when it finishes: if a weekday passes without one, an alert lands in Discord.',
+      },
+    },
+  },
+  {
+    id: 'agenda',
+    slug: { es: 'agenda-consultorios', en: 'clinic-scheduling-system' },
+    anio: '2026',
+    tipo: { es: 'Cliente · Centro de especialidades médicas', en: 'Client · Specialty medical center' },
+    estado: { es: 'En producción diaria', en: 'In daily use' },
+    tono: 'produccion',
+    titulo: {
+      es: 'Agenda de consultorios para un centro de especialidades',
+      en: 'Scheduling system for a specialty medical center',
+    },
+    resumen: {
+      es: 'Una sola pantalla para que recepción coordine a ~20 médicos independientes y sus consultorios, con recordatorios por WhatsApp y llegada por QR.',
+      en: 'One screen for the front desk to coordinate ~20 independent physicians and their rooms, with WhatsApp reminders and QR check-in.',
+    },
+    rol: {
+      es: 'Requisitos, diseño, desarrollo full-stack y despliegue',
+      en: 'Requirements, design, full-stack development and deployment',
+    },
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'WhatsApp Cloud API', 'Docker', 'Cloudflare Tunnel'],
+    cifras: [
+      { valor: '~20', etiqueta: { es: 'médicos en una pantalla', en: 'physicians on one screen' } },
+      { valor: '8', etiqueta: { es: 'estados por cita', en: 'appointment states' } },
+      { valor: '0', etiqueta: { es: 'empalmes posibles', en: 'possible double bookings' } },
+    ],
+    flujo: {
+      titulo: { es: 'Las piezas del sistema', en: 'The pieces of the system' },
+      pasos: {
+        es: [
+          { titulo: 'Recepción', detalle: 'Tablero del día en tabletas: agenda, llegadas, cobros y lista de espera.' },
+          { titulo: 'Next.js', detalle: 'El estado de cada cita se deriva igual en el servidor y en el navegador.' },
+          { titulo: 'PostgreSQL', detalle: 'Restricciones de exclusión impiden empalmar doctor o consultorio.' },
+          { titulo: 'WhatsApp', detalle: 'Recordatorio 48 horas hábiles antes, con botón para confirmar.' },
+          { titulo: 'Médicos', detalle: 'Link firmado sin contraseña y suscripción iCal a su calendario.' },
+          { titulo: 'Respaldo', detalle: 'pg_dump nocturno: 30 días en local y copia en Google Drive.' },
+        ],
+        en: [
+          { titulo: 'Front desk', detalle: 'The day’s board on tablets: bookings, arrivals, payments and wait list.' },
+          { titulo: 'Next.js', detalle: 'Each appointment’s state is derived identically on server and browser.' },
+          { titulo: 'PostgreSQL', detalle: 'Exclusion constraints make double-booking a physician or room impossible.' },
+          { titulo: 'WhatsApp', detalle: 'Reminder 48 business hours ahead, with a one-tap confirm button.' },
+          { titulo: 'Physicians', detalle: 'Signed, password-less link plus an iCal feed for their own calendar.' },
+          { titulo: 'Backups', detalle: 'Nightly pg_dump: 30 days kept locally and a copy in Google Drive.' },
+        ],
+      },
+      nota: {
+        es: 'Todo corre con Docker Compose en un servidor propio y se publica por Cloudflare Tunnel: ningún puerto abierto en el router.',
+        en: 'Everything runs on Docker Compose on my own server and is published through Cloudflare Tunnel: no open ports on the router.',
+      },
+    },
+  },
+  {
+    id: 'mirna',
+    slug: { es: 'pipeline-mirna-eii', en: 'mirna-ibd-pipeline' },
+    anio: '2025 — 2026',
+    tipo: { es: 'Investigación · IBt-UNAM · proyecto terminal', en: 'Research · IBt-UNAM · capstone project' },
+    estado: { es: 'Concluido', en: 'Completed' },
+    tono: 'concluido',
+    titulo: {
+      es: 'Meta-análisis de miRNA-seq en enfermedad inflamatoria intestinal',
+      en: 'miRNA-seq meta-analysis in inflammatory bowel disease',
+    },
+    resumen: {
+      es: 'Un pipeline reproducible de nueve etapas: de buscar conjuntos públicos en GEO/SRA a un tablero que compara miRNAs entre estudios.',
+      en: 'A reproducible nine-stage pipeline: from finding public datasets in GEO/SRA to a dashboard that compares miRNAs across studies.',
+    },
+    rol: {
+      es: 'Diseño del pipeline, análisis estadístico y documentación',
+      en: 'Pipeline design, statistical analysis and documentation',
+    },
+    stack: ['Python', 'R', 'Bash', 'DESeq2', 'miRge3', 'Streamlit', 'Plotly', 'conda'],
+    cifras: [
+      { valor: '9', etiqueta: { es: 'etapas, de 00 a 08', en: 'stages, 00 to 08' } },
+      { valor: '5', etiqueta: { es: 'conjuntos públicos analizados', en: 'public datasets analyzed' } },
+      { valor: '2', etiqueta: { es: 'entornos reproducibles', en: 'reproducible environments' } },
+    ],
+    flujo: {
+      titulo: { es: 'Las nueve etapas', en: 'The nine stages' },
+      pasos: {
+        es: [
+          { etiqueta: '00', titulo: 'Búsqueda', detalle: 'Curadores sobre GEO/SRA que alimentan datasets.yaml.' },
+          { etiqueta: '01', titulo: 'Descarga', detalle: 'prefetch y fasterq-dump, comprimido a .fastq.gz.' },
+          { etiqueta: '02', titulo: 'Calidad', detalle: 'FastQC, MultiQC y miRTrace con el adaptador del kit.' },
+          { etiqueta: '03', titulo: 'Cuantificación', detalle: 'miRge3, muestra por muestra.' },
+          { etiqueta: '04', titulo: 'Unión', detalle: 'Matriz de conteos filtrada a RPM ≥ 100.' },
+          { etiqueta: '05', titulo: 'Expresión', detalle: 'DESeq2 con apeglm y VST, en dos modelos.' },
+          { etiqueta: '06', titulo: 'Blancos', detalle: 'multiMiR: interacciones validadas y predichas.' },
+          { etiqueta: '07', titulo: 'Redes y clínica', detalle: 'GO/KEGG, redes interactivas, ROC y OpenTargets.' },
+          { etiqueta: '08', titulo: 'Reporte', detalle: 'Informe HTML con Plotly y tablero en Streamlit.' },
+        ],
+        en: [
+          { etiqueta: '00', titulo: 'Search', detalle: 'Curators over GEO/SRA that feed datasets.yaml.' },
+          { etiqueta: '01', titulo: 'Download', detalle: 'prefetch and fasterq-dump, compressed to .fastq.gz.' },
+          { etiqueta: '02', titulo: 'Quality', detalle: 'FastQC, MultiQC and miRTrace using the kit’s adapter.' },
+          { etiqueta: '03', titulo: 'Quantification', detalle: 'miRge3, one sample at a time.' },
+          { etiqueta: '04', titulo: 'Merge', detalle: 'Count matrix filtered to RPM ≥ 100.' },
+          { etiqueta: '05', titulo: 'Expression', detalle: 'DESeq2 with apeglm and VST, in two models.' },
+          { etiqueta: '06', titulo: 'Targets', detalle: 'multiMiR: validated and predicted interactions.' },
+          { etiqueta: '07', titulo: 'Networks & clinic', detalle: 'GO/KEGG, interactive networks, ROC and OpenTargets.' },
+          { etiqueta: '08', titulo: 'Report', detalle: 'Plotly HTML report and a Streamlit dashboard.' },
+        ],
+      },
+      nota: {
+        es: 'datasets.yaml es la fuente única de verdad: agregar un conjunto al registro lo hace aparecer solo en el reporte maestro y en el tablero.',
+        en: 'datasets.yaml is the single source of truth: adding a dataset to the registry makes it appear on its own in the master report and the dashboard.',
+      },
+    },
+    repo: 'https://github.com/LeFarfane/Proyecto-Terminal',
+  },
+  {
+    id: 'transcriptor',
+    slug: { es: 'transcriptor-interpretes', en: 'live-transcription-for-interpreters' },
+    anio: '2025',
+    tipo: { es: 'Herramienta propia · Interpretación', en: 'Personal tool · Interpreting' },
+    estado: { es: 'Uso personal', en: 'Personal use' },
+    tono: 'propio',
+    titulo: {
+      es: 'Transcripción en tiempo real para intérpretes',
+      en: 'Real-time transcription for interpreters',
+    },
+    resumen: {
+      es: 'Un apoyo local que pone en pantalla, en segundos, lo que se dice en la llamada: cifras, dosis y nombres que no se pueden perder.',
+      en: 'A local aid that puts what is being said on the call on screen within seconds: figures, doses and names that cannot be missed.',
+    },
+    rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
+    stack: ['Python', 'faster-whisper', 'NumPy', 'sounddevice', 'Voicemeeter'],
+    cifras: [
+      { valor: '0.5 s', etiqueta: { es: 'por bloque de audio', en: 'per audio block' } },
+      { valor: '100 %', etiqueta: { es: 'local, sin nube', en: 'local, no cloud' } },
+      { valor: '5,000+', etiqueta: { es: 'horas de interpretación detrás', en: 'interpreting hours behind it' } },
+    ],
+    flujo: {
+      titulo: { es: 'Del audio a la pantalla', en: 'From audio to screen' },
+      pasos: {
+        es: [
+          { titulo: 'Llamada', detalle: 'El audio entra a un cable virtual de Voicemeeter.' },
+          { titulo: 'Captura', detalle: 'sounddevice lee bloques de medio segundo a 48 kHz.' },
+          { titulo: 'Remuestreo', detalle: 'Interpolación lineal a 16 kHz con NumPy.' },
+          { titulo: 'faster-whisper', detalle: 'Modelo cuantizado int8 en CPU, con filtro de voz.' },
+          { titulo: 'Pantalla', detalle: 'Cada fragmento se imprime con su hora.' },
+        ],
+        en: [
+          { titulo: 'Call', detalle: 'Audio goes into a Voicemeeter virtual cable.' },
+          { titulo: 'Capture', detalle: 'sounddevice reads half-second blocks at 48 kHz.' },
+          { titulo: 'Resampling', detalle: 'Linear interpolation to 16 kHz with NumPy.' },
+          { titulo: 'faster-whisper', detalle: 'int8-quantized model on CPU, with voice filtering.' },
+          { titulo: 'Screen', detalle: 'Each fragment is printed with its timestamp.' },
+        ],
+      },
+      nota: {
+        es: 'Todo ocurre en la computadora del intérprete: el audio de la llamada nunca sale de la máquina.',
+        en: 'Everything happens on the interpreter’s computer: the call audio never leaves the machine.',
+      },
+    },
+  },
+];
+
+export const proyectoPorId = (id: IdProyecto) => proyectos.find((p) => p.id === id)!;

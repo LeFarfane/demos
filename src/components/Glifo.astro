@@ -1,0 +1,185 @@
+---
+import type { IdProyecto } from '../data/proyectos';
+
+interface Props {
+  id: IdProyecto;
+}
+
+const { id } = Astro.props;
+
+// Volcán decorativo: gris al centro, azul arriba a la izquierda, rojo a la derecha.
+const puntosVolcan = [
+  [70, 76, 'n'], [76, 72, 'n'], [82, 78, 'n'], [88, 70, 'n'], [74, 66, 'n'], [86, 64, 'n'], [80, 70, 'n'],
+  [66, 72, 'n'], [94, 74, 'n'], [72, 60, 'n'], [90, 58, 'n'], [78, 62, 'n'], [84, 56, 'n'], [62, 78, 'n'],
+  [98, 78, 'n'], [52, 44, 'b'], [44, 34, 'b'], [38, 22, 'b'], [56, 30, 'b'], [48, 52, 'b'], [108, 46, 'r'],
+  [116, 30, 'r'], [124, 20, 'r'], [104, 34, 'r'], [120, 48, 'r'], [130, 36, 'r'],
+] as const;
+
+const barras = [10, 18, 26, 14, 30, 22, 8, 16, 28, 34, 20, 12, 24, 30, 18, 10, 6, 14, 26, 20, 12, 22, 16, 8];
+---
+
+<svg class="glifo" viewBox="0 0 160 90" aria-hidden="true" focusable="false">
+  {
+    id === 'farmacia' && (
+      <>
+        <line class="g-rejilla" x1="8" y1="30" x2="152" y2="30" />
+        <line class="g-rejilla" x1="8" y1="54" x2="152" y2="54" />
+        <line class="g-base" x1="8" y1="80" x2="152" y2="80" />
+        <path class="g-area" d="M8 64 L26 56 L44 60 L62 44 L80 50 L98 32 L116 38 L134 24 L152 18 L152 80 L8 80 Z" />
+        <path class="g-linea g-s2" d="M8 72 L26 68 L44 70 L62 62 L80 65 L98 56 L116 59 L134 52 L152 49" />
+        <path class="g-linea g-s1" d="M8 64 L26 56 L44 60 L62 44 L80 50 L98 32 L116 38 L134 24 L152 18" />
+        <circle class="g-punto" cx="152" cy="18" r="4" />
+      </>
+    )
+  }
+  {
+    id === 'agenda' && (
+      <>
+        <rect class="g-col" x="8" y="4" width="44" height="82" rx="4" />
+        <rect class="g-col" x="58" y="4" width="44" height="82" rx="4" />
+        <rect class="g-col" x="108" y="4" width="44" height="82" rx="4" />
+        <rect class="g-bloque g-atendida" x="11" y="8" width="38" height="16" rx="3" />
+        <rect class="g-bloque g-consulta" x="11" y="27" width="38" height="14" rx="3" />
+        <rect class="g-bloque g-confirmada" x="11" y="52" width="38" height="16" rx="3" />
+        <rect class="g-bloque g-futura" x="11" y="71" width="38" height="11" rx="3" />
+        <rect class="g-bloque g-atendida" x="61" y="10" width="38" height="20" rx="3" />
+        <rect class="g-bloque g-sala" x="61" y="33" width="38" height="14" rx="3" />
+        <rect class="g-bloque g-tarde" x="61" y="55" width="38" height="18" rx="3" />
+        <rect class="g-bloque g-cancelada" x="111" y="8" width="38" height="13" rx="3" />
+        <rect class="g-bloque g-atendida" x="111" y="24" width="38" height="18" rx="3" />
+        <rect class="g-bloque g-confirmada" x="111" y="56" width="38" height="18" rx="3" />
+        <line class="g-ahora" x1="4" y1="49" x2="156" y2="49" />
+        <circle class="g-ahora-punto" cx="4" cy="49" r="2.5" />
+      </>
+    )
+  }
+  {
+    id === 'mirna' && (
+      <>
+        <line class="g-base" x1="8" y1="84" x2="152" y2="84" />
+        <line class="g-umbral" x1="60" y1="6" x2="60" y2="84" />
+        <line class="g-umbral" x1="100" y1="6" x2="100" y2="84" />
+        <line class="g-umbral" x1="8" y1="52" x2="152" y2="52" />
+        {puntosVolcan.map(([cx, cy, c]) => (
+          <circle class={`g-dot g-${c}`} cx={cx} cy={cy} r="3.2" />
+        ))}
+      </>
+    )
+  }
+  {
+    id === 'transcriptor' && (
+      <>
+        {barras.map((h, i) => (
+          <rect class="g-onda" x={10 + i * 6} y={28 - h / 2} width="3" height={h} rx="1.5" />
+        ))}
+        <rect class="g-hora" x="10" y="54" width="22" height="7" rx="2" />
+        <rect class="g-texto g-texto--activo" x="36" y="54" width="104" height="7" rx="2" />
+        <rect class="g-hora" x="10" y="67" width="22" height="7" rx="2" />
+        <rect class="g-texto" x="36" y="67" width="78" height="7" rx="2" />
+        <rect class="g-hora" x="10" y="80" width="22" height="7" rx="2" />
+        <rect class="g-texto" x="36" y="80" width="92" height="7" rx="2" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .g-rejilla {
+    stroke: var(--hairline);
+    stroke-width: 1;
+  }
+  .g-base {
+    stroke: var(--axis);
+    stroke-width: 1;
+  }
+  .g-area {
+    fill: var(--series-1);
+    opacity: 0.1;
+  }
+  .g-linea {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .g-s1 {
+    stroke: var(--series-1);
+  }
+  .g-s2 {
+    stroke: var(--series-2);
+  }
+  .g-punto {
+    fill: var(--series-1);
+    stroke: var(--surface-2);
+    stroke-width: 2;
+  }
+  .g-col {
+    fill: var(--surface);
+    stroke: var(--hairline);
+  }
+  .g-bloque {
+    stroke-width: 0;
+  }
+  .g-futura {
+    fill: var(--est-futura-bg);
+    stroke: var(--est-futura);
+    stroke-width: 1;
+  }
+  .g-confirmada {
+    fill: var(--est-confirmada);
+  }
+  .g-tarde {
+    fill: var(--est-tarde);
+  }
+  .g-sala {
+    fill: var(--est-sala);
+  }
+  .g-consulta {
+    fill: var(--est-consulta);
+  }
+  .g-atendida {
+    fill: var(--est-atendida);
+  }
+  .g-cancelada {
+    fill: var(--est-cancelada);
+    opacity: 0.45;
+  }
+  .g-ahora {
+    stroke: var(--critical);
+    stroke-width: 1.5;
+  }
+  .g-ahora-punto {
+    fill: var(--critical);
+  }
+  .g-umbral {
+    stroke: var(--axis);
+    stroke-width: 1;
+  }
+  .g-dot {
+    stroke: var(--surface-2);
+    stroke-width: 1.5;
+  }
+  .g-n {
+    fill: var(--deemph);
+  }
+  .g-b {
+    fill: var(--div-neg);
+  }
+  .g-r {
+    fill: var(--div-pos);
+  }
+  .g-onda {
+    fill: var(--series-1);
+    opacity: 0.75;
+  }
+  .g-hora {
+    fill: var(--accent);
+    opacity: 0.55;
+  }
+  .g-texto {
+    fill: var(--axis);
+  }
+  .g-texto--activo {
+    fill: var(--ink-2);
+  }
+</style>

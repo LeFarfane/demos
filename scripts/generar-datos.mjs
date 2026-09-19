@@ -1,0 +1,915 @@
+#!/usr/bin/env node
+/**
+ * Genera los datos simulados de todas las demos del portafolio.
+ *
+ *   npm run datos
+ *
+ * Cada demo tiene su propio flujo pseudoaleatorio con semilla fija, así que:
+ *   - correrlo dos veces produce exactamente los mismos archivos, y
+ *   - cambiar el generador de una demo no mueve los números de las demás.
+ *
+ * Nada de aquí proviene de clientes reales: catálogos, marcas, nombres,
+ * teléfonos y cifras son inventados para que cada demo se vea y se comporte
+ * como el sistema original sin exponer un solo dato de los negocios.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SALIDA = path.join(RAIZ, 'src', 'data', 'demo');
+const SEMILLA = 20260918;
+
+// =================================================================== azar
+
+function crearAzar(semilla) {
+  let a = semilla >>> 0;
+  // mulberry32: pequeño, rápido y suficiente para datos de demostración.
+  const r = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const az = {
+    r,
+    entre: (min, max) => min + (max - min) * r(),
+    entero: (min, max) => Math.floor(min + (max - min + 1) * r()),
+    elegir: (lista) => lista[Math.floor(r() * lista.length)],
+    normal(media = 0, desv = 1) {
+      let u = 0;
+      while (u === 0) u = r();
+      return media + desv * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+    },
+    poisson(lambda) {
+      if (lambda > 30) return Math.max(0, Math.round(az.normal(lambda, Math.sqrt(lambda))));
+      const limite = Math.exp(-lambda);
+      let k = 0;
+      let p = 1;
+      do {
+        k++;
+        p *= r();
+      } while (p > limite);
+      return k - 1;
+    },
+    barajar(lista) {
+      const copia = lista.slice();
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    },
+  };
+  return az;
+}
+
+/** Muestreo ponderado en O(log n): recibe u ∈ [0, 1) y devuelve un índice. */
+function muestreador(pesos) {
+  const acumulado = new Float64Array(pesos.length);
+  let suma = 0;
+  pesos.forEach((p, i) => {
+    suma += p;
+    acumulado[i] = suma;
+  });
+  return (u) => {
+    const x = u * suma;
+    let lo = 0;
+    let hi = acumulado.length - 1;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (acumulado[m] < x) lo = m + 1;
+      else hi = m;
+    }
+    return lo;
+  };
+}
+
+const r1 = (x) => Math.round(x * 10) / 10;
+const r2 = (x) => Math.round(x * 100) / 100;
+
+// ================================================================= fechas
+
+const aFecha = (iso) => new Date(`${iso}T12:00:00Z`);
+const aIso = (d) => d.toISOString().slice(0, 10);
+function sumarDias(fecha, n) {
+  const d = aFecha(fecha);
+  d.setUTCDate(d.getUTCDate() + n);
+  return aIso(d);
+}
+const diasEntre = (desde, hasta) => Math.round((aFecha(hasta) - aFecha(desde)) / 86_400_000);
+function* rango(desde, hasta) {
+  for (let f = desde; f <= hasta; f = sumarDias(f, 1)) yield f;
+}
+/** 0 = lunes … 6 = domingo. */
+const diaSemana = (fecha) => (aFecha(fecha).getUTCDay() + 6) % 7;
+
+// ============================================================== farmacia
+//
+// Réplica del caso "plataforma de datos para una farmacia independiente":
+// dos años de tickets de mostrador con estacionalidad respiratoria, efecto
+// quincena y doble pico diario, más una foto de inventario con lotes por
+// caducar. Todas las marcas y laboratorios son inventados.
+
+const INICIO = '2024-09-01';
+const CORTE = '2026-08-31';
+const TOPE_COBERTURA = 540;
+
+const CATEGORIAS = [
+  { id: 'GEN', es: 'Genéricos', en: 'Generics', n: 220, margen: [0.5, 0.68], peso: 1.0 },
+  { id: 'PAT', es: 'Patente', en: 'Brand-name', n: 80, margen: [0.2, 0.32], peso: 0.2 },
+  { id: 'ANT', es: 'Antibióticos', en: 'Antibiotics', n: 70, margen: [0.34, 0.5], peso: 0.42 },
+  { id: 'CUR', es: 'Material de curación', en: 'Medical supplies', n: 70, margen: [0.4, 0.58], peso: 0.3 },
+  { id: 'VIT', es: 'Vitaminas y suplementos', en: 'Vitamins & supplements', n: 36, margen: [0.3, 0.45], peso: 0.22 },
+  { id: 'DER', es: 'Dermocosmética', en: 'Skin care', n: 30, margen: [0.26, 0.38], peso: 0.14 },
+  { id: 'BEB', es: 'Bebé', en: 'Baby care', n: 27, margen: [0.16, 0.28], peso: 0.18 },
+  { id: 'HIG', es: 'Higiene personal', en: 'Personal care', n: 33, margen: [0.2, 0.32], peso: 0.26 },
+  { id: 'ABA', es: 'Abarrotes y bebidas', en: 'Snacks & drinks', n: 36, margen: [0.14, 0.24], peso: 0.3 },
+];
+
+// forma 'tab' | 'cap' se vende en cajas de 10, 20 o 30; 'pza' es pieza única.
+// Estacionalidad: 'resp' sube en temporada de frío, 'calor' en primavera.
+const BASES = {
+  GEN: [
+    ['Paracetamol 500 mg', 'tab', 16, 'resp'],
+    ['Ibuprofeno 400 mg', 'tab', 26],
+    ['Naproxeno 250 mg', 'tab', 28],
+    ['Diclofenaco 100 mg', 'tab', 30],
+    ['Ketorolaco 10 mg', 'tab', 36],
+    ['Metamizol 500 mg', 'tab', 24],
+    ['Omeprazol 20 mg', 'cap', 38],
+    ['Pantoprazol 40 mg', 'tab', 62],
+    ['Loratadina 10 mg', 'tab', 28, 'resp'],
+    ['Cetirizina 10 mg', 'tab', 32, 'resp'],
+    ['Clorfenamina 4 mg', 'tab', 18, 'resp'],
+    ['Bromhexina 8 mg', 'tab', 34, 'resp'],
+    ['Ambroxol jarabe 30 mg/5 ml, 120 ml', 'pza', 48, 'resp'],
+    ['Dextrometorfano jarabe, 120 ml', 'pza', 56, 'resp'],
+    ['Butilhioscina 10 mg', 'tab', 40],
+    ['Loperamida 2 mg', 'tab', 26],
+    ['Metoclopramida 10 mg', 'tab', 26],
+    ['Metformina 850 mg', 'tab', 42],
+    ['Glibenclamida 5 mg', 'tab', 28],
+    ['Losartán 50 mg', 'tab', 52],
+    ['Enalapril 10 mg', 'tab', 32],
+    ['Amlodipino 5 mg', 'tab', 46],
+    ['Atorvastatina 20 mg', 'tab', 82],
+    ['Levotiroxina 100 mcg', 'tab', 68],
+    ['Prednisona 5 mg', 'tab', 28],
+    ['Meloxicam 15 mg', 'tab', 38],
+    ['Ciclobenzaprina 10 mg', 'tab', 52],
+    ['Clonixinato de lisina 125 mg', 'tab', 44],
+    ['Aciclovir 400 mg', 'tab', 58],
+    ['Montelukast 10 mg', 'tab', 105, 'resp'],
+    ['Tamsulosina 0.4 mg', 'cap', 140],
+    ['Sildenafil 50 mg', 'tab', 85],
+    ['Ácido fólico 5 mg', 'tab', 20],
+    ['Sulfato ferroso 200 mg', 'tab', 24],
+    ['Fluconazol 150 mg, 1 cápsula', 'pza', 34],
+    ['Dexametasona 8 mg/2 ml, ampolleta', 'pza', 42],
+    ['Complejo B inyectable, 3 ampolletas', 'pza', 58],
+    ['Salbutamol inhalador 100 mcg', 'pza', 92, 'resp'],
+    ['Suero oral 500 ml', 'pza', 17, 'calor'],
+    ['Paracetamol infantil 120 mg/5 ml, 120 ml', 'pza', 32, 'resp'],
+  ],
+  // [marca inventada, sustancia, forma, precio, estacionalidad]
+  PAT: [
+    ['Dolvex', 'paracetamol 500 mg', 'tab', 62, 'resp'],
+    ['Inflamid', 'ibuprofeno 600 mg', 'cap', 118],
+    ['Naprovil', 'naproxeno 550 mg', 'tab', 145],
+    ['Artrisol', 'diclofenaco 100 mg', 'tab', 160],
+    ['Ketodol', 'ketorolaco 10 mg', 'tab', 120],
+    ['Gastrazol', 'esomeprazol 40 mg', 'tab', 390],
+    ['Pantozel', 'pantoprazol 40 mg', 'tab', 310],
+    ['Alerfin', 'desloratadina 5 mg', 'tab', 230, 'resp'],
+    ['Rinoclar', 'levocetirizina 5 mg', 'tab', 210, 'resp'],
+    ['Tosiver', 'ambroxol jarabe, 120 ml', 'pza', 150, 'resp'],
+    ['Espasdol', 'butilhioscina/metamizol', 'tab', 130],
+    ['Glucavan', 'metformina 850 mg', 'tab', 180],
+    ['Cardiovex', 'losartán 50 mg', 'tab', 420],
+    ['Presivas', 'amlodipino 5 mg', 'tab', 380],
+    ['Lipovant', 'rosuvastatina 10 mg', 'tab', 520],
+    ['Tiroval', 'levotiroxina 100 mcg', 'tab', 260],
+    ['Neurazin', 'pregabalina 75 mg', 'cap', 610],
+    ['Coxidol', 'celecoxib 200 mg', 'cap', 480],
+    ['Migrafen', 'sumatriptán 50 mg', 'tab', 350],
+    ['Relaxil', 'ciclobenzaprina 10 mg', 'tab', 210],
+    ['Uroflux', 'tamsulosina 0.4 mg', 'cap', 590],
+    ['Vigoral', 'sildenafil 50 mg', 'tab', 460],
+    ['Broncal', 'salbutamol inhalador', 'pza', 240, 'resp'],
+    ['Asmaclar', 'montelukast 10 mg', 'tab', 520, 'resp'],
+    ['Vertinol', 'betahistina 16 mg', 'tab', 330],
+    ['Colitrán', 'trimebutina 200 mg', 'tab', 280],
+    ['Gripaxin', 'paracetamol/fenilefrina/clorfenamina', 'tab', 115, 'resp'],
+    ['Venatón', 'diosmina/hesperidina 450/50 mg', 'tab', 350],
+  ],
+  ANT: [
+    ['Amoxicilina 500 mg', 'cap', 52, 'resp'],
+    ['Amoxicilina/ácido clavulánico 875/125 mg', 'tab', 135, 'resp'],
+    ['Amoxicilina suspensión 250 mg/5 ml, 75 ml', 'pza', 58, 'resp'],
+    ['Azitromicina 500 mg, 3 tabletas', 'pza', 88, 'resp'],
+    ['Claritromicina 500 mg', 'tab', 145, 'resp'],
+    ['Cefalexina 500 mg', 'cap', 66, 'resp'],
+    ['Ciprofloxacino 500 mg', 'tab', 58],
+    ['Levofloxacino 500 mg', 'tab', 125, 'resp'],
+    ['Clindamicina 300 mg', 'cap', 105],
+    ['Trimetoprima/sulfametoxazol 160/800 mg', 'tab', 42],
+    ['Nitrofurantoína 100 mg', 'cap', 82],
+    ['Doxiciclina 100 mg', 'cap', 72],
+    ['Ceftriaxona 1 g, ampolleta', 'pza', 88, 'resp'],
+    ['Metronidazol 500 mg', 'tab', 38],
+  ],
+  CUR: [
+    ['Gasa estéril 10 × 10 cm, 10 piezas', 'pza', 22],
+    ['Venda elástica 10 cm', 'pza', 26],
+    ['Venda elástica 15 cm', 'pza', 34],
+    ['Jeringa desechable 5 ml', 'pza', 6],
+    ['Jeringa desechable 10 ml', 'pza', 8],
+    ['Guantes de nitrilo, caja de 100', 'pza', 230],
+    ['Cubrebocas tricapa, caja de 50', 'pza', 85, 'resp'],
+    ['Alcohol etílico 70 %, 500 ml', 'pza', 42],
+    ['Agua oxigenada, 250 ml', 'pza', 24],
+    ['Yodopovidona solución, 120 ml', 'pza', 52],
+    ['Cinta microporosa 2.5 cm', 'pza', 28],
+    ['Algodón, 100 g', 'pza', 30],
+    ['Apósitos adhesivos, 20 piezas', 'pza', 34],
+    ['Sonda Foley 16 Fr', 'pza', 62],
+    ['Equipo de venoclisis', 'pza', 38],
+    ['Catéter intravenoso 22G', 'pza', 18],
+    ['Solución salina 0.9 %, 500 ml', 'pza', 44],
+    ['Termómetro digital', 'pza', 115],
+    ['Tiras reactivas para glucosa, 50 piezas', 'pza', 360],
+    ['Lancetas, 100 piezas', 'pza', 140],
+    ['Baumanómetro digital de brazo', 'pza', 620],
+    ['Férula de muñeca', 'pza', 310],
+    ['Abatelenguas, 25 piezas', 'pza', 18],
+    ['Bolsa para agua caliente', 'pza', 145, 'resp'],
+  ],
+  VIT: [
+    ['Vitamina C 1 g efervescente, 10 tabletas', 'pza', 68, 'resp'],
+    ['Complejo B, 30 tabletas', 'pza', 95],
+    ['Omega 3, 60 cápsulas', 'pza', 240],
+    ['Calcio + vitamina D, 60 tabletas', 'pza', 210],
+    ['Multivitamínico, 30 tabletas', 'pza', 185],
+    ['Zinc 50 mg, 30 tabletas', 'pza', 120, 'resp'],
+    ['Magnesio 400 mg, 60 cápsulas', 'pza', 230],
+    ['Colágeno hidrolizado, 300 g', 'pza', 390],
+    ['Biotina, 60 cápsulas', 'pza', 260],
+    ['Hierro + ácido fólico, 30 tabletas', 'pza', 110],
+    ['Vitamina D3 2,000 UI, 60 cápsulas', 'pza', 220],
+    ['Probiótico, 10 sobres', 'pza', 180],
+  ],
+  DER: [
+    ['Protector solar FPS 50, 100 ml', 'pza', 340, 'calor'],
+    ['Protector solar facial FPS 50, 50 ml', 'pza', 420, 'calor'],
+    ['Crema hidratante corporal, 400 ml', 'pza', 210],
+    ['Gel limpiador facial, 200 ml', 'pza', 260],
+    ['Crema de urea 10 %, 120 g', 'pza', 180],
+    ['Sérum de ácido hialurónico, 30 ml', 'pza', 480],
+    ['Shampoo anticaspa, 300 ml', 'pza', 190],
+    ['Crema para manos, 75 ml', 'pza', 95],
+    ['Bálsamo labial FPS 15', 'pza', 65, 'calor'],
+    ['Repelente de insectos, 120 ml', 'pza', 150, 'calor'],
+  ],
+  BEB: [
+    ['Pañales etapa 3, 40 piezas', 'pza', 245],
+    ['Pañales etapa 4, 36 piezas', 'pza', 255],
+    ['Toallitas húmedas, 80 piezas', 'pza', 58],
+    ['Fórmula infantil etapa 1, 800 g', 'pza', 410],
+    ['Crema para rozaduras, 60 g', 'pza', 85],
+    ['Suero oral pediátrico, 500 ml', 'pza', 28, 'calor'],
+    ['Biberón 250 ml', 'pza', 120],
+    ['Shampoo para bebé, 400 ml', 'pza', 95],
+    ['Talco para bebé, 200 g', 'pza', 60],
+  ],
+  HIG: [
+    ['Pasta dental, 100 ml', 'pza', 38],
+    ['Cepillo dental', 'pza', 32],
+    ['Enjuague bucal, 500 ml', 'pza', 95],
+    ['Desodorante en barra', 'pza', 68, 'calor'],
+    ['Jabón antibacterial, 3 piezas', 'pza', 55],
+    ['Gel antibacterial, 500 ml', 'pza', 75, 'resp'],
+    ['Toallas femeninas, 10 piezas', 'pza', 42],
+    ['Rastrillo desechable, 3 piezas', 'pza', 48],
+    ['Shampoo, 400 ml', 'pza', 72],
+    ['Hilo dental, 50 m', 'pza', 45],
+    ['Pañuelos desechables, 90 piezas', 'pza', 34, 'resp'],
+  ],
+  ABA: [
+    ['Agua natural, 1 L', 'pza', 14, 'calor'],
+    ['Agua natural, 600 ml', 'pza', 11, 'calor'],
+    ['Bebida hidratante, 600 ml', 'pza', 24, 'calor'],
+    ['Refresco de cola, 600 ml', 'pza', 20, 'calor'],
+    ['Té helado, 500 ml', 'pza', 22, 'calor'],
+    ['Galletas de avena, 6 piezas', 'pza', 26],
+    ['Papas fritas, 45 g', 'pza', 19],
+    ['Barra de chocolate, 40 g', 'pza', 22],
+    ['Chicles de menta, 10 piezas', 'pza', 15],
+    ['Café frío, 280 ml', 'pza', 32],
+    ['Cacahuates japoneses, 100 g', 'pza', 24],
+    ['Paleta de caramelo', 'pza', 6],
+  ],
+};
+
+// Laboratorios y marcas inventados.
+const MARCAS = {
+  GEN: ['Colibrí', 'Mezquite', 'Nopal', 'Ámbar', 'Quimia'],
+  ANT: ['Colibrí', 'Mezquite', 'Quimia', 'Orión'],
+  CUR: ['Curasol', 'Médica Norte', 'Protekt'],
+  VIT: ['Raíz', 'Semilla', 'Cenit'],
+  DER: ['Dermalia', 'Pielsana', 'Aguaclara'],
+  BEB: ['Arrullo', 'Nido', 'Cunita'],
+  HIG: ['Frescor', 'Brisa Clara', 'Lavanda Real'],
+  ABA: ['Manantial Azul', 'Crujis', 'Tentempié'],
+};
+
+const EMPAQUES = [
+  [10, 1],
+  [20, 1.75],
+  [30, 2.4],
+];
+
+const ESTACIONAL = {
+  //      ene   feb   mar   abr   may   jun   jul   ago   sep   oct   nov   dic
+  resp: [1.45, 1.3, 1.05, 0.88, 0.78, 0.78, 0.85, 0.9, 0.95, 1.05, 1.25, 1.5],
+  calor: [0.75, 0.82, 1.0, 1.3, 1.45, 1.3, 1.05, 1.0, 0.95, 0.88, 0.78, 0.75],
+};
+
+const BASE_DIA = [40, 38, 39, 40, 43, 47, 24]; // lunes … domingo
+const FACTOR_MES = [1.12, 1.06, 1.0, 0.97, 0.97, 0.95, 0.94, 0.96, 0.98, 1.0, 1.05, 1.1];
+const QUINCENA = new Set([1, 14, 15, 16, 29, 30, 31]);
+const FESTIVOS = { '01-01': 0.3, '09-16': 0.6, '11-02': 0.85, '12-12': 0.85, '12-24': 0.7, '12-25': 0.3, '12-31': 0.7 };
+
+// Doble pico con valle de comida; el domingo se abre medio día.
+const HORAS = {
+  semana: { 8: 0.35, 9: 0.7, 10: 0.95, 11: 1.25, 12: 1.3, 13: 1.15, 14: 0.85, 15: 0.72, 16: 1.0, 17: 1.35, 18: 1.4, 19: 1.15, 20: 0.7 },
+  sabado: { 8: 0.3, 9: 0.8, 10: 1.2, 11: 1.45, 12: 1.45, 13: 1.2, 14: 0.9, 15: 0.75, 16: 0.85, 17: 1.0, 18: 0.95, 19: 0.8, 20: 0.5 },
+  domingo: { 9: 0.8, 10: 1.15, 11: 1.35, 12: 1.3, 13: 1.05, 14: 0.75 },
+};
+const HORAS_TABLERO = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+const PERIODOS = {
+  mes: {
+    desde: '2026-08-01', hasta: '2026-08-31', previo: ['2026-07-01', '2026-07-31'], gran: 'dia',
+    es: 'Agosto 2026', en: 'August 2026', previoEs: 'julio 2026', previoEn: 'July 2026',
+  },
+  trimestre: {
+    desde: '2026-06-01', hasta: '2026-08-31', previo: ['2026-03-01', '2026-05-31'], gran: 'dia',
+    es: 'Jun – ago 2026', en: 'Jun – Aug 2026', previoEs: 'mar – may 2026', previoEn: 'Mar – May 2026',
+  },
+  anio: {
+    desde: '2025-09-01', hasta: '2026-08-31', previo: ['2024-09-01', '2025-08-31'], gran: 'semana',
+    es: 'Sep 2025 – ago 2026', en: 'Sep 2025 – Aug 2026', previoEs: 'los 12 meses anteriores', previoEn: 'the prior 12 months',
+  },
+};
+
+const ACCIONES = {
+  critico: { es: 'Devolver al proveedor o liquidar', en: 'Return to supplier or clear out' },
+  alto: { es: 'Exhibir al frente y ofrecer en mostrador', en: 'Move to the front and suggest at the counter' },
+  vigilar: { es: 'No resurtir hasta que baje la existencia', en: 'Hold reorders until stock drops' },
+};
+
+const redondearPrecio = (p) => (p < 50 ? Math.round(p * 2) / 2 : Math.round(p / 5) * 5);
+
+function construirCatalogo(az) {
+  const productos = [];
+  for (const cat of CATEGORIAS) {
+    const combos = [];
+    for (const base of BASES[cat.id]) {
+      const [nombre, forma, precio, est] =
+        cat.id === 'PAT' ? [`${base[0]} (${base[1]})`, base[2], base[3], base[4]] : base;
+      const marcas = MARCAS[cat.id] ?? [null];
+      const empaques = forma === 'pza' ? [[null, 1]] : EMPAQUES;
+      for (const marca of marcas) {
+        for (const [n, mult] of empaques) {
+          combos.push({ nombre, forma, precio: precio * mult, est: est ?? null, marca, n });
+        }
+      }
+    }
+    const elegidos = az.barajar(combos).slice(0, cat.n);
+    // Popularidad log-normal: unos cuantos productos concentran la venta.
+    const pesos = elegidos.map(() => Math.exp(az.normal(0, 1.1)));
+    const suma = pesos.reduce((a, b) => a + b, 0);
+    elegidos.forEach((c, i) => {
+      const precio = redondearPrecio(c.precio * az.entre(0.85, 1.18));
+      const margen = az.entre(...cat.margen);
+      const unidad = c.forma === 'cap' ? 'cápsulas' : 'tabletas';
+      const nombre = (c.n ? `${c.nombre}, ${c.n} ${unidad}` : c.nombre) + (c.marca ? ` · ${c.marca}` : '');
+      productos.push({
+        id: productos.length,
+        nombre,
+        cat: cat.id,
+        precio,
+        costo: r2(precio * (1 - margen)),
+        peso: (cat.peso * pesos[i]) / suma,
+        est: c.est,
+      });
+    });
+  }
+  return productos;
+}
+
+function muestreadorHoras(tabla) {
+  const horas = Object.keys(tabla).map(Number);
+  const elegir = muestreador(horas.map((h) => tabla[h]));
+  return (u) => horas[elegir(u)];
+}
+
+function nuevoAcumulador(desde, hasta) {
+  return {
+    desde,
+    hasta,
+    venta: 0,
+    utilidad: 0,
+    tickets: 0,
+    piezas: 0,
+    cat: {},
+    prod: new Map(),
+    calor: Array.from({ length: 7 }, () => new Array(24).fill(0)),
+    diasPorDow: new Array(7).fill(0),
+  };
+}
+
+const kpis = (a) => ({
+  venta: r2(a.venta),
+  utilidad: r2(a.utilidad),
+  margen: a.venta ? Math.round((a.utilidad / a.venta) * 10000) / 10000 : 0,
+  tickets: a.tickets,
+  ticketPromedio: a.tickets ? r2(a.venta / a.tickets) : 0,
+  piezas: a.piezas,
+});
+
+function serie(def, diario) {
+  const dias = [...rango(def.desde, def.hasta)].map((f) => ({ f, ...diario.get(f) }));
+  if (def.gran === 'dia') {
+    return { gran: 'dia', puntos: dias.map((d) => ({ f: d.f, v: Math.round(d.v), u: Math.round(d.u), t: d.t })) };
+  }
+  // Promedio diario por semana: una semana incompleta no se ve como caída.
+  const semanas = new Map();
+  for (const d of dias) {
+    const lunes = sumarDias(d.f, -diaSemana(d.f));
+    const s = semanas.get(lunes) ?? { f: lunes, v: 0, u: 0, t: 0, n: 0 };
+    s.v += d.v;
+    s.u += d.u;
+    s.t += d.t;
+    s.n++;
+    semanas.set(lunes, s);
+  }
+  return {
+    gran: 'semana',
+    puntos: [...semanas.values()].map((s) => ({ f: s.f, v: Math.round(s.v / s.n), u: Math.round(s.u / s.n), t: r1(s.t / s.n), dias: s.n })),
+  };
+}
+
+function calor(a) {
+  return {
+    horas: HORAS_TABLERO,
+    filas: a.calor.map((fila, dow) =>
+      HORAS_TABLERO.map((h) => {
+        const abierto = dow === 6 ? h >= 9 && h <= 14 : true;
+        return abierto && a.diasPorDow[dow] ? r1(fila[h] / a.diasPorDow[dow]) : null;
+      }),
+    ),
+  };
+}
+
+function generarFarmacia() {
+  const az = crearAzar(SEMILLA + 1);
+  const productos = construirCatalogo(az);
+
+  // Un muestreador por mes: la estacionalidad cambia qué se vende, no solo cuánto.
+  const porMes = Array.from({ length: 12 }, (_, m) =>
+    muestreador(productos.map((p) => p.peso * (p.est ? ESTACIONAL[p.est][m] : 1))),
+  );
+  const horaSemana = muestreadorHoras(HORAS.semana);
+  const horaSabado = muestreadorHoras(HORAS.sabado);
+  const horaDomingo = muestreadorHoras(HORAS.domingo);
+
+  const acumuladores = [];
+  const porClave = {};
+  for (const [clave, def] of Object.entries(PERIODOS)) {
+    porClave[clave] = nuevoAcumulador(def.desde, def.hasta);
+    porClave[`${clave}Previo`] = nuevoAcumulador(...def.previo);
+    acumuladores.push(porClave[clave], porClave[`${clave}Previo`]);
+  }
+
+  const diario = new Map();
+  const ventas90 = new Map();
+  const inicio90 = sumarDias(CORTE, -89);
+
+  for (const fecha of rango(INICIO, CORTE)) {
+    const dow = diaSemana(fecha);
+    const mes = aFecha(fecha).getUTCMonth();
+    const dia = aFecha(fecha).getUTCDate();
+    const lambda =
+      BASE_DIA[dow] *
+      FACTOR_MES[mes] *
+      (FESTIVOS[fecha.slice(5)] ?? 1) *
+      (QUINCENA.has(dia) ? 1.12 : 1) *
+      (1 + (0.08 * diasEntre(INICIO, fecha)) / 365);
+    const tickets = az.poisson(lambda);
+    const elegirHora = dow === 6 ? horaDomingo : dow === 5 ? horaSabado : horaSemana;
+    const elegirProducto = porMes[mes];
+    const activos = acumuladores.filter((a) => fecha >= a.desde && fecha <= a.hasta);
+    for (const a of activos) a.diasPorDow[dow]++;
+
+    const hoy = { t: tickets, v: 0, u: 0, p: 0 };
+    for (let k = 0; k < tickets; k++) {
+      const hora = elegirHora(az.r());
+      const lineas = Math.min(6, 1 + az.poisson(0.55));
+      // El grano es ticket × artículo: un producto no se repite en el mismo ticket.
+      const enTicket = new Map();
+      for (let l = 0; l < lineas; l++) {
+        const prod = productos[elegirProducto(az.r())];
+        if (enTicket.has(prod.id)) continue;
+        const u = az.r();
+        const cantidad =
+          prod.cat === 'ABA' ? (u < 0.6 ? 1 : u < 0.85 ? 2 : u < 0.95 ? 3 : 4) : u < 0.8 ? 1 : u < 0.95 ? 2 : 3;
+        enTicket.set(prod.id, cantidad);
+      }
+
+      let vT = 0;
+      let uT = 0;
+      let pT = 0;
+      for (const [id, cantidad] of enTicket) {
+        const prod = productos[id];
+        const v = prod.precio * cantidad;
+        const ut = (prod.precio - prod.costo) * cantidad;
+        vT += v;
+        uT += ut;
+        pT += cantidad;
+        for (const a of activos) {
+          const c = (a.cat[prod.cat] ??= { v: 0, u: 0, p: 0 });
+          c.v += v;
+          c.u += ut;
+          c.p += cantidad;
+          const pr = a.prod.get(id) ?? { p: 0, v: 0 };
+          pr.p += cantidad;
+          pr.v += v;
+          a.prod.set(id, pr);
+        }
+        if (fecha >= inicio90) ventas90.set(id, (ventas90.get(id) ?? 0) + cantidad);
+      }
+      hoy.v += vT;
+      hoy.u += uT;
+      hoy.p += pT;
+      for (const a of activos) {
+        a.venta += vT;
+        a.utilidad += uT;
+        a.tickets++;
+        a.piezas += pT;
+        a.calor[dow][hora]++;
+      }
+    }
+    diario.set(fecha, hoy);
+  }
+
+  const periodos = {};
+  for (const [clave, def] of Object.entries(PERIODOS)) {
+    const a = porClave[clave];
+    periodos[clave] = {
+      desde: def.desde,
+      hasta: def.hasta,
+      es: def.es,
+      en: def.en,
+      previoEs: def.previoEs,
+      previoEn: def.previoEn,
+      kpis: kpis(a),
+      kpisPrevio: kpis(porClave[`${clave}Previo`]),
+      serie: serie(def, diario),
+      calor: calor(a),
+      categorias: CATEGORIAS.map(({ id }) => ({
+        id,
+        v: r2(a.cat[id]?.v ?? 0),
+        u: r2(a.cat[id]?.u ?? 0),
+        p: a.cat[id]?.p ?? 0,
+      })),
+      top: [...a.prod.entries()]
+        .sort((x, y) => y[1].p - x[1].p || y[1].v - x[1].v)
+        .slice(0, 10)
+        .map(([id, pr]) => ({ nombre: productos[id].nombre, cat: productos[id].cat, p: pr.p, v: r2(pr.v) })),
+    };
+  }
+
+  return {
+    meta: {
+      semilla: SEMILLA + 1,
+      desde: INICIO,
+      corte: CORTE,
+      productos: productos.length,
+      categorias: CATEGORIAS.map(({ id, es, en }) => ({ id, es, en })),
+    },
+    periodos,
+    operativo: operativo(az, productos, ventas90),
+  };
+}
+
+/**
+ * Foto del inventario al corte. Supone salida FEFO (primero lo que caduca
+ * primero), así que las piezas en riesgo de un lote son las que no alcanzan a
+ * venderse al ritmo actual antes de su fecha: existencia − venta diaria × días.
+ */
+function operativo(az, productos, ventas90) {
+  const lotes = [];
+  let sinMovimiento = 0;
+  let valorInmovilizado = 0;
+
+  for (const prod of productos) {
+    const vd = (ventas90.get(prod.id) ?? 0) / 90;
+    let existencia;
+    if (vd === 0) existencia = az.r() < 0.65 ? az.entero(1, 8) : 0;
+    else existencia = Math.max(1, Math.round(vd * (az.r() < 0.14 ? az.entre(120, 420) : az.entre(12, 80))));
+    if (existencia === 0) continue;
+    if (vd === 0) {
+      sinMovimiento++;
+      valorInmovilizado += existencia * prod.costo;
+    }
+    if (prod.cat === 'HIG') continue; // sin control de lotes en esta demo
+
+    const cercano = az.r() < (prod.cat === 'ABA' ? 0.6 : 0.3);
+    const diasCad = cercano ? az.entero(prod.cat === 'ABA' ? 5 : 10, 365) : az.entero(366, 1100);
+    if (diasCad > 365) continue;
+
+    const lote = Math.max(1, Math.round(existencia * az.entre(0.4, 1)));
+    const cobertura = vd > 0 ? lote / vd : Infinity;
+    const piezasRiesgo = Math.max(0, Math.round(lote - vd * diasCad));
+    const nivel = piezasRiesgo === 0 ? 'ok' : diasCad <= 45 ? 'critico' : diasCad <= 120 ? 'alto' : 'vigilar';
+    lotes.push({
+      n: prod.nombre,
+      cat: prod.cat,
+      x: diasCad,
+      y: Math.min(TOPE_COBERTURA, Math.round(cobertura)),
+      fuera: cobertura > TOPE_COBERTURA,
+      lote,
+      vd: r2(vd),
+      pr: piezasRiesgo,
+      vr: r2(piezasRiesgo * prod.costo),
+      nv: nivel,
+    });
+  }
+
+  const enRiesgo = lotes.filter((l) => l.pr > 0);
+  return {
+    corte: CORTE,
+    tope: TOPE_COBERTURA,
+    kpis: {
+      valorRiesgo: r2(enRiesgo.reduce((s, l) => s + l.vr, 0)),
+      lotesRiesgo: enRiesgo.length,
+      lotesRevisados: lotes.length,
+      sinMovimiento,
+      valorInmovilizado: r2(valorInmovilizado),
+    },
+    lotes,
+    tabla: enRiesgo
+      .slice()
+      .sort((a, b) => b.vr - a.vr)
+      .slice(0, 12)
+      .map((l) => ({ ...l, accion: ACCIONES[l.nv] })),
+  };
+}
+
+// ================================================================ agenda
+//
+// Un día de recepción en un centro de especialidades. Cada cita trae un
+// "guion": a qué hora llega el paciente, cuándo entra, cuándo sale y cuándo
+// paga. La demo reproduce el día moviendo el reloj y deriva el estado visible
+// de esos sellos, igual que el sistema original.
+
+const DOCTORES = [
+  { nombre: 'Dra. Valeria Ortiz', esp: 'Medicina interna', consultorio: 1, turnos: [[480, 780]], dur: [40, 25] },
+  { nombre: 'Dr. Tomás Aguirre', esp: 'Cardiología', consultorio: 2, turnos: [[540, 840]], dur: [45, 30] },
+  { nombre: 'Dra. Inés Carrillo', esp: 'Pediatría', consultorio: 3, turnos: [[510, 750], [960, 1140]], dur: [30, 20] },
+  { nombre: 'Dr. Martín Solís', esp: 'Dermatología', consultorio: 4, turnos: [[600, 840]], dur: [30, 20] },
+  { nombre: 'Dra. Renata Galván', esp: 'Ginecología', consultorio: 5, turnos: [[660, 900]], dur: [45, 30] },
+  // Comparte el consultorio 1 con la Dra. Ortiz, en otro horario.
+  { nombre: 'Dr. Hugo Ibarra', esp: 'Ortopedia', consultorio: 1, turnos: [[840, 1140]], dur: [40, 25] },
+  { nombre: 'Dra. Paula Ríos', esp: 'Nutrición', consultorio: 6, turnos: [[480, 660], [1020, 1200]], dur: [60, 40] },
+  // Comparte el consultorio 2 con el Dr. Aguirre.
+  { nombre: 'Dr. Andrés Mejía', esp: 'Otorrinolaringología', consultorio: 2, turnos: [[900, 1200]], dur: [30, 20] },
+];
+
+const NOMBRES = [
+  'Rosa', 'María', 'Guadalupe', 'Lucía', 'Fernanda', 'Carmen', 'Andrea', 'Sofía', 'Elena', 'Patricia',
+  'Mónica', 'Daniela', 'Ximena', 'Teresa', 'Alejandra', 'Beatriz', 'Julia', 'Silvia', 'Adriana', 'Paola',
+  'Karla', 'Martha', 'Isabel', 'Regina', 'Norma', 'Claudia', 'Leticia', 'Gabriela', 'Rocío', 'Susana',
+  'José', 'Juan', 'Luis', 'Carlos', 'Miguel', 'Jorge', 'Francisco', 'Alejandro', 'Ricardo', 'Fernando',
+  'Raúl', 'Arturo', 'Sergio', 'Javier', 'Roberto', 'Diego', 'Emilio', 'Rodrigo', 'Óscar', 'Manuel',
+  'Pedro', 'Héctor', 'Gerardo', 'Iván', 'Mauricio', 'Alberto', 'Enrique', 'Samuel', 'Santiago', 'Tomás',
+];
+const INICIALES = 'ABCDEFGHLMNOPRSTVZ'.split('');
+
+function generarAgenda() {
+  const az = crearAzar(SEMILLA + 2);
+  const nombres = az.barajar(NOMBRES);
+  let turnoNombre = 0;
+  const paciente = () => `${nombres[turnoNombre++ % nombres.length]} ${az.elegir(INICIALES)}.`;
+  // Teléfonos con la serie 442 000 xxxx: formato real de Querétaro, serie sin asignar.
+  const usados = new Set();
+  const telefono = () => {
+    let t;
+    do t = `442000${String(az.entero(0, 9999)).padStart(4, '0')}`;
+    while (usados.has(t));
+    usados.add(t);
+    return t;
+  };
+
+  const citas = [];
+  DOCTORES.forEach((doc, indice) => {
+    let libreDesde = 0; // cuándo se desocupa el doctor
+    for (const [inicioTurno, finTurno] of doc.turnos) {
+      let t = inicioTurno;
+      for (;;) {
+        if (az.r() < 0.18) t += 5 * az.entero(2, 6); // hueco libre en la agenda
+        const primeraVez = az.r() < 0.3;
+        const dur = primeraVez ? doc.dur[0] : doc.dur[1];
+        if (t + dur > finTurno) break;
+        const u = az.r();
+        const est = u < 0.05 ? 'cancelada' : u < 0.7 ? 'confirmada' : 'programada';
+        const cita = { id: citas.length + 1, doc: indice, pac: paciente(), tel: telefono(), pv: primeraVez, ini: t, fin: t + dur, est, g: null };
+        if (est !== 'cancelada') {
+          if (az.r() < 0.07) cita.g = { noAsiste: true };
+          else {
+            const llega = t + Math.max(-25, Math.min(30, Math.round(az.normal(-6, 9))));
+            const entra = Math.max(llega + az.entero(1, 6), libreDesde, t - 5);
+            const sale = entra + Math.round(dur * az.entre(0.8, 1.25));
+            const up = az.r();
+            const paga = up < 0.25 ? llega + az.entero(0, 3) : up < 0.85 ? sale + az.entero(0, 4) : null;
+            libreDesde = sale;
+            cita.g = { llega, entra, sale, paga };
+          }
+        }
+        citas.push(cita);
+        t += dur;
+      }
+    }
+  });
+
+  const espera = [
+    { pac: paciente(), doc: 3, desde: 555, pv: true },
+    { pac: paciente(), doc: null, desde: 610, pv: false },
+    { pac: paciente(), doc: 5, desde: 700, pv: false },
+  ];
+
+  return {
+    semilla: SEMILLA + 2,
+    apertura: 480,
+    cierre: 1200,
+    consultorios: Array.from({ length: 6 }, (_, i) => `Consultorio ${i + 1}`),
+    doctores: DOCTORES.map(({ nombre, esp, consultorio, turnos }, id) => ({ id, nombre, esp, consultorio, turnos })),
+    citas,
+    espera,
+  };
+}
+
+// ================================================================= miRNA
+//
+// Tres conjuntos de expresión diferencial simulados con la forma de una
+// salida de DESeq2 (log2FC, p ajustada por Benjamini-Hochberg, baseMean),
+// más un grupo de miRNAs concordantes entre conjuntos para la vista de
+// meta-análisis. Los valores NO son resultados de la tesis.
+
+const MIRNAS_CONOCIDOS = [
+  'let-7a-5p', 'let-7b-5p', 'let-7f-5p', 'miR-21-5p', 'miR-31-5p', 'miR-146a-5p', 'miR-155-5p', 'miR-192-5p',
+  'miR-194-5p', 'miR-200b-3p', 'miR-200c-3p', 'miR-215-5p', 'miR-223-3p', 'miR-375-3p', 'miR-429', 'miR-141-3p',
+  'miR-143-3p', 'miR-145-5p', 'miR-150-5p', 'miR-196a-5p', 'miR-203a-3p', 'miR-92a-3p', 'miR-122-5p', 'miR-126-3p',
+  'miR-16-5p', 'miR-19a-3p', 'miR-20a-5p', 'miR-24-3p', 'miR-26a-5p', 'miR-27a-3p', 'miR-29a-3p', 'miR-30a-5p',
+  'miR-34a-5p', 'miR-101-3p', 'miR-106a-5p', 'miR-125b-5p', 'miR-132-3p', 'miR-142-3p', 'miR-181a-5p', 'miR-199a-3p',
+  'miR-210-3p', 'miR-221-3p', 'miR-222-3p', 'miR-320a-3p', 'miR-342-3p', 'miR-423-5p', 'miR-451a', 'miR-486-5p',
+];
+
+const CONJUNTOS = [
+  {
+    id: 'A', muestras: [18, 12],
+    es: { nombre: 'Conjunto A', comparacion: 'Colitis ulcerosa vs. control · biopsia de colon' },
+    en: { nombre: 'Dataset A', comparacion: 'Ulcerative colitis vs. control · colon biopsy' },
+  },
+  {
+    id: 'B', muestras: [24, 16],
+    es: { nombre: 'Conjunto B', comparacion: 'Enfermedad de Crohn vs. control · suero' },
+    en: { nombre: 'Dataset B', comparacion: "Crohn's disease vs. control · serum" },
+  },
+  {
+    id: 'C', muestras: [10, 9],
+    es: { nombre: 'Conjunto C', comparacion: 'Respondedores vs. no respondedores a glucocorticoides' },
+    en: { nombre: 'Dataset C', comparacion: 'Glucocorticoid responders vs. non-responders' },
+  },
+];
+
+/** Cola de dos lados de la normal estándar (Abramowitz y Stegun 7.1.26). */
+function pDosColas(z) {
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const poli = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;
+  return Math.max(1e-300, poli * Math.exp(-x * x));
+}
+
+function benjaminiHochberg(p) {
+  const n = p.length;
+  const orden = p.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+  const ajustada = new Array(n);
+  let minimo = 1;
+  for (let k = n - 1; k >= 0; k--) {
+    const [v, i] = orden[k];
+    minimo = Math.min(minimo, (v * n) / (k + 1));
+    ajustada[i] = minimo;
+  }
+  return ajustada;
+}
+
+function generarMirna() {
+  const az = crearAzar(SEMILLA + 3);
+  const universo = new Set(MIRNAS_CONOCIDOS.map((m) => `hsa-${m}`));
+  while (universo.size < 420) universo.add(`hsa-miR-${az.entero(100, 1300)}-${az.r() < 0.5 ? '5p' : '3p'}`);
+  const ids = [...universo];
+
+  // Núcleo concordante: cambia en el mismo sentido en A y B, y a veces en C.
+  const concordantes = new Map(az.barajar(ids).slice(0, 14).map((id) => [id, az.r() < 0.5 ? 1 : -1]));
+  const enC = new Set([...concordantes.keys()].slice(0, 6));
+  const zPorConjunto = {};
+
+  const conjuntos = CONJUNTOS.map((def) => {
+    const detectados = ids.filter((id) => concordantes.has(id) || az.r() < 0.72);
+    const propios = new Map(
+      az.barajar(detectados.filter((id) => !concordantes.has(id))).slice(0, 16).map((id) => [id, az.r() < 0.5 ? 1 : -1]),
+    );
+    const filas = detectados.map((id) => {
+      const dir = concordantes.has(id) && (def.id !== 'C' || enC.has(id)) ? concordantes.get(id) : propios.get(id);
+      const se = dir ? az.entre(0.35, 0.75) : az.entre(0.2, 0.6);
+      const lfc = dir ? dir * az.entre(0.9, 3.2) + az.normal(0, 0.2) : az.normal(0, 0.35);
+      return { id, lfc, z: lfc / se, baseMean: Math.round(Math.exp(az.normal(6, 1.6))) };
+    });
+    const padj = benjaminiHochberg(filas.map((f) => pDosColas(f.z)));
+    zPorConjunto[def.id] = new Map(filas.map((f, i) => [f.id, { z: f.z, lfc: f.lfc, padj: padj[i] }]));
+    return {
+      id: def.id,
+      muestras: def.muestras,
+      es: def.es,
+      en: def.en,
+      // [id, log2FC, padj, baseMean]
+      puntos: filas.map((f, i) => [f.id, Math.round(f.lfc * 1000) / 1000, Number(padj[i].toPrecision(3)), f.baseMean]),
+    };
+  });
+
+  // Meta-análisis de Stouffer sobre los miRNAs significativos en ≥ 2 conjuntos.
+  const concordancia = [];
+  for (const id of ids) {
+    const presentes = CONJUNTOS.map((c) => [c.id, zPorConjunto[c.id].get(id)]).filter(([, v]) => v);
+    const signif = presentes.filter(([, v]) => v.padj < 0.05 && Math.abs(v.lfc) >= 1);
+    if (signif.length < 2) continue;
+    const signos = new Set(signif.map(([, v]) => Math.sign(v.lfc)));
+    if (signos.size !== 1) continue;
+    const zComb = presentes.reduce((s, [, v]) => s + v.z, 0) / Math.sqrt(presentes.length);
+    concordancia.push({
+      id,
+      dir: [...signos][0],
+      en: signif.map(([c]) => c),
+      z: Math.round(zComb * 100) / 100,
+    });
+  }
+  concordancia.sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+
+  return { semilla: SEMILLA + 3, conjuntos, concordancia: concordancia.slice(0, 12) };
+}
+
+// ========================================================= transcripción
+//
+// Diálogo inventado de una llamada de triaje telefónico en inglés, con
+// tiempos en segundos. La demo lo "escucha" en bloques de audio de distinto
+// tamaño para mostrar el compromiso entre latencia y contexto.
+
+const TRANSCRIPCION = {
+  dialogo: [
+    { quien: 'nurse', ini: 0.0, fin: 4.6, texto: 'Good morning, this is the nurse line. Can I have your date of birth, please?' },
+    { quien: 'patient', ini: 5.2, fin: 8.8, texto: "Sure, it's March fourteenth, nineteen eighty-seven." },
+    { quien: 'nurse', ini: 9.4, fin: 11.6, texto: "Thank you. What's going on today?" },
+    { quien: 'patient', ini: 12.2, fin: 19.8, texto: "I've had a fever since Sunday, around a hundred and one, and a cough that gets worse at night." },
+    { quien: 'nurse', ini: 20.4, fin: 23.9, texto: 'Are you taking anything for the fever right now?' },
+    { quien: 'patient', ini: 24.5, fin: 32.4, texto: 'Acetaminophen, five hundred milligrams, every six hours. And my albuterol inhaler, twice a day.' },
+    { quien: 'nurse', ini: 33.0, fin: 38.2, texto: 'Any shortness of breath, chest pain, or trouble speaking in full sentences?' },
+    { quien: 'patient', ini: 38.8, fin: 42.6, texto: 'A little short of breath on the stairs. No chest pain.' },
+    { quien: 'nurse', ini: 43.3, fin: 51.0, texto: "Okay. I'd like the doctor to see you today. We have an opening at two fifteen. Does that work?" },
+    { quien: 'patient', ini: 51.6, fin: 53.8, texto: 'Yes, two fifteen is fine.' },
+    { quien: 'nurse', ini: 54.4, fin: 62.6, texto: 'Great. Please bring your inhaler and a list of your medications, and arrive fifteen minutes early.' },
+    { quien: 'patient', ini: 63.2, fin: 65.0, texto: 'Will do. Thank you.' },
+  ],
+};
+
+// ============================================================== escritura
+
+mkdirSync(SALIDA, { recursive: true });
+const salidas = {
+  farmacia: generarFarmacia(),
+  agenda: generarAgenda(),
+  mirna: generarMirna(),
+  transcripcion: TRANSCRIPCION,
+};
+for (const [nombre, datos] of Object.entries(salidas)) {
+  const texto = JSON.stringify(datos);
+  writeFileSync(path.join(SALIDA, `${nombre}.json`), `${texto}\n`);
+  console.log(`${`${nombre}.json`.padEnd(20)} ${(texto.length / 1024).toFixed(1).padStart(6)} KB`);
+}
+
+const { anio } = salidas.farmacia.periodos;
+console.log('\nFarmacia · 12 meses:', anio.kpis);
+console.log('Farmacia · operativo:', salidas.farmacia.operativo.kpis);
+console.log(`Agenda: ${salidas.agenda.citas.length} citas · miRNA: ${salidas.mirna.concordancia.length} concordantes`);
