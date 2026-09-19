@@ -187,8 +187,8 @@ export const proyectos: Proyecto[] = [
     id: 'transcriptor',
     slug: { es: 'transcriptor-interpretes', en: 'live-transcription-for-interpreters' },
     anio: '2025',
-    tipo: { es: 'Herramienta propia · Interpretación', en: 'Personal tool · Interpreting' },
-    estado: { es: 'Uso personal', en: 'Personal use' },
+    tipo: { es: 'Herramienta propia · Interpretación médica y legal', en: 'In-house tool · Medical and legal interpreting' },
+    estado: { es: 'En desarrollo', en: 'In development' },
     tono: 'propio',
     titulo: {
       es: 'Transcripción en tiempo real para intérpretes',

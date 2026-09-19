@@ -1,6 +1,6 @@
 ---
 import type { Idioma } from '../i18n/ui';
-import { perfil, experiencia, formacion, habilidades } from '../data/perfil';
+import { perfil, trayectoria, formacion, habilidades } from '../data/perfil';
 import { proyectos } from '../data/proyectos';
 import { url } from '../i18n/rutas';
 import TarjetaProyecto from './TarjetaProyecto.astro';
@@ -15,8 +15,8 @@ const { lang } = Astro.props;
 const t = {
   es: {
     ceja: 'Portafolio · 2026',
-    lead: 'Construyo sistemas completos para negocios reales y para investigación: desde entender qué pregunta necesita respuesta hasta dejar corriendo, cada noche y sin supervisión, lo que la responde.',
-    lead2: 'Aquí hay cuatro proyectos. Cada uno trae una demo que puedes usar.',
+    lead: 'Construyo sistemas completos para negocios e investigación. Tomamos un problema, generamos preguntas y desarrollamos herramientas para obtener las respuestas.',
+    lead2: 'A continuación se presentan cuatro proyectos en distintas ramas:',
     verProyectos: 'Ver proyectos',
     escribeme: 'Escríbeme',
     ficha: [
@@ -27,42 +27,43 @@ const t = {
     base: 'Base',
     proyectosTitulo: 'Proyectos',
     proyectosIntro:
-      'Los dos primeros son sistemas en producción para clientes. Sus demos imitan la forma de los datos reales, pero cada número, nombre y producto es simulado: la información de mis clientes se queda en sus sistemas.',
+      'Las siguientes demos utilizan datos simulados por algoritmos de aleatoriedad. Toda la información de los clientes se mantiene confidencial.',
     otro: {
       ceja: 'También',
       titulo: 'Código postal a partir de coordenadas',
       texto:
         'Herramienta de línea de comandos en Python, sin dependencias, que obtiene el código postal de miles de coordenadas: Census (ZCTA) en EE. UU. y OpenStreetMap en el resto, con votación entre puntos vecinos cerca de las fronteras y un ritmo que respeta a los servicios públicos.',
     },
-    enfoqueTitulo: 'Cómo trabajo',
-    enfoqueIntro: 'Lo mismo en un negocio que en un laboratorio: que el número sea correcto, que la decisión quede escrita y que la herramienta se use.',
+    enfoqueTitulo: 'Flujo de trabajo',
+    enfoqueIntro: 'Empresa, negocio o laboratorio: cada número se cuadra, cada decisión se documenta.',
     principios: [
       [
-        'Entender el negocio antes que el código',
-        'La agenda empezó con un documento que dice tanto lo que se necesita como lo que no: sin expediente clínico, sin facturación, sin agendamiento en línea. Ese criterio descartó más de una docena de herramientas comerciales.',
+        'El código sirve al cliente',
+        'En la junta inicial se documenta lo que se necesita y lo que no. A partir de ahí se implementa una herramienta comercial o se desarrolla una a la medida del cliente.',
       ],
       [
-        'Decisiones por escrito',
-        'Cada decisión no obvia queda registrada con su contexto, las opciones que se consideraron y sus consecuencias. El código demuestra que sé escribir; la bitácora, que sé decidir.',
+        'ADR',
+        'Cada decisión se registra en la bitácora con su razón, su contexto, lo que se consideró y sus consecuencias.',
       ],
       [
-        'Privacidad desde el diseño',
-        'Nunca consulto una base en producción: trabajo sobre réplicas con usuarios de solo lectura, guardo el mínimo de datos personales y muestro mi trabajo con datos simulados.',
+        'Privacidad desde la primera línea de código',
+        'No se consulta producción directamente: se trabaja sobre réplicas, con consultas de solo lectura y el mínimo de datos personales. Todo lo que se muestra son datos simulados, no reales.',
       ],
       [
-        'Lo más simple que resuelva',
+        'La solución más simple es la mejor',
         'Postgres y dbt en lugar de un lago de datos; Metabase en lugar de programar reportes; un link con iCal en lugar de una app para los médicos. Menos piezas, menos fallas.',
       ],
       [
         'Verificar contra la realidad',
-        'Las pruebas cuadran el detalle contra el encabezado al centavo, y una cifra se da por buena cuando el dueño la reconoce en su propio corte de caja.',
+        'Las pruebas deben cuadrar al centavo: el éxito de cada etapa de desarrollo se basa en la confiabilidad de la anterior.',
       ],
       [
-        'Entregar por fases',
-        'Cada fase deja algo que se puede usar por sí solo. Si el proyecto se pausa, lo construido sigue sirviendo; si crece, crece sobre algo que ya funciona.',
+        'Entregas por fases',
+        'Cada fase genera un producto que se puede usar por sí solo. Si el proyecto se pausa, lo construido sigue sirviendo; si crece, crece sobre lo que ya funciona.',
       ],
     ],
-    experienciaTitulo: 'Experiencia',
+    experienciaTitulo: 'Trayectoria',
+    experienciaIntro: 'Cada bloque es un proyecto, no un puesto: qué se construyó, con qué piezas y bajo qué reglas.',
     formacion: 'Formación',
     certificaciones: 'Certificaciones',
     idiomas: 'Idiomas',
@@ -74,8 +75,8 @@ const t = {
   },
   en: {
     ceja: 'Portfolio · 2026',
-    lead: 'I build complete systems for real businesses and for research: from working out which question needs an answer to leaving the thing that answers it running every night, unattended.',
-    lead2: 'Below are four projects. Each one comes with a demo you can use.',
+    lead: 'I build complete systems for business and for research. We take a problem, turn it into questions, and build the tools that get the answers.',
+    lead2: 'Four projects follow, each on a different branch:',
     verProyectos: 'See projects',
     escribeme: 'Get in touch',
     ficha: [
@@ -86,42 +87,43 @@ const t = {
     base: 'Based in',
     proyectosTitulo: 'Projects',
     proyectosIntro:
-      'The first two are production systems for clients. Their demos mimic the shape of the real data, but every number, name and product is simulated: my clients’ information stays in their systems.',
+      'The demos below run on data simulated by randomization algorithms. All client information stays confidential.',
     otro: {
       ceja: 'Also',
       titulo: 'ZIP codes from coordinates',
       texto:
         'A dependency-free Python command-line tool that finds the postal code for thousands of coordinates: Census (ZCTA) in the US and OpenStreetMap elsewhere, with neighbor voting near boundaries and a request rate that respects public services.',
     },
-    enfoqueTitulo: 'How I work',
-    enfoqueIntro: 'The same in a business as in a lab: the number has to be right, the decision has to be written down, and the tool has to get used.',
+    enfoqueTitulo: 'How the work runs',
+    enfoqueIntro: 'Company, small business or lab: every number reconciles, every decision is written down.',
     principios: [
       [
-        'Understand the business before the code',
-        'The scheduling system began with a document stating what is needed and what is not: no medical records, no invoicing, no online self-booking. That rule set ruled out more than a dozen commercial tools.',
+        'The code serves the client',
+        'The first meeting produces a document stating what is needed and what is not. From there, either a commercial tool gets implemented or a custom one gets built for the client.',
       ],
       [
-        'Decisions in writing',
-        'Every non-obvious decision is recorded with its context, the options considered and its consequences. The code shows I can write; the decision log shows I can decide.',
+        'ADR',
+        'Every decision goes into the log with its reason, its context, what was considered and its consequences.',
       ],
       [
-        'Privacy by design',
-        'I never query a production database: I work on replicas behind read-only users, keep personal data to a minimum, and show my work with simulated data.',
+        'Privacy from the first line of code',
+        'Production is never queried directly: the work happens on replicas, with read-only queries and the minimum of personal data. Everything on display is simulated data, not real.',
       ],
       [
-        'The simplest thing that works',
+        'The simplest solution is the best one',
         'Postgres and dbt instead of a data lake; Metabase instead of hand-built reports; an iCal link instead of an app for physicians. Fewer parts, fewer failures.',
       ],
       [
         'Check against reality',
-        'Tests reconcile line items against ticket headers to the cent, and a figure only counts once the owner recognizes it in their own cash-register close.',
+        'Tests have to reconcile to the cent: each development stage stands on how reliable the previous one proved to be.',
       ],
       [
         'Deliver in phases',
-        'Every phase leaves something usable on its own. If the project pauses, what exists keeps working; if it grows, it grows on something that already works.',
+        'Every phase produces something usable on its own. If the project pauses, what exists keeps working; if it grows, it grows on what already works.',
       ],
     ],
-    experienciaTitulo: 'Experience',
+    experienciaTitulo: 'Track record',
+    experienciaIntro: 'Each block is a project, not a job title: what got built, out of which pieces, under which rules.',
     formacion: 'Education',
     certificaciones: 'Certifications',
     idiomas: 'Languages',
@@ -140,7 +142,8 @@ const t = {
       <p class="ceja">{t.ceja}</p>
       <h1 class="hero__nombre">{perfil.nombre}</h1>
       <p class="hero__rol">{perfil.rol[lang]}</p>
-      <p class="hero__lead">{t.lead} {t.lead2}</p>
+      <p class="hero__lead">{t.lead}</p>
+      <p class="hero__lead hero__lead--seguimiento">{t.lead2}</p>
       <div class="hero__acciones">
         <a class="boton boton--primario" href="#proyectos">{t.verProyectos}</a>
         <a class="boton boton--secundario" href={`mailto:${perfil.correo}`}>{t.escribeme}</a>
@@ -214,18 +217,19 @@ const t = {
   <div class="contenedor">
     <header class="seccion__cabecera">
       <h2 class="seccion__titulo">{t.experienciaTitulo}</h2>
+      <p class="seccion__intro">{t.experienciaIntro}</p>
     </header>
     <div class="dos-columnas">
       <ol class="linea-tiempo">
         {
-          experiencia.map((e) => (
+          trayectoria.map((h) => (
             <li>
-              <p class="lt__periodo">{e.periodo[lang]}</p>
+              <p class="lt__periodo">{h.periodo[lang]}</p>
               <div>
-                <h3 class="lt__rol">{e.rol[lang]}</h3>
-                <p class="lt__lugar">{e.lugar[lang]}</p>
+                <h3 class="lt__rol">{h.proyecto[lang]}</h3>
+                <p class="lt__lugar">{h.contexto[lang]}</p>
                 <ul class="lt__puntos">
-                  {e.puntos[lang].map((punto) => (
+                  {h.puntos[lang].map((punto) => (
                     <li>{punto}</li>
                   ))}
                 </ul>
