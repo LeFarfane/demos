@@ -1,4 +1,4 @@
-import type { Bilingue } from '../i18n/ui';
+import type { Bilingue, Idioma } from '../i18n/ui';
 
 export type IdProyecto = 'farmacia' | 'agenda' | 'infra' | 'mirna' | 'codigopostal' | 'transcriptor' | 'spc';
 
@@ -15,7 +15,8 @@ export type Proyecto = {
   titulo: Bilingue;
   resumen: Bilingue;
   rol: Bilingue;
-  stack: string[];
+  /** Una lista sola si son nombres propios; una por idioma si hay frases. */
+  stack: string[] | Bilingue<string[]>;
   cifras: { valor: string; etiqueta: Bilingue }[];
   flujo: { titulo: Bilingue; pasos: Bilingue<Paso[]>; nota: Bilingue };
   /** Solo repositorios públicos: los de clientes son privados y no se enlazan. */
@@ -49,7 +50,7 @@ export const proyectos: Proyecto[] = [
       { valor: '7', etiqueta: { es: 'decisiones documentadas', en: 'documented decisions' } },
     ],
     flujo: {
-      titulo: { es: 'Cómo viaja un dato, cada noche', en: 'How a data point travels, every night' },
+      titulo: { es: 'Cómo viaja un dato, cada noche', en: 'How a sale travels, every night' },
       pasos: {
         es: [
           { titulo: 'Punto de venta', detalle: 'SICAR en caja. Nunca se consulta en vivo.' },
@@ -62,15 +63,15 @@ export const proyectos: Proyecto[] = [
         en: [
           { titulo: 'Point of sale', detalle: 'SICAR at the register. Never queried live.' },
           { titulo: 'Daily backup', detalle: 'SICAR uploads it to Drive; rclone fetches it by ID and archives it by date.' },
-          { titulo: 'Replica', detalle: 'Containerized MySQL, restored nightly, behind a read-only user.' },
+          { titulo: 'Replica', detalle: 'Containerized MySQL, restored nightly, read through a read-only account.' },
           { titulo: 'Raw layer', detalle: 'Python ingests an explicit list of tables, upserting by key.' },
-          { titulo: 'dbt', detalle: 'Staging types and cleans; marts build facts and dimensions, with tests.' },
+          { titulo: 'dbt', detalle: 'Staging casts and cleans; marts build facts and dimensions, with tests.' },
           { titulo: 'Metabase', detalle: 'Three dashboards reading only from marts, behind Cloudflare Access.' },
         ],
       },
       nota: {
         es: 'La cadena corre sola de lunes a viernes a las 20:30 con un timer de systemd, y al terminar envía un latido a Uptime Kuma: si un día hábil no llega, la alerta cae en Discord.',
-        en: 'The chain runs unattended Monday to Friday at 20:30 on a systemd timer and sends a heartbeat to Uptime Kuma when it finishes: if a weekday passes without one, an alert lands in Discord.',
+        en: 'The pipeline runs unattended Monday through Friday at 20:30 on a systemd timer and sends a heartbeat to Uptime Kuma when it finishes: if a business day goes by without one, an alert lands in Discord.',
       },
     },
   },
@@ -96,7 +97,7 @@ export const proyectos: Proyecto[] = [
     stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'WhatsApp Cloud API', 'Docker', 'Cloudflare Tunnel'],
     cifras: [
       { valor: '~20', etiqueta: { es: 'médicos en una pantalla', en: 'physicians on one screen' } },
-      { valor: '8', etiqueta: { es: 'estados por cita', en: 'appointment states' } },
+      { valor: '8', etiqueta: { es: 'estados por cita', en: 'appointment statuses' } },
       { valor: '0', etiqueta: { es: 'empalmes posibles', en: 'possible double bookings' } },
     ],
     flujo: {
@@ -111,17 +112,17 @@ export const proyectos: Proyecto[] = [
           { titulo: 'Respaldo', detalle: 'pg_dump nocturno: 30 días en local y copia en Google Drive.' },
         ],
         en: [
-          { titulo: 'Front desk', detalle: 'The day’s board on tablets: bookings, arrivals, payments and wait list.' },
-          { titulo: 'Next.js', detalle: 'Each appointment’s state is derived identically on server and browser.' },
+          { titulo: 'Front desk', detalle: 'The day board on tablets: appointments, arrivals, payments and wait list.' },
+          { titulo: 'Next.js', detalle: 'Each appointment’s status is derived identically on server and browser.' },
           { titulo: 'PostgreSQL', detalle: 'Exclusion constraints make double-booking a physician or room impossible.' },
-          { titulo: 'WhatsApp', detalle: 'Reminder 48 business hours ahead, with a one-tap confirm button.' },
-          { titulo: 'Physicians', detalle: 'Signed, password-less link plus an iCal feed for their own calendar.' },
-          { titulo: 'Backups', detalle: 'Nightly pg_dump: 30 days kept locally and a copy in Google Drive.' },
+          { titulo: 'WhatsApp', detalle: 'Reminder 48 business hours in advance, with a one-tap confirmation button.' },
+          { titulo: 'Physicians', detalle: 'Signed passwordless URL plus an iCal feed for their own calendar.' },
+          { titulo: 'Backups', detalle: 'Nightly pg_dump: 30-day local retention and a copy in Google Drive.' },
         ],
       },
       nota: {
         es: 'Todo corre con Docker Compose en un servidor propio y se publica por Cloudflare Tunnel: ningún puerto abierto en el router.',
-        en: 'Everything runs on Docker Compose on my own server and is published through Cloudflare Tunnel: no open ports on the router.',
+        en: 'Everything runs on Docker Compose on a server I administer and is published through Cloudflare Tunnel: no inbound ports open on the router.',
       },
     },
   },
@@ -129,7 +130,7 @@ export const proyectos: Proyecto[] = [
     id: 'infra',
     slug: { es: 'operacion-del-servidor', en: 'server-operations' },
     anio: '2026',
-    tipo: { es: 'Infraestructura propia · Operación', en: 'Own infrastructure · Operations' },
+    tipo: { es: 'Infraestructura propia · Operación', en: 'Self-hosted infrastructure · Operations' },
     estado: { es: 'En producción', en: 'In production' },
     tono: 'produccion',
     titulo: {
@@ -138,7 +139,7 @@ export const proyectos: Proyecto[] = [
     },
     resumen: {
       es: 'Los dos sistemas de clientes corren en el mismo servidor. Construir cada uno fue la mitad del trabajo; la otra mitad es que amanezcan funcionando todos los días.',
-      en: 'Both client systems run on the same server. Building each one was half the work; the other half is having them up and working every single morning.',
+      en: 'Both client systems run on the same server. Building each one was half the work; the other half is having them up and running every single morning.',
     },
     rol: {
       es: 'Administración del servidor, automatización, respaldos y vigilancia',
@@ -147,8 +148,8 @@ export const proyectos: Proyecto[] = [
     stack: ['Debian', 'Docker Compose', 'systemd', 'Cloudflare Tunnel', 'Uptime Kuma', 'rclone', 'pg_dump'],
     cifras: [
       { valor: '6', etiqueta: { es: 'etapas cada noche', en: 'stages every night' } },
-      { valor: '30', etiqueta: { es: 'días de respaldo en local', en: 'days of local backups' } },
-      { valor: '0', etiqueta: { es: 'puertos abiertos al internet', en: 'ports open to the internet' } },
+      { valor: '30', etiqueta: { es: 'días de respaldo en local', en: 'days of local backup retention' } },
+      { valor: '0', etiqueta: { es: 'puertos abiertos al internet', en: 'inbound ports open to the internet' } },
     ],
     flujo: {
       titulo: { es: 'Las capas de la máquina', en: 'The layers of the machine' },
@@ -162,12 +163,12 @@ export const proyectos: Proyecto[] = [
           { titulo: 'Respaldos', detalle: 'pg_dump y volcados con retención local y copia fuera del sitio.' },
         ],
         en: [
-          { titulo: 'Debian', detalle: 'My own server, with updates and users under control.' },
+          { titulo: 'Debian', detalle: 'A server I administer, with updates and accounts under control.' },
           { titulo: 'Docker Compose', detalle: 'Each system in its own containers, never stepping on the other.' },
-          { titulo: 'systemd', detalle: 'Timers that fire the nightly chain and the backups.' },
-          { titulo: 'Cloudflare Tunnel', detalle: 'The way out to the internet, with no router port opened.' },
-          { titulo: 'Uptime Kuma', detalle: 'Waits for each process to check in; if it does not, it tells me.' },
-          { titulo: 'Backups', detalle: 'pg_dump and database dumps, kept locally and copied off-site.' },
+          { titulo: 'systemd', detalle: 'Timers that trigger the nightly pipeline and the backups.' },
+          { titulo: 'Cloudflare Tunnel', detalle: 'The only route out to the internet, with no inbound port opened.' },
+          { titulo: 'Uptime Kuma', detalle: 'Waits for each job to check in; if it does not, the silence raises the alert.' },
+          { titulo: 'Backups', detalle: 'pg_dump and database dumps, with local retention and an off-site copy.' },
         ],
       },
       nota: {
@@ -216,20 +217,20 @@ export const proyectos: Proyecto[] = [
           { etiqueta: '08', titulo: 'Reporte', detalle: 'Informe HTML con Plotly y tablero en Streamlit.' },
         ],
         en: [
-          { etiqueta: '00', titulo: 'Search', detalle: 'Curators over GEO/SRA that feed datasets.yaml.' },
+          { etiqueta: '00', titulo: 'Search', detalle: 'Curation scripts over GEO/SRA that feed datasets.yaml.' },
           { etiqueta: '01', titulo: 'Download', detalle: 'prefetch and fasterq-dump, compressed to .fastq.gz.' },
-          { etiqueta: '02', titulo: 'Quality', detalle: 'FastQC, MultiQC and miRTrace using the kit’s adapter.' },
+          { etiqueta: '02', titulo: 'Quality', detalle: 'FastQC, MultiQC and miRTrace against the kit’s adapter sequence.' },
           { etiqueta: '03', titulo: 'Quantification', detalle: 'miRge3, one sample at a time.' },
-          { etiqueta: '04', titulo: 'Merge', detalle: 'Count matrix filtered to RPM ≥ 100.' },
-          { etiqueta: '05', titulo: 'Expression', detalle: 'DESeq2 with apeglm and VST, in two models.' },
+          { etiqueta: '04', titulo: 'Merge', detalle: 'Count matrix filtered at RPM ≥ 100.' },
+          { etiqueta: '05', titulo: 'Expression', detalle: 'DESeq2 with apeglm shrinkage and VST, in two models.' },
           { etiqueta: '06', titulo: 'Targets', detalle: 'multiMiR: validated and predicted interactions.' },
-          { etiqueta: '07', titulo: 'Networks & clinic', detalle: 'GO/KEGG, interactive networks, ROC and OpenTargets.' },
+          { etiqueta: '07', titulo: 'Networks and clinical relevance', detalle: 'GO/KEGG, interactive networks, ROC and OpenTargets.' },
           { etiqueta: '08', titulo: 'Report', detalle: 'Plotly HTML report and a Streamlit dashboard.' },
         ],
       },
       nota: {
         es: 'datasets.yaml es la fuente única de verdad: agregar un conjunto al registro lo hace aparecer solo en el reporte maestro y en el tablero.',
-        en: 'datasets.yaml is the single source of truth: adding a dataset to the registry makes it appear on its own in the master report and the dashboard.',
+        en: 'datasets.yaml is the single source of truth: adding a dataset to the registry propagates on its own to the master report and the dashboard.',
       },
     },
     repo: 'https://github.com/LeFarfane/Proyecto-Terminal',
@@ -238,7 +239,7 @@ export const proyectos: Proyecto[] = [
     id: 'codigopostal',
     slug: { es: 'codigo-postal-desde-coordenadas', en: 'postal-codes-from-coordinates' },
     anio: '2025',
-    tipo: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geodata' },
+    tipo: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geospatial data' },
     estado: { es: 'Concluido', en: 'Completed' },
     tono: 'concluido',
     titulo: {
@@ -247,14 +248,14 @@ export const proyectos: Proyecto[] = [
     },
     resumen: {
       es: 'Miles de coordenadas sueltas y una pregunta simple: ¿a qué código postal pertenece cada una? Lo difícil no es preguntar, es qué hacer cuando el servicio se equivoca justo en la frontera.',
-      en: 'Thousands of loose coordinates and one simple question: which postal code does each belong to? The hard part is not asking, it is what to do when the service gets it wrong right at the boundary.',
+      en: 'Thousands of loose coordinates and one simple question: which postal code does each belong to? The hard part is not the lookup, it is what to do when the service gets it wrong right at the boundary.',
     },
     rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
     stack: ['Python', 'Census ZCTA', 'OpenStreetMap', 'REST', 'CSV'],
     cifras: [
       { valor: '0', etiqueta: { es: 'dependencias externas', en: 'external dependencies' } },
       { valor: '2', etiqueta: { es: 'fuentes públicas', en: 'public sources' } },
-      { valor: '1/s', etiqueta: { es: 'ritmo de peticiones', en: 'request rate' } },
+      { valor: '1/s', etiqueta: { es: 'ritmo de peticiones', en: 'request rate limit' } },
     ],
     flujo: {
       titulo: { es: 'De una coordenada a un código postal', en: 'From a coordinate to a postal code' },
@@ -270,15 +271,15 @@ export const proyectos: Proyecto[] = [
         en: [
           { titulo: 'Input', detalle: 'A CSV with latitude and longitude, nothing else required.' },
           { titulo: 'Cache', detalle: 'What is already resolved is never asked again: the run can resume.' },
-          { titulo: 'Census', detalle: 'In the US, ZCTA areas settle the case directly.' },
+          { titulo: 'Census', detalle: 'In the US, ZIP Code Tabulation Areas settle it directly.' },
           { titulo: 'OpenStreetMap', detalle: 'Elsewhere, reverse geocoding at a rate the service tolerates.' },
           { titulo: 'Voting', detalle: 'Near a boundary, neighboring points vote on the zone.' },
-          { titulo: 'Output', detalle: 'A CSV with the code, the source and how sure each point ended up.' },
+          { titulo: 'Output', detalle: 'A CSV with the code, the source and the confidence of each point.' },
         ],
       },
       nota: {
         es: 'Respetar el límite de peticiones no es cortesía: es la diferencia entre una herramienta que se puede volver a correr mañana y una dirección bloqueada.',
-        en: 'Respecting the rate limit is not politeness: it is the difference between a tool you can run again tomorrow and a blocked address.',
+        en: 'Respecting the rate limit is not politeness: it is the difference between a tool you can run again tomorrow and a blocked IP address.',
       },
     },
   },
@@ -295,7 +296,7 @@ export const proyectos: Proyecto[] = [
     },
     resumen: {
       es: 'Un apoyo local que pone en pantalla, en segundos, lo que se dice en la llamada: cifras, dosis y nombres que no se pueden perder.',
-      en: 'A local aid that puts what is being said on the call on screen within seconds: figures, doses and names that cannot be missed.',
+      en: 'A local assistant that puts what is said on the call on screen within seconds: the figures, doses and names that cannot be missed.',
     },
     rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
     stack: ['Python', 'faster-whisper', 'NumPy', 'sounddevice', 'Voicemeeter'],
@@ -317,8 +318,8 @@ export const proyectos: Proyecto[] = [
         en: [
           { titulo: 'Call', detalle: 'Audio goes into a Voicemeeter virtual cable.' },
           { titulo: 'Capture', detalle: 'sounddevice reads half-second blocks at 48 kHz.' },
-          { titulo: 'Resampling', detalle: 'Linear interpolation to 16 kHz with NumPy.' },
-          { titulo: 'faster-whisper', detalle: 'int8-quantized model on CPU, with voice filtering.' },
+          { titulo: 'Resampling', detalle: 'Linear interpolation down to 16 kHz with NumPy.' },
+          { titulo: 'faster-whisper', detalle: 'int8-quantized model on CPU, with voice-activity detection.' },
           { titulo: 'Screen', detalle: 'Each fragment is printed with its timestamp.' },
         ],
       },
@@ -341,10 +342,13 @@ export const proyectos: Proyecto[] = [
     },
     resumen: {
       es: 'No es un proyecto de cliente: es la herramienta con la que se decide si un proceso está bajo control, sobre datos simulados para poder descomponerlo a propósito.',
-      en: 'Not a client project: it is the tool you use to decide whether a process is under control, on simulated data so it can be broken on purpose.',
+      en: 'Not a client project: it is the tool you use to decide whether a process is in statistical control, on synthetic data so it can be broken on purpose.',
     },
     rol: { es: 'Demostración de método', en: 'Method demonstration' },
-    stack: ['Carta X̄-R', 'Cp · Cpk', 'Reglas de Western Electric', 'Lean Six Sigma'],
+    stack: {
+      es: ['Carta X̄-R', 'Cp · Cpk', 'Reglas de Western Electric', 'Lean Six Sigma'],
+      en: ['X̄-R chart', 'Cp · Cpk', 'Western Electric rules', 'Lean Six Sigma'],
+    },
     cifras: [
       { valor: 'n = 5', etiqueta: { es: 'mediciones por subgrupo', en: 'measurements per subgroup' } },
       { valor: '±3σ', etiqueta: { es: 'límites de control', en: 'control limits' } },
@@ -362,17 +366,17 @@ export const proyectos: Proyecto[] = [
           { titulo: 'Decisión', detalle: 'Ajustar un proceso estable lo empeora: primero, distinguir la causa.' },
         ],
         en: [
-          { titulo: 'Subgroups', detalle: 'Five consecutive pieces, taken at regular intervals.' },
-          { titulo: 'Center line', detalle: 'The average of averages: what the process usually does.' },
-          { titulo: 'Limits', detalle: 'At three sigma, computed from the process itself, not from the wish.' },
-          { titulo: 'Rules', detalle: 'A point outside, or runs and trends that chance does not explain.' },
-          { titulo: 'Capability', detalle: 'Cp and Cpk weigh the voice of the process against the customer’s.' },
-          { titulo: 'Decision', detalle: 'Adjusting a stable process makes it worse: first tell the causes apart.' },
+          { titulo: 'Subgroups', detalle: 'Five consecutive units, sampled at regular intervals.' },
+          { titulo: 'Center line', detalle: 'The grand mean: what the process does when left alone.' },
+          { titulo: 'Limits', detalle: 'At three sigma, computed from the process itself, never from the specification.' },
+          { titulo: 'Rules', detalle: 'A point beyond the limits, or runs and trends that chance does not explain.' },
+          { titulo: 'Capability', detalle: 'Cp and Cpk weigh the voice of the process against the voice of the customer.' },
+          { titulo: 'Decision', detalle: 'Tampering with a stable process only adds variation: identify the cause first.' },
         ],
       },
       nota: {
         es: 'La demo permite mover la media y abrir la variación para ver cuál de las dos detecta antes la carta, que es la pregunta que importa en piso.',
-        en: 'The demo lets you shift the mean and widen the spread to see which of the two the chart catches first, which is the question that matters on the floor.',
+        en: 'The demo lets you shift the mean and widen the variation to see which of the two the chart catches first, which is the question that matters on the floor.',
       },
     },
     repo: 'https://github.com/LeFarfane/demos',
@@ -380,3 +384,5 @@ export const proyectos: Proyecto[] = [
 ];
 
 export const proyectoPorId = (id: IdProyecto) => proyectos.find((p) => p.id === id)!;
+
+export const stackDe = (p: Proyecto, lang: Idioma) => (Array.isArray(p.stack) ? p.stack : p.stack[lang]);

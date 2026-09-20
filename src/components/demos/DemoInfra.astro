@@ -26,7 +26,7 @@ const t = {
     noches: 'Ninety weeknights',
     nochesSub: 'Each square is one night. Pick one to see what happened inside; marked nights did not end the way they should.',
     noche: 'What happened that night',
-    nocheSub: 'The six stages, with how long each one took. That final heartbeat is what tells the watchdog everything went fine.',
+    nocheSub: 'The six stages, with how long each one took. That final heartbeat is what tells the watchdog the run completed.',
   },
 }[lang];
 ---
@@ -193,9 +193,9 @@ const t = {
       kTarde: 'Slow nights',
       kTardeSub: 'finished, but past the 15-minute mark',
       kFallo: 'Failures',
-      kFalloSub: 'stopped mid-chain',
+      kFalloSub: 'stopped mid-pipeline',
       kMediana: 'Usual duration',
-      kMedianaSub: 'median of the nights that went well',
+      kMedianaSub: 'median of the clean nights',
       fecha: 'Date',
       estado: 'Outcome',
       duracion: 'Duration',
@@ -203,13 +203,13 @@ const t = {
       verTabla: 'View table',
       verGrafica: 'View calendar',
       desc: 'Calendar of 90 weeknights, each marked by whether it finished on time, late, or never finished.',
-      arranque: 'The chain starts',
+      arranque: 'The pipeline starts',
       latido: 'Heartbeat received: all good',
       sinLatido: 'Uptime Kuma never got the heartbeat',
       alerta: 'Alert in Discord',
-      detenida: 'The chain stopped here; the later stages never ran',
+      detenida: 'The pipeline stopped here; the later stages never ran',
       tituloNoche: (f: string) => `Night of ${f}`,
-      manana: 'The next morning the dashboards show the day-before-yesterday’s data, with a notice that the last load did not run.',
+      manana: 'The next morning the dashboards show data from two days earlier, with a notice that the last load never ran.',
     },
   };
 

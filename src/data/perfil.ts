@@ -18,7 +18,7 @@ export const perfil = {
   } satisfies Bilingue,
   rol: {
     es: 'Ingeniero en biotecnología · ingeniería y análisis de datos, automatización, pipelines y desarrollo de software',
-    en: 'Biotechnology engineer · data engineering and analytics, automation, pipelines and software development',
+    en: 'Biotechnology engineer · data engineering, analytics, automation, data pipelines and software development',
   } satisfies Bilingue,
 };
 
@@ -51,11 +51,11 @@ export const trayectoria: Hito[] = [
         'Siete decisiones quedaron escritas como ADR, empezando por la más importante: por qué se trabaja sobre el respaldo y no sobre la base viva.',
       ],
       en: [
-        'Designed and run the whole chain, from the register to the dashboard: the point-of-sale daily backup is fetched with rclone, restored nightly into a containerized MySQL replica and always read through a read-only user. The live register is never queried.',
-        'Modeled the business in dbt: 19 models across staging and marts, with sales facts and product, category and time dimensions, plus over 120 data tests that reconcile line items against the ticket header to the cent.',
-        'Built three Metabase dashboards —sales and margin, turnover and expiry, behavior by category— reading only from the marts layer and published behind Cloudflare Access.',
-        'The chain runs unattended Monday to Friday at 20:30 on a systemd timer and sends a heartbeat to Uptime Kuma when it finishes: if a weekday passes without one, the alert lands in Discord.',
-        'Seven decisions are written up as ADRs, starting with the one that mattered most: why the work happens on the backup and not on the live database.',
+        'Designed and operate the pipeline end to end, from the register to the dashboard: the point-of-sale daily backup is fetched with rclone, restored each night into a containerized MySQL replica and always read through a read-only account. The live register is never queried.',
+        'Modeled the business in dbt: 19 models across staging and marts, with a sales fact table and product, category and date dimensions, plus more than 120 data tests that reconcile line items against the transaction header to the cent.',
+        'Built three Metabase dashboards —revenue and gross margin, stock turnover and expiry, behavior by category— reading only from the marts layer and published behind Cloudflare Access.',
+        'The pipeline runs unattended Monday through Friday at 20:30 on a systemd timer and sends a heartbeat to Uptime Kuma when it finishes: if a business day goes by without one, the alert lands in Discord.',
+        'Seven decisions are documented as architecture decision records, starting with the one that mattered most: why the work runs against the backup and never against the live database.',
       ],
     },
   },
@@ -76,12 +76,12 @@ export const trayectoria: Hito[] = [
         'Corre en Docker Compose sobre un servidor propio y se publica por Cloudflare Tunnel, sin puertos abiertos en el router, con pg_dump nocturno: 30 días en local y copia fuera del sitio.',
       ],
       en: [
-        'Started with a scope document stating what the center needs and what it does not —no medical records, no invoicing, no online self-booking— and that rule set ruled out more than a dozen commercial tools before the first line of code.',
-        'Built the whole system in Next.js and TypeScript: the day’s board on tablets for the front desk, with bookings, arrivals, payments and wait list on a single screen.',
-        'Each appointment’s state is derived by the same function on the server and in the browser, and there are eight: from upcoming and confirmed through seen, no-show or cancelled.',
-        'In PostgreSQL, exclusion constraints make double-booking a physician or a room impossible: the overlap is rejected by the database, not by the interface.',
-        'Reminders go out through the WhatsApp Cloud API 48 business hours ahead, with a one-tap confirm; physicians see their week through a signed, password-less link and an iCal subscription in their own calendar.',
-        'It runs on Docker Compose on my own server and is published through Cloudflare Tunnel, with no open ports on the router, and a nightly pg_dump: 30 days kept locally plus an off-site copy.',
+        'Opened with a scope document stating what the center needs and what it does not —no medical records, no invoicing, no online self-booking— and those constraints eliminated more than a dozen off-the-shelf products before the first line of code.',
+        'Built the entire system in Next.js and TypeScript: a day board on tablets for the front desk, with appointments, arrivals, payments and wait list on a single screen.',
+        'Each appointment’s status is derived by the same function on the server and in the browser, and there are eight of them: from upcoming and confirmed through completed, no-show or canceled.',
+        'In PostgreSQL, exclusion constraints make double-booking a physician or a room impossible: the overlap is rejected by the database, not by the application layer.',
+        'Reminders go out through the WhatsApp Cloud API 48 business hours in advance, with one-tap confirmation; physicians see their week through a signed passwordless URL and an iCal subscription in their own calendar.',
+        'It runs on Docker Compose on a server I administer and is published through Cloudflare Tunnel, with no inbound ports open on the router, and a nightly pg_dump: 30-day local retention plus an off-site copy.',
       ],
     },
   },
@@ -104,11 +104,11 @@ export const trayectoria: Hito[] = [
         'Se entrega como un informe HTML con Plotly y un tablero en Streamlit, con documentación bilingüe, dos entornos reproducibles y todo versionado en Git.',
       ],
       en: [
-        'Led a nine-stage technical project, 00 through 08, with scope, deliverables and acceptance criteria at each one: no stage starts until the previous one reconciles.',
-        'The datasets.yaml registry is the single source of truth: adding a dataset there makes it appear on its own in the master report and the dashboard, with no code changes.',
-        'Analyzed five public datasets from GEO and SRA: download with prefetch and fasterq-dump, quality control with FastQC, MultiQC and miRTrace using each kit’s adapter, and quantification with miRge3.',
-        'Differential expression runs in DESeq2 with apeglm and VST across two models, over a count matrix filtered to RPM ≥ 100; targets come from multiMiR and are enriched with GO and KEGG.',
-        'It ships as a Plotly HTML report and a Streamlit dashboard, with bilingual documentation, two reproducible environments and everything versioned in Git.',
+        'Led a nine-stage technical project, 00 through 08, with scope, deliverables and acceptance criteria defined for each: no stage starts until the previous one reconciles.',
+        'The datasets.yaml registry is the single source of truth: adding a dataset there propagates on its own to the master report and the dashboard, with no code changes.',
+        'Analyzed five public datasets from GEO and SRA: retrieval with prefetch and fasterq-dump, quality control with FastQC, MultiQC and miRTrace against each kit’s adapter sequence, and quantification with miRge3.',
+        'Differential expression runs in DESeq2 with apeglm shrinkage and VST across two models, over a count matrix filtered at RPM ≥ 100; target genes come from multiMiR and go through GO and KEGG enrichment analysis.',
+        'It ships as a Plotly HTML report and a Streamlit dashboard, with bilingual documentation, two reproducible environments and the whole project versioned in Git.',
       ],
     },
   },
@@ -118,7 +118,7 @@ export const trayectoria: Hito[] = [
       es: 'Código postal a partir de coordenadas',
       en: 'Postal codes from coordinates',
     },
-    contexto: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geodata' },
+    contexto: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geospatial data' },
     puntos: {
       es: [
         'Escribí una herramienta de línea de comandos en Python, sin una sola dependencia externa, que resuelve el código postal de miles de coordenadas a partir de dos fuentes públicas: las áreas ZCTA del censo en Estados Unidos y la geocodificación inversa de OpenStreetMap en el resto.',
@@ -126,9 +126,9 @@ export const trayectoria: Hito[] = [
         'Un ritmo de una petición por segundo, un caché de lo ya resuelto y la capacidad de reanudar el archivo: sin eso, procesar miles de coordenadas termina en una dirección bloqueada.',
       ],
       en: [
-        'Wrote a Python command-line tool, without a single external dependency, that resolves the postal code of thousands of coordinates from two public sources: the census ZCTA areas in the United States and OpenStreetMap reverse geocoding everywhere else.',
-        'The real problem was not asking but the boundary: an error of a few meters in the geocoding changes the answer. Neighboring points vote within a radius, and whatever misses the agreement threshold comes out flagged as uncertain rather than invented.',
-        'One request per second, a cache of what is already resolved and the ability to resume a file: without that, processing thousands of coordinates ends in a blocked address.',
+        'Wrote a Python command-line tool, without a single external dependency, that resolves the postal code of thousands of coordinates from two public sources: the Census Bureau’s ZIP Code Tabulation Areas in the United States and OpenStreetMap reverse geocoding everywhere else.',
+        'The real problem was not the lookup but the boundary: a few meters of geocoding error change the answer. Neighboring points vote within a radius, and whatever falls short of the agreement threshold comes out flagged as uncertain rather than fabricated.',
+        'A self-imposed rate limit of one request per second, a cache of what is already resolved and checkpointing to resume an interrupted run: without those, processing thousands of coordinates ends in a blocked IP address.',
       ],
     },
   },
@@ -140,7 +140,7 @@ export const trayectoria: Hito[] = [
     },
     contexto: {
       es: 'Herramienta propia · 5,000+ h de interpretación médica y legal',
-      en: 'In-house tool · 5,000+ h of medical and legal interpreting',
+      en: 'In-house tool · 5,000+ hours of medical and legal interpreting',
     },
     puntos: {
       es: [
@@ -150,10 +150,10 @@ export const trayectoria: Hito[] = [
         'Todo ocurre local: el audio de la llamada nunca sale de la máquina, que es la única condición bajo la cual una herramienta así puede usarse en una consulta clínica.',
       ],
       en: [
-        'It came out of my own work: over 5,000 hours interpreting between medical staff, lawyers and patients, where what gets lost is almost never the vocabulary but the figures —a dose, a date of birth, a case number said once.',
+        'It came out of my own practice: over 5,000 hours interpreting between providers, attorneys and patients, where what gets lost is almost never the terminology but the figures —a dose, a date of birth, a case number said once and never repeated.',
         'Call audio comes in through a Voicemeeter virtual cable and is captured in half-second blocks at 48 kHz with sounddevice.',
-        'It is resampled to 16 kHz with NumPy and transcribed with faster-whisper, using an int8-quantized model on CPU with voice filtering, so it runs on the same computer the interpreting happens on.',
-        'Everything stays local: the call audio never leaves the machine, which is the only condition under which a tool like this can be used in a clinical visit.',
+        'It is resampled to 16 kHz with NumPy and transcribed with faster-whisper, using an int8-quantized model on CPU with voice-activity detection, so it runs on the same machine the interpreting happens on.',
+        'Everything stays local: the call audio never leaves the machine, which is the only condition under which a tool like this belongs in a clinical encounter.',
       ],
     },
   },
@@ -166,7 +166,7 @@ export const formacion = {
   } satisfies Bilingue,
   certificaciones: {
     es: 'Intérprete certificado inglés–español (2018) · Certificación médico-legal (2024)',
-    en: 'Certified English–Spanish interpreter (2018) · Medical-legal certification (2024)',
+    en: 'Certified English–Spanish interpreter (2018) · Medical-legal interpreting certification (2024)',
   } satisfies Bilingue,
   idiomas: {
     es: 'Español nativo · Inglés C2 (TOEFL ITP) · Japonés, rumbo al JLPT N3',
@@ -174,7 +174,11 @@ export const formacion = {
   } satisfies Bilingue,
 };
 
-export const habilidades: { grupo: Bilingue; items: string[] }[] = [
+/**
+ * `items` acepta una lista sola cuando son nombres propios de herramientas
+ * —iguales en los dos idiomas— y una lista por idioma cuando son frases.
+ */
+export const habilidades: { grupo: Bilingue; items: string[] | Bilingue<string[]> }[] = [
   {
     grupo: { es: 'Datos', en: 'Data' },
     items: ['Python · pandas · NumPy', 'SQL', 'dbt', 'PostgreSQL', 'MySQL', 'R · tidyverse · DESeq2', 'Metabase', 'Streamlit', 'Plotly'],
@@ -185,10 +189,16 @@ export const habilidades: { grupo: Bilingue; items: string[] }[] = [
   },
   {
     grupo: { es: 'Ingeniería de procesos', en: 'Process engineering' },
-    items: ['Bioprocesos y escalamiento', 'Control de procesos (PID)', 'Balances de materia y energía', 'Lean Six Sigma · DMAIC'],
+    items: {
+      es: ['Bioprocesos y escalamiento', 'Control de procesos (PID)', 'Balances de materia y energía', 'Lean Six Sigma · DMAIC'],
+      en: ['Bioprocessing and scale-up', 'Process control (PID)', 'Mass and energy balances', 'Lean Six Sigma · DMAIC'],
+    },
   },
   {
     grupo: { es: 'Gestión y comunicación', en: 'Management & communication' },
-    items: ['Planeación por fases', 'ADRs y documentación técnica', 'Gantt · RACI', 'Comunicación bilingüe ES · EN'],
+    items: {
+      es: ['Planeación por fases', 'ADRs y documentación técnica', 'Gantt · RACI', 'Comunicación bilingüe ES · EN'],
+      en: ['Phased planning', 'ADRs and technical documentation', 'Gantt · RACI', 'Bilingual communication ES · EN'],
+    },
   },
 ];

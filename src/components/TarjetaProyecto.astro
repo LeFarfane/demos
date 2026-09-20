@@ -1,6 +1,6 @@
 ---
 import type { Idioma } from '../i18n/ui';
-import type { Proyecto } from '../data/proyectos';
+import { stackDe, type Proyecto } from '../data/proyectos';
 import { rutaProyecto } from '../i18n/rutas';
 import Glifo from './Glifo.astro';
 
@@ -12,6 +12,7 @@ interface Props {
 
 const { proyecto: p, lang, indice } = Astro.props;
 const verCaso = lang === 'es' ? 'Ver caso y demo →' : 'Case study & demo →';
+const stack = stackDe(p, lang);
 ---
 
 <article class="tarjeta proyecto-tarjeta">
@@ -33,7 +34,7 @@ const verCaso = lang === 'es' ? 'Ver caso y demo →' : 'Case study & demo →';
       }
     </ul>
     <ul class="chips" aria-label="Stack">
-      {p.stack.slice(0, 6).map((s) => <li class="chip">{s}</li>)}
+      {stack.slice(0, 6).map((s) => <li class="chip">{s}</li>)}
     </ul>
     <div class="proyecto-tarjeta__pie">
       <span class={`estado estado--${p.tono}`}>{p.estado[lang]}</span>

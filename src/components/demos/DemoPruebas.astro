@@ -20,10 +20,10 @@ const t = {
   en: {
     titulo: 'Break a value on purpose',
     intro:
-      'These are the same tests that run every night over the ticket line items, before any number reaches a dashboard. Break something and watch which ones fail and on which rows — a fault rarely trips just one.',
+      'These are the same tests that run every night over the transaction line items, before any number reaches a dashboard. Break something and watch which ones fail and on which rows — a single fault rarely trips a single test.',
     romper: 'What to break',
     restaurar: 'Restore everything',
-    lineas: 'Ticket line items',
+    lineas: 'Transaction line items',
     encabezados: 'Header against line items',
     pruebas: 'The tests',
   },
@@ -170,7 +170,17 @@ const t = {
   import datos from '../../data/demo/calidad.json';
   import { formateadores, html, svg, type Idioma } from '../../lib/graficas';
 
-  type Linea = { linea: number; sku: string; producto: string; categoria: string | null; cantidad: number; precio: number; importe: number };
+  type Linea = {
+    linea: number;
+    sku: string;
+    producto: string;
+    productoEn: string;
+    categoria: string | null;
+    categoriaEn: string;
+    cantidad: number;
+    precio: number;
+    importe: number;
+  };
   type Ticket = { folio: string; fecha: string; lineas: Linea[]; total: number };
   type Falla = 'cantidad' | 'duplicada' | 'categoria' | 'precio';
 
@@ -213,23 +223,23 @@ const t = {
         precio: 'Set a price to zero',
       },
       pruebas: {
-        importe: 'amount = quantity × price',
-        total: 'ticket total = sum of line items',
-        unica: 'unique key (ticket, line)',
-        categoria: 'category not null',
-        precio: 'price > 0',
+        importe: 'line total = quantity × unit price',
+        total: 'transaction total = sum of line items',
+        unica: 'unique key (transaction, line)',
+        categoria: 'category is not null',
+        precio: 'unit price > 0',
         cantidad: 'quantity > 0',
       },
       pasa: (n: number) => `${n} rows checked, none failing`,
       falla: (n: number, filas: string) => `${n === 1 ? '1 row fails' : `${n} rows fail`}: ${filas}`,
-      folio: 'Ticket',
+      folio: 'Transaction',
       linea: 'Line',
       producto: 'Product',
       categoria: 'Category',
       cantidad: 'Qty',
-      precio: 'Price',
-      importe: 'Amount',
-      total: 'Ticket total',
+      precio: 'Unit price',
+      importe: 'Line total',
+      total: 'Transaction total',
       suma: 'Sum of line items',
       diferencia: 'Difference',
       vacio: '(blank)',
@@ -255,6 +265,15 @@ const t = {
     /** Una copia con las fallas aplicadas: los datos originales no se tocan. */
     function conFallas(): Ticket[] {
       const tickets: Ticket[] = JSON.parse(JSON.stringify(datos.tickets));
+      // El producto y la categoría vienen en los dos idiomas; se eligen antes de romper nada.
+      if (lang === 'en') {
+        for (const t of tickets) {
+          for (const l of t.lineas) {
+            l.producto = l.productoEn;
+            l.categoria = l.categoriaEn;
+          }
+        }
+      }
       if (activas.has('cantidad')) tickets[0].lineas[0].cantidad += 2; // el importe se queda como estaba
       if (activas.has('duplicada')) tickets[1].lineas.push({ ...tickets[1].lineas[0] });
       if (activas.has('categoria')) tickets[2].lineas[0].categoria = null;

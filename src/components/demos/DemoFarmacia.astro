@@ -38,27 +38,27 @@ const t = {
     tableros: 'Dashboards',
     ejecutivo: 'Executive',
     operativo: 'Operations',
-    nota: 'Simulated pharmacy · 2 years of counter tickets',
+    nota: 'Simulated pharmacy · 2 years of point-of-sale transactions',
     periodo: 'Period',
     mes: 'Last month',
     trimestre: 'Quarter',
     anio: '12 months',
-    serie: 'Sales and profit',
+    serie: 'Revenue and gross profit',
     calor: 'When do sales happen?',
-    calorSub: 'Average tickets per hour of the day. Sundays open 9 a.m. to 3 p.m.',
+    calorSub: 'Average transactions by hour of the day. Sunday hours are 9 a.m. to 3 p.m.',
     genpat: 'Generics versus brand-name',
-    categorias: 'Profit by category',
+    categorias: 'Gross profit by category',
     categoriasSub: 'In pesos, for the selected period.',
     top: 'Best sellers',
     topSub: 'Units sold in the period.',
     corte: 'Inventory snapshot as of August 31, 2026',
-    riesgo: 'Coverage versus expiry',
+    riesgo: 'Days of cover versus expiry',
     riesgoSub: 'Each dot is a product’s soonest-expiring lot. Above the diagonal, the stock outlasts the lot.',
     accion: 'What to do this week',
     accionSub: 'The 12 lots with the most value at risk, with the suggested action.',
-    estrella: 'North-star metric: days of coverage versus days to expiry.',
+    estrella: 'North-star metric: days of cover against days to expiry.',
     estrellaTexto:
-      'If there are 40 units of something that sells 2 a month and expires in 5 months, you already know today that 30 will be thrown away. That is shrink prediction with arithmetic, and it is worth money.',
+      'If there are 40 units of something that sells 2 a month and expires in 5 months, you already know today that 30 will be written off. That is shrink forecasting by arithmetic, and it pays for itself.',
   },
 }[lang];
 ---
@@ -192,13 +192,13 @@ const t = {
       descRiesgo: 'Gráfica de dispersión de cobertura contra caducidad por lote. La vista de tabla tiene los lotes en riesgo.',
     },
     en: {
-      venta: 'Sales',
-      utilidad: 'Profit',
-      margen: 'Margin',
-      ticket: 'Average ticket',
-      tickets: 'tickets',
-      ticketsDia: 'Tickets',
-      ticketsDiaProm: 'Tickets per day',
+      venta: 'Revenue',
+      utilidad: 'Gross profit',
+      margen: 'Gross margin',
+      ticket: 'Average transaction',
+      tickets: 'transactions',
+      ticketsDia: 'Transactions',
+      ticketsDiaProm: 'Transactions per day',
       vs: 'vs.',
       pts: 'pts',
       subDia: 'Per day, in pesos. Hover over the chart or use the arrow keys.',
@@ -206,14 +206,14 @@ const t = {
       semanaDel: 'Week of',
       dias: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
       diasCortos: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      ticketsProm: 'Average tickets',
+      ticketsProm: 'Average transactions',
       cerrado: 'Closed',
       menos: 'Fewer',
       mas: 'More',
       gen: 'Generics',
       pat: 'Brand-name',
-      gpInsight: (pv: string, pu: string) => `Brand-name takes ${pv} of the pair’s sales; generics take ${pu} of the profit.`,
-      gpNota: (mg: string, mp: string) => `Margin on sales: generics ${mg} · brand-name ${mp}.`,
+      gpInsight: (pv: string, pu: string) => `Brand-name takes ${pv} of the pair’s revenue; generics take ${pu} of the gross profit.`,
+      gpNota: (mg: string, mp: string) => `Gross margin: generics ${mg} · brand-name ${mp}.`,
       piezas: 'Units',
       pzas: 'units',
       categoria: 'Category',
@@ -224,21 +224,21 @@ const t = {
       producto: 'Product',
       verTabla: 'View table',
       verGrafica: 'View chart',
-      valorRiesgo: 'Value at risk of expiring',
-      aCosto: 'at purchase cost',
+      valorRiesgo: 'Value at risk of expiry',
+      aCosto: 'at cost',
       lotesRiesgo: 'Lots at risk',
       deLotes: (n: string) => `of ${n} expiring within 12 months`,
-      sinMov: 'Products with no sales',
-      sinMovSub: 'in the last 90 days',
-      inmovilizado: 'Idle stock value',
-      inmovilizadoSub: 'stock with no movement, at cost',
+      sinMov: 'Non-moving products',
+      sinMovSub: 'no sales in the last 90 days',
+      inmovilizado: 'Value of non-moving stock',
+      inmovilizadoSub: 'stock with no sales, at cost',
       caducaEn: 'Expires in',
-      cobertura: 'Coverage',
+      cobertura: 'Days of cover',
       lote: 'Lot',
-      ventaDiaria: 'Daily sales',
+      ventaDiaria: 'Units per day',
       enRiesgo: 'At risk',
       valor: 'Value',
-      nivel: 'Level',
+      nivel: 'Risk level',
       accion: 'Action',
       diasU: 'days',
       sinVenta: 'no sales',
@@ -248,9 +248,9 @@ const t = {
       fuera: 'No sales or over 540 days',
       niveles: { critico: 'Critical', alto: 'High', vigilar: 'Watch', ok: 'No risk' } as Record<Nivel, string>,
       ejeX: 'Days to expiry',
-      ejeY: 'Days of coverage for the lot',
-      descSerie: 'Line chart of sales and profit. The table view has every value.',
-      descRiesgo: 'Scatter plot of coverage versus expiry per lot. The table view lists the lots at risk.',
+      ejeY: 'Days of cover for the lot',
+      descSerie: 'Line chart of revenue and gross profit. The table view lists every value.',
+      descRiesgo: 'Scatter plot of days of cover against days to expiry, one dot per lot. The table view lists the lots at risk.',
     },
   };
 
@@ -266,6 +266,9 @@ const t = {
   function iniciar(raiz: HTMLElement) {
     const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
     const T = TEXTOS[lang];
+    // El catálogo viene en los dos idiomas: el nombre se elige aquí.
+    const nomProd = (o: { nombre: string; nombreEn: string }) => (lang === 'en' ? o.nombreEn : o.nombre);
+    const nomLote = (l: Lote) => (lang === 'en' ? l.nEn : l.n);
     const f = formateadores(lang);
     const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
     const nombreCat = Object.fromEntries(datos.meta.categorias.map((c) => [c.id, c[lang]]));
@@ -471,7 +474,7 @@ const t = {
       tablaDatos(
         gTop.tabla,
         [{ titulo: T.producto }, { titulo: T.categoria }, { titulo: T.piezas, num: true }, { titulo: T.venta, num: true }],
-        p.top.map((q) => [q.nombre, nombreCat[q.cat], f.entero(q.p), f.moneda(q.v)]),
+        p.top.map((q) => [nomProd(q), nombreCat[q.cat], f.entero(q.p), f.moneda(q.v)]),
       );
     }
 
@@ -512,7 +515,7 @@ const t = {
           y: l.y,
           color: color(l),
           hueco: l.fuera,
-          titulo: l.n,
+          titulo: nomLote(l),
           filas: [
             { etiqueta: T.caducaEn, valor: `${f.entero(l.x)} ${T.diasU}` },
             { etiqueta: T.cobertura, valor: cobertura(l) },
@@ -552,7 +555,7 @@ const t = {
     tablaDatos(
       gRiesgo.tabla,
       [{ titulo: T.producto }, { titulo: T.caducaEn, num: true }, { titulo: T.cobertura, num: true }, { titulo: T.enRiesgo, num: true }, { titulo: T.valor, num: true }],
-      enRiesgo.map((l) => [l.n, `${l.x} ${T.diasU}`, cobertura(l), `${f.entero(l.pr)} ${T.pzas}`, f.moneda(l.vr)]),
+      enRiesgo.map((l) => [nomLote(l), `${l.x} ${T.diasU}`, cobertura(l), `${f.entero(l.pr)} ${T.pzas}`, f.moneda(l.vr)]),
     );
 
     // Tabla de acción: el nivel lleva icono y etiqueta, nunca solo color.
@@ -573,7 +576,7 @@ const t = {
     const cuerpo = html('tbody', '', undefined, tabla);
     for (const l of op.tabla) {
       const tr = html('tr', '', undefined, cuerpo);
-      html('td', '', l.n, tr);
+      html('td', '', nomLote(l), tr);
       html('td', 'num', `${l.x} ${T.diasU}`, tr);
       html('td', 'num', cobertura(l), tr);
       html('td', 'num', `${f.entero(l.pr)} ${T.pzas}`, tr);

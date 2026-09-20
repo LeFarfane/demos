@@ -69,56 +69,56 @@ const t = {
   },
   en: {
     ceja: 'Portfolio · 2026',
-    lead: 'I build complete systems for business and for research. We take a problem, turn it into questions, and build the tools that get the answers.',
-    lead2: 'Six projects follow, each on a different branch, plus a technical demonstration:',
-    verProyectos: 'See projects',
+    lead: 'I build end-to-end systems for business and for research. We start from a problem, turn it into questions, and build the tools that answer them.',
+    lead2: 'What follows is six projects across different fields, plus one technical demonstration:',
+    verProyectos: 'View projects',
     escribeme: 'Get in touch',
     ficha: [
-      ['Now', 'I run two production systems for clients: a data platform and a medical scheduling app.'],
+      ['Now', 'I operate two client systems in production: a data platform and a clinic scheduling system.'],
       ['Stack', 'Python · SQL · dbt · Postgres · TypeScript · Docker'],
       ['Languages', 'Spanish · English C2 · Japanese in progress'],
     ],
     base: 'Based in',
     proyectosTitulo: 'Projects',
     proyectosIntro:
-      'The demos below run on data simulated by randomization algorithms. All client information stays confidential.',
-    enfoqueTitulo: 'How the work runs',
-    enfoqueIntro: 'Company, small business or lab: every number reconciles, every decision is written down.',
+      'The demos below run on synthetic data produced by seeded randomization algorithms. All client information remains confidential.',
+    enfoqueTitulo: 'How I work',
+    enfoqueIntro: 'Enterprise, small business or laboratory: every number reconciles, every decision is documented.',
     principios: [
       [
         'The code serves the client',
-        'The first meeting produces a document stating what is needed and what is not. From there, either a commercial tool gets implemented or a custom one gets built for the client.',
+        'The kickoff meeting produces a written scope: what the client needs and what they do not. From there we either implement an off-the-shelf tool or build one to fit.',
       ],
       [
-        'ADR',
-        'Every decision goes into the log with its reason, its context, what was considered and its consequences.',
+        'Decision records (ADR)',
+        'Every decision is entered in the log with its rationale, its context, the alternatives considered and its consequences.',
       ],
       [
         'Privacy from the first line of code',
-        'Production is never queried directly: the work happens on replicas, with read-only queries and the minimum of personal data. Everything on display is simulated data, not real.',
+        'Production is never queried directly: the work happens on replicas, with read-only credentials and the minimum personal data required. Everything on display is synthetic data, never real records.',
       ],
       [
         'The simplest solution is the best one',
-        'Postgres and dbt instead of a data lake; Metabase instead of hand-built reports; an iCal link instead of an app for physicians. Fewer parts, fewer failures.',
+        'Postgres and dbt instead of a data lake; Metabase instead of hand-coded reports; an iCal feed instead of a mobile app for physicians. Fewer moving parts, fewer failure modes.',
       ],
       [
-        'Check against reality',
-        'Tests have to reconcile to the cent: each development stage stands on how reliable the previous one proved to be.',
+        'Verify against reality',
+        'Tests have to reconcile to the cent: every stage of development rests on how reliable the previous one proved to be.',
       ],
       [
-        'Deliver in phases',
+        'Phased delivery',
         'Every phase produces something usable on its own. If the project pauses, what exists keeps working; if it grows, it grows on what already works.',
       ],
     ],
     experienciaTitulo: 'Track record',
-    experienciaIntro: 'Each block is a project, not a job title: what got built, out of which pieces, under which rules.',
+    experienciaIntro: 'Each entry is a project, not a job title: what was built, out of which pieces, and under which constraints.',
     formacion: 'Education',
     certificaciones: 'Certifications',
     idiomas: 'Languages',
     habilidades: 'Tools',
     contactoTitulo: 'Let’s talk',
     contactoTexto:
-      'I’m looking for an engineering role where I can apply structured planning, quality control and data analysis, and I also take on custom projects for businesses. Email is the fastest way to reach me.',
+      'I am looking for an engineering role where structured planning, quality control and data analysis matter, and I also take on custom projects for businesses. Email is the fastest way to reach me.',
     cv: 'Download CV',
   },
 }[lang];
@@ -234,7 +234,7 @@ const t = {
               <div class="grupo-habilidades">
                 <h4>{h.grupo[lang]}</h4>
                 <ul class="chips">
-                  {h.items.map((item) => (
+                  {(Array.isArray(h.items) ? h.items : h.items[lang]).map((item) => (
                     <li class="chip">{item}</li>
                   ))}
                 </ul>

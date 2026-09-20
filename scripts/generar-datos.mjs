@@ -311,6 +311,183 @@ const BASES = {
   ],
 };
 
+// El catálogo también viaja en inglés: la demo se lee en los dos idiomas y una
+// tabla mitad en español se ve a medias. Las marcas inventadas no se traducen.
+const NOMBRES_EN = {
+  // genéricos
+  'Paracetamol 500 mg': 'Acetaminophen 500 mg',
+  'Ibuprofeno 400 mg': 'Ibuprofen 400 mg',
+  'Naproxeno 250 mg': 'Naproxen 250 mg',
+  'Diclofenaco 100 mg': 'Diclofenac 100 mg',
+  'Ketorolaco 10 mg': 'Ketorolac 10 mg',
+  'Metamizol 500 mg': 'Metamizole 500 mg',
+  'Omeprazol 20 mg': 'Omeprazole 20 mg',
+  'Pantoprazol 40 mg': 'Pantoprazole 40 mg',
+  'Loratadina 10 mg': 'Loratadine 10 mg',
+  'Cetirizina 10 mg': 'Cetirizine 10 mg',
+  'Clorfenamina 4 mg': 'Chlorphenamine 4 mg',
+  'Bromhexina 8 mg': 'Bromhexine 8 mg',
+  'Ambroxol jarabe 30 mg/5 ml, 120 ml': 'Ambroxol syrup 30 mg/5 ml, 120 ml',
+  'Dextrometorfano jarabe, 120 ml': 'Dextromethorphan syrup, 120 ml',
+  'Butilhioscina 10 mg': 'Hyoscine butylbromide 10 mg',
+  'Loperamida 2 mg': 'Loperamide 2 mg',
+  'Metoclopramida 10 mg': 'Metoclopramide 10 mg',
+  'Metformina 850 mg': 'Metformin 850 mg',
+  'Glibenclamida 5 mg': 'Glibenclamide 5 mg',
+  'Losartán 50 mg': 'Losartan 50 mg',
+  'Enalapril 10 mg': 'Enalapril 10 mg',
+  'Amlodipino 5 mg': 'Amlodipine 5 mg',
+  'Atorvastatina 20 mg': 'Atorvastatin 20 mg',
+  'Levotiroxina 100 mcg': 'Levothyroxine 100 mcg',
+  'Prednisona 5 mg': 'Prednisone 5 mg',
+  'Meloxicam 15 mg': 'Meloxicam 15 mg',
+  'Ciclobenzaprina 10 mg': 'Cyclobenzaprine 10 mg',
+  'Clonixinato de lisina 125 mg': 'Lysine clonixinate 125 mg',
+  'Aciclovir 400 mg': 'Aciclovir 400 mg',
+  'Montelukast 10 mg': 'Montelukast 10 mg',
+  'Tamsulosina 0.4 mg': 'Tamsulosin 0.4 mg',
+  'Sildenafil 50 mg': 'Sildenafil 50 mg',
+  'Ácido fólico 5 mg': 'Folic acid 5 mg',
+  'Sulfato ferroso 200 mg': 'Ferrous sulfate 200 mg',
+  'Fluconazol 150 mg, 1 cápsula': 'Fluconazole 150 mg, 1 capsule',
+  'Dexametasona 8 mg/2 ml, ampolleta': 'Dexamethasone 8 mg/2 ml, ampoule',
+  'Complejo B inyectable, 3 ampolletas': 'B-complex injection, 3 ampoules',
+  'Salbutamol inhalador 100 mcg': 'Salbutamol inhaler 100 mcg',
+  'Suero oral 500 ml': 'Oral rehydration solution, 500 ml',
+  'Paracetamol infantil 120 mg/5 ml, 120 ml': "Children's acetaminophen 120 mg/5 ml, 120 ml",
+  // sustancias de las marcas de patente
+  'paracetamol 500 mg': 'acetaminophen 500 mg',
+  'ibuprofeno 600 mg': 'ibuprofen 600 mg',
+  'naproxeno 550 mg': 'naproxen 550 mg',
+  'diclofenaco 100 mg': 'diclofenac 100 mg',
+  'ketorolaco 10 mg': 'ketorolac 10 mg',
+  'esomeprazol 40 mg': 'esomeprazole 40 mg',
+  'pantoprazol 40 mg': 'pantoprazole 40 mg',
+  'desloratadina 5 mg': 'desloratadine 5 mg',
+  'levocetirizina 5 mg': 'levocetirizine 5 mg',
+  'ambroxol jarabe, 120 ml': 'ambroxol syrup, 120 ml',
+  'butilhioscina/metamizol': 'hyoscine butylbromide/metamizole',
+  'metformina 850 mg': 'metformin 850 mg',
+  'losartán 50 mg': 'losartan 50 mg',
+  'amlodipino 5 mg': 'amlodipine 5 mg',
+  'rosuvastatina 10 mg': 'rosuvastatin 10 mg',
+  'levotiroxina 100 mcg': 'levothyroxine 100 mcg',
+  'pregabalina 75 mg': 'pregabalin 75 mg',
+  'celecoxib 200 mg': 'celecoxib 200 mg',
+  'sumatriptán 50 mg': 'sumatriptan 50 mg',
+  'ciclobenzaprina 10 mg': 'cyclobenzaprine 10 mg',
+  'tamsulosina 0.4 mg': 'tamsulosin 0.4 mg',
+  'sildenafil 50 mg': 'sildenafil 50 mg',
+  'salbutamol inhalador': 'salbutamol inhaler',
+  'montelukast 10 mg': 'montelukast 10 mg',
+  'betahistina 16 mg': 'betahistine 16 mg',
+  'trimebutina 200 mg': 'trimebutine 200 mg',
+  'paracetamol/fenilefrina/clorfenamina': 'acetaminophen/phenylephrine/chlorphenamine',
+  'diosmina/hesperidina 450/50 mg': 'diosmin/hesperidin 450/50 mg',
+  // antibióticos
+  'Amoxicilina 500 mg': 'Amoxicillin 500 mg',
+  'Amoxicilina/ácido clavulánico 875/125 mg': 'Amoxicillin/clavulanic acid 875/125 mg',
+  'Amoxicilina suspensión 250 mg/5 ml, 75 ml': 'Amoxicillin suspension 250 mg/5 ml, 75 ml',
+  'Azitromicina 500 mg, 3 tabletas': 'Azithromycin 500 mg, 3 tablets',
+  'Claritromicina 500 mg': 'Clarithromycin 500 mg',
+  'Cefalexina 500 mg': 'Cephalexin 500 mg',
+  'Ciprofloxacino 500 mg': 'Ciprofloxacin 500 mg',
+  'Levofloxacino 500 mg': 'Levofloxacin 500 mg',
+  'Clindamicina 300 mg': 'Clindamycin 300 mg',
+  'Trimetoprima/sulfametoxazol 160/800 mg': 'Trimethoprim/sulfamethoxazole 160/800 mg',
+  'Nitrofurantoína 100 mg': 'Nitrofurantoin 100 mg',
+  'Doxiciclina 100 mg': 'Doxycycline 100 mg',
+  'Ceftriaxona 1 g, ampolleta': 'Ceftriaxone 1 g, ampoule',
+  'Metronidazol 500 mg': 'Metronidazole 500 mg',
+  // material de curación
+  'Gasa estéril 10 × 10 cm, 10 piezas': 'Sterile gauze 10 × 10 cm, 10 units',
+  'Venda elástica 10 cm': 'Elastic bandage 10 cm',
+  'Venda elástica 15 cm': 'Elastic bandage 15 cm',
+  'Jeringa desechable 5 ml': 'Disposable syringe 5 ml',
+  'Jeringa desechable 10 ml': 'Disposable syringe 10 ml',
+  'Guantes de nitrilo, caja de 100': 'Nitrile gloves, box of 100',
+  'Cubrebocas tricapa, caja de 50': 'Three-ply face masks, box of 50',
+  'Alcohol etílico 70 %, 500 ml': 'Ethyl alcohol 70 %, 500 ml',
+  'Agua oxigenada, 250 ml': 'Hydrogen peroxide, 250 ml',
+  'Yodopovidona solución, 120 ml': 'Povidone-iodine solution, 120 ml',
+  'Cinta microporosa 2.5 cm': 'Micropore tape 2.5 cm',
+  'Algodón, 100 g': 'Cotton wool, 100 g',
+  'Apósitos adhesivos, 20 piezas': 'Adhesive bandages, 20 units',
+  'Sonda Foley 16 Fr': 'Foley catheter 16 Fr',
+  'Equipo de venoclisis': 'IV administration set',
+  'Catéter intravenoso 22G': 'Intravenous catheter 22G',
+  'Solución salina 0.9 %, 500 ml': 'Saline solution 0.9 %, 500 ml',
+  'Termómetro digital': 'Digital thermometer',
+  'Tiras reactivas para glucosa, 50 piezas': 'Glucose test strips, 50 units',
+  'Lancetas, 100 piezas': 'Lancets, 100 units',
+  'Baumanómetro digital de brazo': 'Digital upper-arm blood pressure monitor',
+  'Férula de muñeca': 'Wrist splint',
+  'Abatelenguas, 25 piezas': 'Tongue depressors, 25 units',
+  'Bolsa para agua caliente': 'Hot water bottle',
+  // vitaminas y suplementos
+  'Vitamina C 1 g efervescente, 10 tabletas': 'Vitamin C 1 g effervescent, 10 tablets',
+  'Complejo B, 30 tabletas': 'B-complex, 30 tablets',
+  'Omega 3, 60 cápsulas': 'Omega 3, 60 capsules',
+  'Calcio + vitamina D, 60 tabletas': 'Calcium + vitamin D, 60 tablets',
+  'Multivitamínico, 30 tabletas': 'Multivitamin, 30 tablets',
+  'Zinc 50 mg, 30 tabletas': 'Zinc 50 mg, 30 tablets',
+  'Magnesio 400 mg, 60 cápsulas': 'Magnesium 400 mg, 60 capsules',
+  'Colágeno hidrolizado, 300 g': 'Hydrolyzed collagen, 300 g',
+  'Biotina, 60 cápsulas': 'Biotin, 60 capsules',
+  'Hierro + ácido fólico, 30 tabletas': 'Iron + folic acid, 30 tablets',
+  'Vitamina D3 2,000 UI, 60 cápsulas': 'Vitamin D3 2,000 IU, 60 capsules',
+  'Probiótico, 10 sobres': 'Probiotic, 10 sachets',
+  // dermocosmética
+  'Protector solar FPS 50, 100 ml': 'Sunscreen SPF 50, 100 ml',
+  'Protector solar facial FPS 50, 50 ml': 'Facial sunscreen SPF 50, 50 ml',
+  'Crema hidratante corporal, 400 ml': 'Body moisturizer, 400 ml',
+  'Gel limpiador facial, 200 ml': 'Facial cleansing gel, 200 ml',
+  'Crema de urea 10 %, 120 g': 'Urea cream 10 %, 120 g',
+  'Sérum de ácido hialurónico, 30 ml': 'Hyaluronic acid serum, 30 ml',
+  'Shampoo anticaspa, 300 ml': 'Anti-dandruff shampoo, 300 ml',
+  'Crema para manos, 75 ml': 'Hand cream, 75 ml',
+  'Bálsamo labial FPS 15': 'Lip balm SPF 15',
+  'Repelente de insectos, 120 ml': 'Insect repellent, 120 ml',
+  // bebé
+  'Pañales etapa 3, 40 piezas': 'Diapers size 3, 40 units',
+  'Pañales etapa 4, 36 piezas': 'Diapers size 4, 36 units',
+  'Toallitas húmedas, 80 piezas': 'Baby wipes, 80 units',
+  'Fórmula infantil etapa 1, 800 g': 'Infant formula stage 1, 800 g',
+  'Crema para rozaduras, 60 g': 'Diaper rash cream, 60 g',
+  'Suero oral pediátrico, 500 ml': 'Pediatric oral rehydration solution, 500 ml',
+  'Biberón 250 ml': 'Baby bottle 250 ml',
+  'Shampoo para bebé, 400 ml': 'Baby shampoo, 400 ml',
+  'Talco para bebé, 200 g': 'Baby powder, 200 g',
+  // higiene personal
+  'Pasta dental, 100 ml': 'Toothpaste, 100 ml',
+  'Cepillo dental': 'Toothbrush',
+  'Enjuague bucal, 500 ml': 'Mouthwash, 500 ml',
+  'Desodorante en barra': 'Stick deodorant',
+  'Jabón antibacterial, 3 piezas': 'Antibacterial soap, 3 bars',
+  'Gel antibacterial, 500 ml': 'Hand sanitizer gel, 500 ml',
+  'Toallas femeninas, 10 piezas': 'Sanitary pads, 10 units',
+  'Rastrillo desechable, 3 piezas': 'Disposable razors, 3 units',
+  'Shampoo, 400 ml': 'Shampoo, 400 ml',
+  'Hilo dental, 50 m': 'Dental floss, 50 m',
+  'Pañuelos desechables, 90 piezas': 'Facial tissues, 90 units',
+  // abarrotes y bebidas
+  'Agua natural, 1 L': 'Bottled water, 1 L',
+  'Agua natural, 600 ml': 'Bottled water, 600 ml',
+  'Bebida hidratante, 600 ml': 'Sports drink, 600 ml',
+  'Refresco de cola, 600 ml': 'Cola soda, 600 ml',
+  'Té helado, 500 ml': 'Iced tea, 500 ml',
+  'Galletas de avena, 6 piezas': 'Oat cookies, 6 units',
+  'Papas fritas, 45 g': 'Potato chips, 45 g',
+  'Barra de chocolate, 40 g': 'Chocolate bar, 40 g',
+  'Chicles de menta, 10 piezas': 'Mint gum, 10 pieces',
+  'Café frío, 280 ml': 'Iced coffee, 280 ml',
+  'Cacahuates japoneses, 100 g': 'Japanese peanuts, 100 g',
+  'Paleta de caramelo': 'Hard candy lollipop',
+};
+
+const UNIDAD_EN = { tabletas: 'tablets', 'cápsulas': 'capsules' };
+const enNombre = (es) => NOMBRES_EN[es] ?? es;
+
 // Laboratorios y marcas inventados.
 const MARCAS = {
   GEN: ['Colibrí', 'Mezquite', 'Nopal', 'Ámbar', 'Quimia'],
@@ -376,13 +553,14 @@ function construirCatalogo(az) {
   for (const cat of CATEGORIAS) {
     const combos = [];
     for (const base of BASES[cat.id]) {
-      const [nombre, forma, precio, est] =
-        cat.id === 'PAT' ? [`${base[0]} (${base[1]})`, base[2], base[3], base[4]] : base;
+      const esPatente = cat.id === 'PAT';
+      const [nombre, forma, precio, est] = esPatente ? [`${base[0]} (${base[1]})`, base[2], base[3], base[4]] : base;
+      const nombreEn = esPatente ? `${base[0]} (${enNombre(base[1])})` : enNombre(base[0]);
       const marcas = MARCAS[cat.id] ?? [null];
       const empaques = forma === 'pza' ? [[null, 1]] : EMPAQUES;
       for (const marca of marcas) {
         for (const [n, mult] of empaques) {
-          combos.push({ nombre, forma, precio: precio * mult, est: est ?? null, marca, n });
+          combos.push({ nombre, nombreEn, forma, precio: precio * mult, est: est ?? null, marca, n });
         }
       }
     }
@@ -394,10 +572,13 @@ function construirCatalogo(az) {
       const precio = redondearPrecio(c.precio * az.entre(0.85, 1.18));
       const margen = az.entre(...cat.margen);
       const unidad = c.forma === 'cap' ? 'cápsulas' : 'tabletas';
-      const nombre = (c.n ? `${c.nombre}, ${c.n} ${unidad}` : c.nombre) + (c.marca ? ` · ${c.marca}` : '');
+      const marca = c.marca ? ` · ${c.marca}` : '';
+      const nombre = (c.n ? `${c.nombre}, ${c.n} ${unidad}` : c.nombre) + marca;
+      const nombreEn = (c.n ? `${c.nombreEn}, ${c.n} ${UNIDAD_EN[unidad]}` : c.nombreEn) + marca;
       productos.push({
         id: productos.length,
         nombre,
+        nombreEn,
         cat: cat.id,
         precio,
         costo: r2(precio * (1 - margen)),
@@ -587,7 +768,7 @@ function generarFarmacia() {
       top: [...a.prod.entries()]
         .sort((x, y) => y[1].p - x[1].p || y[1].v - x[1].v)
         .slice(0, 10)
-        .map(([id, pr]) => ({ nombre: productos[id].nombre, cat: productos[id].cat, p: pr.p, v: r2(pr.v) })),
+        .map(([id, pr]) => ({ nombre: productos[id].nombre, nombreEn: productos[id].nombreEn, cat: productos[id].cat, p: pr.p, v: r2(pr.v) })),
     };
   }
 
@@ -636,6 +817,7 @@ function operativo(az, productos, ventas90) {
     const nivel = piezasRiesgo === 0 ? 'ok' : diasCad <= 45 ? 'critico' : diasCad <= 120 ? 'alto' : 'vigilar';
     lotes.push({
       n: prod.nombre,
+      nEn: prod.nombreEn,
       cat: prod.cat,
       x: diasCad,
       y: Math.min(TOPE_COBERTURA, Math.round(cobertura)),
@@ -952,7 +1134,7 @@ const INFRA_CAUSAS = {
   },
   pruebas: {
     es: 'Una prueba de dbt encontró un ticket cuyo detalle no cuadra con su encabezado.',
-    en: 'A dbt test found a ticket whose line items do not match its header.',
+    en: 'A dbt test found a transaction whose line items do not match its header.',
   },
 };
 
@@ -988,16 +1170,16 @@ function generarInfra() {
 // propósito y ver cuáles pruebas los atrapan. Catálogo inventado.
 
 const CAL_PRODUCTOS = [
-  { sku: 'GEN-1042', nombre: 'Paracetamol 500 mg · 20 tab', categoria: 'Genéricos', precio: 38.5 },
-  { sku: 'GEN-1078', nombre: 'Ibuprofeno 400 mg · 10 tab', categoria: 'Genéricos', precio: 44.0 },
-  { sku: 'PAT-2210', nombre: 'Termirel 650 mg · 12 tab', categoria: 'Patente', precio: 132.0 },
-  { sku: 'PAT-2264', nombre: 'Bronkavit jarabe 120 ml', categoria: 'Patente', precio: 189.5 },
-  { sku: 'ANT-3301', nombre: 'Amoxicilina 500 mg · 12 cap', categoria: 'Antibióticos', precio: 96.0 },
-  { sku: 'CUR-4410', nombre: 'Gasas estériles 10×10 · 10 pz', categoria: 'Curación', precio: 52.0 },
-  { sku: 'CUR-4432', nombre: 'Venda elástica 10 cm', categoria: 'Curación', precio: 61.5 },
-  { sku: 'VIT-5520', nombre: 'Vitamina C 1 g · 10 tab efer.', categoria: 'Vitaminas', precio: 74.0 },
-  { sku: 'HIG-6604', nombre: 'Alcohol gel 250 ml', categoria: 'Higiene', precio: 45.0 },
-  { sku: 'BEB-7702', nombre: 'Suero oral 625 ml', categoria: 'Bebidas', precio: 28.0 },
+  { sku: 'GEN-1042', nombre: 'Paracetamol 500 mg · 20 tab', en: 'Acetaminophen 500 mg · 20 tab', categoria: 'Genéricos', catEn: 'Generics', precio: 38.5 },
+  { sku: 'GEN-1078', nombre: 'Ibuprofeno 400 mg · 10 tab', en: 'Ibuprofen 400 mg · 10 tab', categoria: 'Genéricos', catEn: 'Generics', precio: 44.0 },
+  { sku: 'PAT-2210', nombre: 'Termirel 650 mg · 12 tab', en: 'Termirel 650 mg · 12 tab', categoria: 'Patente', catEn: 'Brand-name', precio: 132.0 },
+  { sku: 'PAT-2264', nombre: 'Bronkavit jarabe 120 ml', en: 'Bronkavit syrup 120 ml', categoria: 'Patente', catEn: 'Brand-name', precio: 189.5 },
+  { sku: 'ANT-3301', nombre: 'Amoxicilina 500 mg · 12 cap', en: 'Amoxicillin 500 mg · 12 cap', categoria: 'Antibióticos', catEn: 'Antibiotics', precio: 96.0 },
+  { sku: 'CUR-4410', nombre: 'Gasas estériles 10×10 · 10 pz', en: 'Sterile gauze 10×10 · 10 units', categoria: 'Curación', catEn: 'Medical supplies', precio: 52.0 },
+  { sku: 'CUR-4432', nombre: 'Venda elástica 10 cm', en: 'Elastic bandage 10 cm', categoria: 'Curación', catEn: 'Medical supplies', precio: 61.5 },
+  { sku: 'VIT-5520', nombre: 'Vitamina C 1 g · 10 tab efer.', en: 'Vitamin C 1 g · 10 effervescent tab', categoria: 'Vitaminas', catEn: 'Vitamins', precio: 74.0 },
+  { sku: 'HIG-6604', nombre: 'Alcohol gel 250 ml', en: 'Hand sanitizer gel 250 ml', categoria: 'Higiene', catEn: 'Personal care', precio: 45.0 },
+  { sku: 'BEB-7702', nombre: 'Suero oral 625 ml', en: 'Oral rehydration solution 625 ml', categoria: 'Bebidas', catEn: 'Drinks', precio: 28.0 },
 ];
 
 function generarCalidad() {
@@ -1007,7 +1189,17 @@ function generarCalidad() {
     const elegidos = az.barajar(CAL_PRODUCTOS).slice(0, az.entero(2, 4));
     const lineas = elegidos.map((p, j) => {
       const cantidad = az.entero(1, 3);
-      return { linea: j + 1, sku: p.sku, producto: p.nombre, categoria: p.categoria, cantidad, precio: p.precio, importe: r2(cantidad * p.precio) };
+      return {
+        linea: j + 1,
+        sku: p.sku,
+        producto: p.nombre,
+        productoEn: p.en,
+        categoria: p.categoria,
+        categoriaEn: p.catEn,
+        cantidad,
+        precio: p.precio,
+        importe: r2(cantidad * p.precio),
+      };
     });
     tickets.push({
       folio: `A-${4800 + i * 7 + az.entero(0, 4)}`,

@@ -1,6 +1,6 @@
 ---
 import type { Idioma } from '../i18n/ui';
-import { proyectos, type Proyecto } from '../data/proyectos';
+import { proyectos, stackDe, type Proyecto } from '../data/proyectos';
 import { inicio, rutaProyecto } from '../i18n/rutas';
 import AvisoSimulado from './AvisoSimulado.astro';
 import Flujo from './Flujo.astro';
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { proyecto: p, lang } = Astro.props;
+const stack = stackDe(p, lang);
 
 // El texto largo de cada caso vive en Markdown, uno por idioma.
 const cuerpos = import.meta.glob<{ Content: (props: Record<string, unknown>) => unknown }>('../casos/*/*.md', { eager: true });
@@ -96,7 +97,7 @@ const t = {
       </div>
       <div>
         <dt>{t.stack}</dt>
-        <dd>{p.stack.slice(0, 4).join(' · ')}</dd>
+        <dd>{stack.slice(0, 4).join(' · ')}</dd>
       </div>
     </dl>
   </header>
@@ -132,7 +133,7 @@ const t = {
       </div>
       <div>
         <h2>{t.stack}</h2>
-        <ul class="chips">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+        <ul class="chips">{stack.map((s) => <li class="chip">{s}</li>)}</ul>
       </div>
       <div>
         <h2>{t.codigo}</h2>

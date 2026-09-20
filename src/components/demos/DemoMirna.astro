@@ -26,7 +26,7 @@ const t = {
     volcan: 'Differential expression volcano plot',
     volcanSub: 'Each dot is a miRNA. Hover or use the arrow keys to read its values; adjust the thresholds above.',
     concordancia: 'Concordance across datasets',
-    concordanciaSub: 'miRNAs significant in at least two datasets and in the same direction, ranked by the combined Stouffer Z.',
+    concordanciaSub: 'miRNAs significant in at least two datasets and in the same direction, ranked by Stouffer’s combined Z.',
   },
 }[lang];
 ---
@@ -127,13 +127,13 @@ const t = {
     en: {
       detectados: 'miRNAs detected',
       detectadosSub: 'after the RPM ≥ 100 filter',
-      suben: 'Up',
-      bajan: 'Down',
+      suben: 'Upregulated',
+      bajan: 'Downregulated',
       criterio: (c: string, u: string) => `padj ≤ ${c} and |log2FC| ≥ ${u}`,
       muestras: 'Samples',
       muestrasSub: 'cases versus controls',
-      sube: 'Up',
-      baja: 'Down',
+      sube: 'Upregulated',
+      baja: 'Downregulated',
       ns: 'Not significant',
       direccion: 'Direction',
       conjuntos: 'Datasets',
@@ -141,7 +141,7 @@ const t = {
       miRNA: 'miRNA',
       verTabla: 'View table',
       verGrafica: 'View chart',
-      desc: 'Volcano plot: log2 fold change against −log10 adjusted p. The table view lists the significant miRNAs.',
+      desc: 'Volcano plot: log2 fold change against −log10 adjusted p-value. The table view lists the significant miRNAs.',
       vacio: 'No miRNA passes the thresholds in at least two datasets.',
     },
   };
