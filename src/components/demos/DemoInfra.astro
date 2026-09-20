@@ -1,0 +1,381 @@
+---
+import type { Idioma } from '../../i18n/ui';
+import TarjetaGrafica from './TarjetaGrafica.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    atajos: 'Ir a una noche',
+    ultima: 'La última',
+    lenta: 'Una lenta',
+    caida: 'Una caída',
+    noches: 'Noventa noches hábiles',
+    nochesSub: 'Cada cuadro es una noche. Elige uno para ver qué pasó dentro; las noches con marca no terminaron como deberían.',
+    noche: 'Qué pasó esa noche',
+    nocheSub: 'Las seis etapas, con la duración que tomó cada una. El latido final es lo que le avisa al vigilante que todo salió bien.',
+  },
+  en: {
+    atajos: 'Jump to a night',
+    ultima: 'The last one',
+    lenta: 'A slow one',
+    caida: 'A failure',
+    noches: 'Ninety weeknights',
+    nochesSub: 'Each square is one night. Pick one to see what happened inside; marked nights did not end the way they should.',
+    noche: 'What happened that night',
+    nocheSub: 'The six stages, with how long each one took. That final heartbeat is what tells the watchdog everything went fine.',
+  },
+}[lang];
+---
+
+<div class="demo demo-infra" data-demo-infra data-lang={lang}>
+  <div class="filtros" role="group" aria-label={t.atajos}>
+    <span class="filtros__etq">{t.atajos}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="true" data-atajo="ultima">{t.ultima}</button>
+      <button type="button" aria-pressed="false" data-atajo="tarde">{t.lenta}</button>
+      <button type="button" aria-pressed="false" data-atajo="fallo">{t.caida}</button>
+    </div>
+  </div>
+  <div class="cifras" data-kpis></div>
+  <div class="rejilla-infra">
+    <TarjetaGrafica id="noches" titulo={t.noches} sub={t.nochesSub} lang={lang} />
+    <TarjetaGrafica id="noche" titulo={t.noche} sub={t.nocheSub} lang={lang} tabla={false}>
+      <div class="rastro" data-rastro></div>
+    </TarjetaGrafica>
+  </div>
+</div>
+
+<style is:global>
+  .rejilla-infra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .noches {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .noche-celda {
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .noche-celda:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .noche-celda[aria-pressed='true'] {
+    border-color: var(--ink);
+  }
+
+  .noche-ok {
+    background: var(--seq-2);
+  }
+
+  .noche-tarde {
+    background: var(--warning);
+  }
+
+  .noche-fallo {
+    background: var(--critical);
+  }
+
+  .noche-celda svg {
+    position: absolute;
+    inset: 22%;
+    width: 56%;
+    height: 56%;
+    stroke: #ffffff;
+    stroke-width: 2.6;
+    fill: none;
+  }
+
+  .demo-infra .infra-etq {
+    fill: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .demo-infra .infra-valor {
+    fill: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rastro {
+    margin-top: 10px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .rastro__paso {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .rastro__hora {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .rastro__paso--alerta {
+    color: var(--bad-text);
+    font-weight: 560;
+  }
+
+  @media (max-width: 1040px) {
+    .rejilla-infra {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/infra.json';
+  import { alRedimensionar, formateadores, html, leyenda, svg, tablaDatos, tarjeta, type Idioma } from '../../lib/graficas';
+
+  type Noche = [string, string, number, number, number[]]; // fecha, estado, total, etapa que falló, duraciones
+  type Estado = 'ok' | 'tarde' | 'fallo';
+
+  const COLOR: Record<Estado, string> = { ok: 'var(--seq-2)', tarde: 'var(--warning)', fallo: 'var(--critical)' };
+
+  const TEXTOS = {
+    es: {
+      ok: 'Terminó a tiempo',
+      tarde: 'Terminó tarde',
+      fallo: 'No terminó',
+      kOk: 'Noches limpias',
+      kOkSub: 'de 90 noches hábiles',
+      kTarde: 'Noches lentas',
+      kTardeSub: 'terminaron, pero pasadas de los 15 minutos',
+      kFallo: 'Caídas',
+      kFalloSub: 'se detuvieron a media cadena',
+      kMediana: 'Duración de costumbre',
+      kMedianaSub: 'mediana de las noches que salieron bien',
+      fecha: 'Fecha',
+      estado: 'Resultado',
+      duracion: 'Duración',
+      etapa: 'Se detuvo en',
+      verTabla: 'Ver tabla',
+      verGrafica: 'Ver calendario',
+      desc: 'Calendario de 90 noches hábiles, cada una marcada según haya terminado a tiempo, tarde o no haya terminado.',
+      arranque: 'Arranca la cadena',
+      latido: 'Latido recibido: todo en orden',
+      sinLatido: 'Uptime Kuma no recibió el latido',
+      alerta: 'Alerta en Discord',
+      detenida: 'La cadena se detuvo aquí; las etapas siguientes no corrieron',
+      tituloNoche: (f: string) => `Noche del ${f}`,
+      manana: 'A la mañana siguiente los tableros muestran los datos de antier, con el aviso de que la última carga no corrió.',
+    },
+    en: {
+      ok: 'Finished on time',
+      tarde: 'Finished late',
+      fallo: 'Never finished',
+      kOk: 'Clean nights',
+      kOkSub: 'out of 90 weeknights',
+      kTarde: 'Slow nights',
+      kTardeSub: 'finished, but past the 15-minute mark',
+      kFallo: 'Failures',
+      kFalloSub: 'stopped mid-chain',
+      kMediana: 'Usual duration',
+      kMedianaSub: 'median of the nights that went well',
+      fecha: 'Date',
+      estado: 'Outcome',
+      duracion: 'Duration',
+      etapa: 'Stopped at',
+      verTabla: 'View table',
+      verGrafica: 'View calendar',
+      desc: 'Calendar of 90 weeknights, each marked by whether it finished on time, late, or never finished.',
+      arranque: 'The chain starts',
+      latido: 'Heartbeat received: all good',
+      sinLatido: 'Uptime Kuma never got the heartbeat',
+      alerta: 'Alert in Discord',
+      detenida: 'The chain stopped here; the later stages never ran',
+      tituloNoche: (f: string) => `Night of ${f}`,
+      manana: 'The next morning the dashboards show the day-before-yesterday’s data, with a notice that the last load did not run.',
+    },
+  };
+
+  const NOCHES = datos.noches as Noche[];
+  const ETAPAS = datos.etapas;
+  const ARRANQUE = 20 * 3600 + 30 * 60; // 20:30, la hora del timer de systemd
+
+  const reloj = (seg: number) => {
+    const s = Math.round(seg) % 86400;
+    return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-infra]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
+    let elegida = NOCHES.length - 1;
+
+    const gNoches = tarjeta(raiz, 'noches', botones);
+    const gNoche = tarjeta(raiz, 'noche', botones);
+    const kpis = raiz.querySelector<HTMLElement>('[data-kpis]')!;
+    const rastro = raiz.querySelector<HTMLElement>('[data-rastro]')!;
+
+    const duracion = (seg: number) => (seg < 90 ? `${Math.round(seg)} s` : `${f.dec1(seg / 60)} min`);
+    const fechaCorta = (iso: string) => f.fecha(iso, { day: 'numeric', month: 'short' });
+    const fechaLarga = (iso: string) => f.fecha(iso, { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function cifra(etiqueta: string, valor: string, sub: string) {
+      const c = html('div', 'cifra', undefined, kpis);
+      html('span', 'cifra__etiqueta', etiqueta, c);
+      html('span', 'cifra__valor', valor, c);
+      html('span', 'cifra__delta', sub, c);
+    }
+
+    // ---------------------------------------------------- el calendario
+    function pintarCalendario() {
+      gNoches.lienzo.replaceChildren();
+      const rejilla = html('div', 'noches', undefined, gNoches.lienzo);
+      NOCHES.forEach((n, i) => {
+        const estado = n[1] as Estado;
+        const b = html('button', `noche-celda noche-${estado}`, undefined, rejilla) as HTMLButtonElement;
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(i === elegida));
+        b.title = `${fechaCorta(n[0])} · ${T[estado]} · ${duracion(n[2])}`;
+        b.setAttribute('aria-label', b.title);
+        if (estado !== 'ok') {
+          const icono = svg('svg', { viewBox: '0 0 10 10', 'aria-hidden': 'true' }, b);
+          // Una marca dentro del cuadro: el color no es el único aviso.
+          svg('path', { d: estado === 'fallo' ? 'M2 2 8 8 M8 2 2 8' : 'M5 1.6 V5.4 L7.4 6.8' }, icono);
+        }
+        b.addEventListener('click', () => {
+          elegida = i;
+          pintarCalendario();
+          pintarNoche();
+        });
+      });
+
+      leyenda(gNoches.leyenda, (['ok', 'tarde', 'fallo'] as Estado[]).map((e) => ({
+        etiqueta: `${T[e]} (${NOCHES.filter((n) => n[1] === e).length})`,
+        color: COLOR[e],
+        forma: 'caja',
+      })));
+
+      tablaDatos(
+        gNoches.tabla,
+        [{ titulo: T.fecha }, { titulo: T.estado }, { titulo: T.duracion, num: true }, { titulo: T.etapa }],
+        NOCHES.map((n) => [fechaCorta(n[0]), T[n[1] as Estado], duracion(n[2]), n[3] >= 0 ? ETAPAS[n[3]][lang] : '—']),
+        T.desc,
+      );
+    }
+
+    // ------------------------------------------------- la noche elegida
+    const noche = alRedimensionar(gNoche.lienzo, (ancho) => {
+      const n = NOCHES[elegida];
+      const duraciones = n[4];
+      const corridas = duraciones.filter((d) => d > 0);
+      const total = corridas.reduce((a, b) => a + b, 0) || 1;
+      // En pantalla angosta la etiqueta no cabe al lado: va encima de su barra.
+      const estrecho = ancho < 560;
+      const filaAlto = estrecho ? 46 : 34;
+      const alto = filaAlto * ETAPAS.length + 14;
+      const etqAncho = estrecho ? 0 : 150;
+      const pista = Math.max(60, ancho - etqAncho - (estrecho ? 62 : 76));
+
+      gNoche.lienzo.replaceChildren();
+      const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, class: 'svg-grafica', role: 'img' }, gNoche.lienzo);
+      const titulo = svg('title', {}, s);
+      titulo.textContent = `${T.tituloNoche(fechaLarga(n[0]))} · ${T[n[1] as Estado]}`;
+
+      let acumulado = 0;
+      ETAPAS.forEach((e, i) => {
+        const y = 7 + i * filaAlto;
+        const d = duraciones[i];
+        const corrio = d > 0;
+        const fallo = i === n[3];
+        const etq = svg('text', { x: 0, y: estrecho ? y + 10 : y + 18, class: 'infra-etq' }, s);
+        etq.textContent = e[lang];
+        if (corrio) {
+          const w = Math.max(3, (d / total) * pista);
+          const x = etqAncho + (acumulado / total) * pista;
+          const yBarra = estrecho ? y + 18 : y + 6;
+          const barra = svg('rect', { x, y: yBarra, width: w, height: 16, rx: 4 }, s);
+          barra.style.fill = fallo ? 'var(--critical)' : 'var(--seq-4)';
+          const valor = svg('text', { x: x + w + 8, y: yBarra + 12, class: 'infra-valor' }, s);
+          valor.textContent = duracion(d);
+          acumulado += d;
+        } else {
+          const vacio = svg('rect', { x: etqAncho, y: estrecho ? y + 18 : y + 6, width: pista, height: 16, rx: 4 }, s);
+          vacio.style.fill = 'var(--surface-3)';
+          vacio.style.opacity = '0.7';
+        }
+      });
+
+      // El rastro de la noche, en palabras: a qué hora pasó cada cosa.
+      rastro.replaceChildren();
+      const paso = (hora: string, texto: string, alerta = false) => {
+        const li = html('div', `rastro__paso${alerta ? ' rastro__paso--alerta' : ''}`, undefined, rastro);
+        html('span', 'rastro__hora', hora, li);
+        html('span', '', texto, li);
+      };
+      paso(reloj(ARRANQUE), T.arranque);
+      if (n[1] === 'fallo') {
+        const hasta = duraciones.slice(0, n[3] + 1).reduce((a, b) => a + b, 0);
+        paso(reloj(ARRANQUE + hasta), `${ETAPAS[n[3]][lang]}: ${datos.causas[ETAPAS[n[3]].id as keyof typeof datos.causas][lang]}`, true);
+        paso(reloj(ARRANQUE + hasta), T.detenida);
+        paso(reloj(ARRANQUE + datos.deteccion), T.sinLatido, true);
+        paso(reloj(ARRANQUE + datos.deteccion), T.alerta, true);
+        html('p', 'grafica__nota', T.manana, rastro);
+      } else {
+        paso(reloj(ARRANQUE + n[2]), T.latido);
+      }
+    });
+
+    function pintarNoche() {
+      noche.forzar();
+    }
+
+    function pintarKpis() {
+      const cuenta = (e: Estado) => NOCHES.filter((n) => n[1] === e).length;
+      const buenas = NOCHES.filter((n) => n[1] === 'ok').map((n) => n[2]).sort((a, b) => a - b);
+      kpis.replaceChildren();
+      cifra(T.kOk, f.entero(cuenta('ok')), T.kOkSub);
+      cifra(T.kTarde, f.entero(cuenta('tarde')), T.kTardeSub);
+      cifra(T.kFallo, f.entero(cuenta('fallo')), T.kFalloSub);
+      cifra(T.kMediana, duracion(buenas[Math.floor(buenas.length / 2)]), T.kMedianaSub);
+    }
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-atajo]').forEach((b, _, todos) =>
+      b.addEventListener('click', () => {
+        todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        const atajo = b.dataset.atajo;
+        if (atajo === 'ultima') elegida = NOCHES.length - 1;
+        else {
+          const i = NOCHES.findIndex((n, j) => n[1] === atajo && j > elegida);
+          elegida = i >= 0 ? i : NOCHES.findIndex((n) => n[1] === atajo);
+        }
+        pintarCalendario();
+        pintarNoche();
+      }),
+    );
+
+    pintarKpis();
+    pintarCalendario();
+    pintarNoche();
+  }
+</script>

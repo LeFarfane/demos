@@ -8,6 +8,10 @@ import DemoFarmacia from './demos/DemoFarmacia.astro';
 import DemoAgenda from './demos/DemoAgenda.astro';
 import DemoMirna from './demos/DemoMirna.astro';
 import DemoTranscriptor from './demos/DemoTranscriptor.astro';
+import DemoInfra from './demos/DemoInfra.astro';
+import DemoCodigoPostal from './demos/DemoCodigoPostal.astro';
+import DemoSpc from './demos/DemoSpc.astro';
+import DemoPruebas from './demos/DemoPruebas.astro';
 
 interface Props {
   proyecto: Proyecto;
@@ -20,7 +24,15 @@ const { proyecto: p, lang } = Astro.props;
 const cuerpos = import.meta.glob<{ Content: (props: Record<string, unknown>) => unknown }>('../casos/*/*.md', { eager: true });
 const Contenido = cuerpos[`../casos/${lang}/${p.id}.md`]?.Content;
 
-const demos = { farmacia: DemoFarmacia, agenda: DemoAgenda, mirna: DemoMirna, transcriptor: DemoTranscriptor };
+const demos = {
+  farmacia: DemoFarmacia,
+  agenda: DemoAgenda,
+  infra: DemoInfra,
+  mirna: DemoMirna,
+  codigopostal: DemoCodigoPostal,
+  transcriptor: DemoTranscriptor,
+  spc: DemoSpc,
+};
 const Demo = demos[p.id];
 
 const i = proyectos.indexOf(p);
@@ -93,6 +105,14 @@ const t = {
     <AvisoSimulado lang={lang} variante="demo" />
     <Demo lang={lang} />
   </section>
+
+  {
+    p.id === 'farmacia' && (
+      <section class="contenedor caso-demo">
+        <DemoPruebas lang={lang} />
+      </section>
+    )
+  }
 
   <section class="contenedor caso-cuerpo">
     <div class="prosa">{Contenido && <Contenido />}</div>

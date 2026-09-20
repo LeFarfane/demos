@@ -113,6 +113,26 @@ export const trayectoria: Hito[] = [
     },
   },
   {
+    periodo: { es: '2025', en: '2025' },
+    proyecto: {
+      es: 'Código postal a partir de coordenadas',
+      en: 'Postal codes from coordinates',
+    },
+    contexto: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geodata' },
+    puntos: {
+      es: [
+        'Escribí una herramienta de línea de comandos en Python, sin una sola dependencia externa, que resuelve el código postal de miles de coordenadas a partir de dos fuentes públicas: las áreas ZCTA del censo en Estados Unidos y la geocodificación inversa de OpenStreetMap en el resto.',
+        'El problema real no era preguntar, sino la frontera: un error de metros en la geocodificación cambia la respuesta. Los puntos vecinos votan dentro de un radio, y lo que no alcanza el umbral de acuerdo sale marcado como incierto en vez de salir inventado.',
+        'Un ritmo de una petición por segundo, un caché de lo ya resuelto y la capacidad de reanudar el archivo: sin eso, procesar miles de coordenadas termina en una dirección bloqueada.',
+      ],
+      en: [
+        'Wrote a Python command-line tool, without a single external dependency, that resolves the postal code of thousands of coordinates from two public sources: the census ZCTA areas in the United States and OpenStreetMap reverse geocoding everywhere else.',
+        'The real problem was not asking but the boundary: an error of a few meters in the geocoding changes the answer. Neighboring points vote within a radius, and whatever misses the agreement threshold comes out flagged as uncertain rather than invented.',
+        'One request per second, a cache of what is already resolved and the ability to resume a file: without that, processing thousands of coordinates ends in a blocked address.',
+      ],
+    },
+  },
+  {
     periodo: { es: '2025 — en desarrollo', en: '2025 — in development' },
     proyecto: {
       es: 'Transcripción en tiempo real para intérpretes',

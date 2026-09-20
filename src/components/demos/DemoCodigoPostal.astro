@@ -1,0 +1,378 @@
+---
+import type { Idioma } from '../../i18n/ui';
+import TarjetaGrafica from './TarjetaGrafica.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    radio: 'Radio de vecinos',
+    umbral: 'Umbral de acuerdo',
+    controles: 'Parámetros de la votación',
+    mapa: 'Seis zonas postales y 540 coordenadas',
+    mapaSub:
+      'Las líneas son las fronteras reales. Cada punto es una coordenada: el color dice si la votación entre vecinos acertó, corrigió al servicio, prefirió no opinar o se equivocó.',
+    compromiso: 'Lo que cuesta bajar el error',
+    compromisoSub: 'Al subir el umbral, el error tiende a cero — pero crece la proporción que queda marcada para revisar a mano.',
+  },
+  en: {
+    radio: 'Neighbor radius',
+    umbral: 'Agreement threshold',
+    controles: 'Voting parameters',
+    mapa: 'Six postal zones and 540 coordinates',
+    mapaSub:
+      'The lines are the real boundaries. Each dot is a coordinate: the color says whether neighbor voting got it right, fixed the service, declined to answer or got it wrong.',
+    compromiso: 'What driving the error down costs',
+    compromisoSub: 'Raising the threshold pushes the error toward zero — at the price of a larger share flagged for manual review.',
+  },
+}[lang];
+---
+
+<div class="demo demo-cp" data-demo-cp data-lang={lang}>
+  <div class="filtros" role="group" aria-label={t.controles}>
+    <span class="filtros__etq">{t.radio}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="false" data-radio="4">4</button>
+      <button type="button" aria-pressed="false" data-radio="6">6</button>
+      <button type="button" aria-pressed="true" data-radio="8">8</button>
+      <button type="button" aria-pressed="false" data-radio="10">10</button>
+      <button type="button" aria-pressed="false" data-radio="14">14</button>
+    </div>
+    <span class="filtros__etq">{t.umbral}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="false" data-umbral="0.5">50 %</button>
+      <button type="button" aria-pressed="true" data-umbral="0.6">60 %</button>
+      <button type="button" aria-pressed="false" data-umbral="0.75">75 %</button>
+      <button type="button" aria-pressed="false" data-umbral="0.9">90 %</button>
+    </div>
+  </div>
+  <div class="cifras" data-kpis></div>
+  <div class="rejilla-cp">
+    <TarjetaGrafica id="mapa" titulo={t.mapa} sub={t.mapaSub} lang={lang} />
+    <TarjetaGrafica id="compromiso" titulo={t.compromiso} sub={t.compromisoSub} lang={lang} />
+  </div>
+</div>
+
+<style is:global>
+  .rejilla-cp {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .demo-cp .frontera {
+    stroke: var(--axis);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  .demo-cp .zona-etq {
+    fill: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 1040px) {
+    .rejilla-cp {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/codigopostal.json';
+  import { alRedimensionar, dispersion, formateadores, graficaLineas, html, leyenda, svg, tablaDatos, tarjeta, type Idioma } from '../../lib/graficas';
+
+  type Punto = [number, number, number, number]; // x, y, zona real, zona del servicio
+  type Estado = 'correcto' | 'corregido' | 'incierto' | 'errado';
+
+  const COLOR: Record<Estado, string> = {
+    correcto: 'var(--deemph)',
+    corregido: 'var(--series-1)',
+    incierto: 'var(--warning)',
+    errado: 'var(--critical)',
+  };
+
+  const TEXTOS = {
+    es: {
+      correcto: 'Ya venía bien',
+      corregido: 'Corregido por los vecinos',
+      incierto: 'Sin acuerdo: a revisión',
+      errado: 'Quedó mal',
+      kCorrecto: 'Resueltas bien',
+      kCorrectoSub: 'de 540 coordenadas',
+      kCorregido: 'Corregidas',
+      kCorregidoSub: 'el servicio las había puesto en la zona vecina',
+      kIncierto: 'A revisión manual',
+      kInciertoSub: 'los vecinos no llegaron al umbral',
+      kErrado: 'Errores que quedan',
+      kErradoSub: (n: string) => `el servicio solo, sin votación, dejaba ${n}`,
+      zona: 'Zona',
+      puntos: 'Coordenadas',
+      umbral: 'Umbral',
+      pctErrado: '% mal',
+      pctIncierto: '% a revisión',
+      verTabla: 'Ver tabla',
+      verGrafica: 'Ver gráfica',
+      descMapa:
+        'Mapa de dispersión con las seis zonas postales y las 540 coordenadas, coloreadas según el resultado de la votación. La vista de tabla resume el desenlace por zona.',
+      descComp: 'Gráfica de líneas: porcentaje de coordenadas mal resueltas y porcentaje marcado a revisión, según el umbral de acuerdo.',
+      ejeUmbral: 'Umbral de acuerdo',
+    },
+    en: {
+      correcto: 'Already right',
+      corregido: 'Fixed by neighbors',
+      incierto: 'No agreement: flagged',
+      errado: 'Still wrong',
+      kCorrecto: 'Resolved correctly',
+      kCorrectoSub: 'out of 540 coordinates',
+      kCorregido: 'Corrected',
+      kCorregidoSub: 'the service had put them in the neighboring zone',
+      kIncierto: 'Flagged for review',
+      kInciertoSub: 'neighbors did not reach the threshold',
+      kErrado: 'Errors left',
+      kErradoSub: (n: string) => `the service alone, without voting, left ${n}`,
+      zona: 'Zone',
+      puntos: 'Coordinates',
+      umbral: 'Threshold',
+      pctErrado: '% wrong',
+      pctIncierto: '% flagged',
+      verTabla: 'View table',
+      verGrafica: 'View chart',
+      descMapa:
+        'Scatter map with the six postal zones and the 540 coordinates, colored by the outcome of the vote. The table view summarizes the outcome per zone.',
+      descComp: 'Line chart: share of coordinates resolved wrongly and share flagged for review, by agreement threshold.',
+      ejeUmbral: 'Agreement threshold',
+    },
+  };
+
+  const PUNTOS = datos.puntos as Punto[];
+  const ZONAS = datos.zonas;
+  const UMBRALES = [0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9];
+
+  /** Zona que de verdad le toca a una coordenada: la del centro más cercano. */
+  function zonaReal(x: number, y: number) {
+    let mejor = 0;
+    let dm = Infinity;
+    ZONAS.forEach((z, i) => {
+      const d = (z.x - x) ** 2 + (z.y - y) ** 2;
+      if (d < dm) {
+        dm = d;
+        mejor = i;
+      }
+    });
+    return mejor;
+  }
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-cp]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
+    let radio = 8;
+    let umbral = 0.6;
+
+    const gMapa = tarjeta(raiz, 'mapa', botones);
+    const gComp = tarjeta(raiz, 'compromiso', botones);
+    const kpis = raiz.querySelector<HTMLElement>('[data-kpis]')!;
+
+    // El conteo de vecinos solo depende del radio, así que se guarda: cambiar
+    // el umbral no vuelve a recorrer los 540 × 540 pares.
+    const cache = new Map<number, Int16Array[]>();
+    function conteos(r: number) {
+      const guardado = cache.get(r);
+      if (guardado) return guardado;
+      const r2 = r * r;
+      const salida = PUNTOS.map((p) => {
+        const v = new Int16Array(ZONAS.length);
+        for (const q of PUNTOS) {
+          const dx = q[0] - p[0];
+          const dy = q[1] - p[1];
+          if (dx * dx + dy * dy <= r2) v[q[3]]++;
+        }
+        return v;
+      });
+      cache.set(r, salida);
+      return salida;
+    }
+
+    function resolver(r: number, u: number): Estado[] {
+      return conteos(r).map((v, i) => {
+        const p = PUNTOS[i];
+        let ganador = 0;
+        let mejor = -1;
+        let total = 0;
+        for (let z = 0; z < v.length; z++) {
+          total += v[z];
+          if (v[z] > mejor) {
+            mejor = v[z];
+            ganador = z;
+          }
+        }
+        if (mejor / total < u) return 'incierto';
+        if (ganador !== p[2]) return 'errado';
+        return p[3] === p[2] ? 'correcto' : 'corregido';
+      });
+    }
+
+    const erroresServicio = PUNTOS.filter((p) => p[2] !== p[3]).length;
+
+    function cifra(etiqueta: string, valor: string, sub: string) {
+      const c = html('div', 'cifra', undefined, kpis);
+      html('span', 'cifra__etiqueta', etiqueta, c);
+      html('span', 'cifra__valor', valor, c);
+      html('span', 'cifra__delta', sub, c);
+    }
+
+    const mapa = alRedimensionar(gMapa.lienzo, (ancho) => {
+      const estados = resolver(radio, umbral);
+      // Los grises primero: lo interesante queda encima.
+      const peso: Record<Estado, number> = { correcto: 0, incierto: 1, corregido: 2, errado: 3 };
+      const indices = PUNTOS.map((_, i) => i).sort((a, b) => peso[estados[a]] - peso[estados[b]]);
+      dispersion(gMapa.lienzo, ancho, {
+        puntos: indices.map((i) => {
+          const p = PUNTOS[i];
+          const e = estados[i];
+          return {
+            x: p[0],
+            y: p[1],
+            color: COLOR[e],
+            hueco: e === 'correcto' || e === 'incierto',
+            titulo: `${ZONAS[p[2]].cp} · ${f.dec1(p[0])}, ${f.dec1(p[1])}`,
+            filas: [
+              { etiqueta: T.zona, valor: ZONAS[p[2]].cp },
+              { etiqueta: lang === 'es' ? 'Servicio' : 'Service', valor: ZONAS[p[3]].cp },
+              { etiqueta: lang === 'es' ? 'Resultado' : 'Outcome', valor: T[e], color: COLOR[e], forma: 'punto' },
+            ],
+          };
+        }),
+        dominioX: [0, 100],
+        dominioY: [0, 100],
+        ticksX: [0, 25, 50, 75, 100],
+        ticksY: [0, 25, 50, 75, 100],
+        formatoX: () => '',
+        formatoY: () => '',
+        tituloX: '',
+        tituloY: '',
+        alto: ancho < 520 ? 320 : 420,
+        descripcion: T.descMapa,
+        tooltip: gMapa.tooltip,
+        fondo: (capa, sx, sy) => {
+          // Las fronteras se recorren con una retícula: donde cambia la zona
+          // de una celda a la siguiente, se dibuja el trocito de línea.
+          const paso = 0.8;
+          for (let x = 0; x <= 100; x += paso) {
+            for (let y = 0; y <= 100; y += paso) {
+              const z = zonaReal(x, y);
+              if (x + paso <= 100 && zonaReal(x + paso, y) !== z) {
+                svg('line', { x1: sx(x + paso / 2), x2: sx(x + paso / 2), y1: sy(y - paso / 2), y2: sy(y + paso / 2), class: 'frontera' }, capa);
+              }
+              if (y + paso <= 100 && zonaReal(x, y + paso) !== z) {
+                svg('line', { x1: sx(x - paso / 2), x2: sx(x + paso / 2), y1: sy(y + paso / 2), y2: sy(y + paso / 2), class: 'frontera' }, capa);
+              }
+            }
+          }
+          for (const z of ZONAS) {
+            const texto = svg('text', { x: sx(z.x), y: sy(z.y), class: 'zona-etq', 'text-anchor': 'middle' }, capa);
+            texto.textContent = z.cp;
+          }
+        },
+      });
+    });
+
+    const compromiso = alRedimensionar(gComp.lienzo, (ancho) => {
+      const serie = UMBRALES.map((u) => {
+        const e = resolver(radio, u);
+        return {
+          u,
+          errado: (e.filter((x) => x === 'errado').length / PUNTOS.length) * 100,
+          incierto: (e.filter((x) => x === 'incierto').length / PUNTOS.length) * 100,
+        };
+      });
+      graficaLineas(gComp.lienzo, ancho, {
+        puntos: serie,
+        series: [
+          { etiqueta: T.pctErrado, color: COLOR.errado, valor: (p) => p.errado },
+          { etiqueta: T.pctIncierto, color: COLOR.incierto, valor: (p) => p.incierto },
+        ],
+        etiquetaX: (p) => `${Math.round(p.u * 100)}`,
+        tituloPunto: (p) => `${T.ejeUmbral}: ${Math.round(p.u * 100)} %`,
+        formato: (v) => `${f.dec1(v)} %`,
+        formatoEje: (v) => `${Math.round(v)} %`,
+        alto: ancho < 520 ? 260 : 300,
+        descripcion: T.descComp,
+        tooltip: gComp.tooltip,
+      });
+      leyenda(gComp.leyenda, [
+        { etiqueta: T.pctErrado, color: COLOR.errado, forma: 'linea' },
+        { etiqueta: T.pctIncierto, color: COLOR.incierto, forma: 'linea' },
+      ]);
+      tablaDatos(
+        gComp.tabla,
+        [{ titulo: T.umbral }, { titulo: T.pctErrado, num: true }, { titulo: T.pctIncierto, num: true }],
+        serie.map((p) => [`${Math.round(p.u * 100)} %`, `${f.dec1(p.errado)} %`, `${f.dec1(p.incierto)} %`]),
+      );
+    });
+
+    function pintar() {
+      const estados = resolver(radio, umbral);
+      const cuenta = (e: Estado) => estados.filter((x) => x === e).length;
+      const correctos = cuenta('correcto') + cuenta('corregido');
+
+      kpis.replaceChildren();
+      cifra(T.kCorrecto, f.entero(correctos), T.kCorrectoSub);
+      cifra(T.kCorregido, f.entero(cuenta('corregido')), T.kCorregidoSub);
+      cifra(T.kIncierto, f.entero(cuenta('incierto')), T.kInciertoSub);
+      cifra(T.kErrado, f.entero(cuenta('errado')), T.kErradoSub(f.entero(erroresServicio)));
+
+      leyenda(gMapa.leyenda, (['corregido', 'errado', 'incierto', 'correcto'] as Estado[]).map((e) => ({
+        etiqueta: `${T[e]} (${f.entero(cuenta(e))})`,
+        color: COLOR[e],
+        forma: e === 'correcto' || e === 'incierto' ? 'hueco' : 'punto',
+      })));
+
+      tablaDatos(
+        gMapa.tabla,
+        [
+          { titulo: T.zona },
+          { titulo: T.puntos, num: true },
+          { titulo: T.correcto, num: true },
+          { titulo: T.corregido, num: true },
+          { titulo: T.incierto, num: true },
+          { titulo: T.errado, num: true },
+        ],
+        ZONAS.map((z, i) => {
+          const dentro = PUNTOS.map((p, j) => [p, estados[j]] as const).filter(([p]) => p[2] === i);
+          const n = (e: Estado) => dentro.filter(([, x]) => x === e).length;
+          return [z.cp, f.entero(dentro.length), f.entero(n('correcto')), f.entero(n('corregido')), f.entero(n('incierto')), f.entero(n('errado'))];
+        }),
+      );
+
+      mapa.forzar();
+      compromiso.forzar();
+    }
+
+    const grupo = (selector: string, alCambiar: (valor: string) => void) =>
+      raiz.querySelectorAll<HTMLButtonElement>(selector).forEach((b, _, todos) =>
+        b.addEventListener('click', () => {
+          todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          alCambiar(b.dataset.radio ?? b.dataset.umbral ?? '');
+          pintar();
+        }),
+      );
+    grupo('[data-radio]', (v) => (radio = Number(v)));
+    grupo('[data-umbral]', (v) => (umbral = Number(v)));
+
+    pintar();
+  }
+</script>

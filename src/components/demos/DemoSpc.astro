@@ -1,0 +1,361 @@
+---
+import type { Idioma } from '../../i18n/ui';
+import TarjetaGrafica from './TarjetaGrafica.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    controles: 'Qué le pasa al proceso',
+    corrimiento: 'Corrimiento de la media',
+    variacion: 'Variación',
+    medias: 'Carta X̄: dónde se centra el proceso',
+    mediasSub:
+      'Cada punto es el promedio de cinco piezas seguidas. Los límites de control salen del proceso cuando estaba estable, así que no se mueven aunque el proceso sí.',
+    rangos: 'Carta R: cuánto varía dentro del subgrupo',
+    rangosSub: 'El rango de cada subgrupo. Esta carta se lee primero: si la variación se disparó, la carta de medias ya no es de fiar.',
+  },
+  en: {
+    controles: 'What happens to the process',
+    corrimiento: 'Mean shift',
+    variacion: 'Spread',
+    medias: 'X̄ chart: where the process is centered',
+    mediasSub:
+      'Each point is the average of five consecutive pieces. The control limits come from the process while it was stable, so they stay put even when the process does not.',
+    rangos: 'R chart: how much it varies within the subgroup',
+    rangosSub: 'The range of each subgroup. This is the chart you read first: if the spread blew up, the means chart can no longer be trusted.',
+  },
+}[lang];
+---
+
+<div class="demo demo-spc" data-demo-spc data-lang={lang}>
+  <div class="filtros" role="group" aria-label={t.controles}>
+    <span class="filtros__etq">{t.corrimiento}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="true" data-corrimiento="0">0</button>
+      <button type="button" aria-pressed="false" data-corrimiento="0.4">+0.4</button>
+      <button type="button" aria-pressed="false" data-corrimiento="0.8">+0.8</button>
+      <button type="button" aria-pressed="false" data-corrimiento="1.2">+1.2</button>
+    </div>
+    <span class="filtros__etq">{t.variacion}</span>
+    <div class="segmentado">
+      <button type="button" aria-pressed="true" data-variacion="1">×1</button>
+      <button type="button" aria-pressed="false" data-variacion="1.5">×1.5</button>
+      <button type="button" aria-pressed="false" data-variacion="2">×2</button>
+    </div>
+  </div>
+  <div class="cifras" data-kpis></div>
+  <div class="rejilla-spc">
+    <TarjetaGrafica id="medias" titulo={t.medias} sub={t.mediasSub} lang={lang} />
+    <TarjetaGrafica id="rangos" titulo={t.rangos} sub={t.rangosSub} lang={lang} tabla={false} />
+  </div>
+</div>
+
+<style is:global>
+  .rejilla-spc {
+    display: grid;
+    gap: 14px;
+  }
+
+  .demo-spc .limite {
+    stroke: var(--critical);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 4;
+  }
+
+  .demo-spc .central {
+    stroke: var(--axis);
+    stroke-width: 1.2;
+  }
+
+  .demo-spc .especificacion {
+    stroke: var(--muted);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  .demo-spc .union {
+    fill: none;
+    stroke: var(--series-1);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .demo-spc .etq-limite {
+    fill: var(--muted);
+    font-size: 10px;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/spc.json';
+  import { alRedimensionar, dispersion, formateadores, html, leyenda, svg, tablaDatos, tarjeta, type Idioma } from '../../lib/graficas';
+
+  const TEXTOS = {
+    es: {
+      bajo: 'Bajo control',
+      senal: 'Señal: hay que investigar',
+      subgrupo: 'Subgrupo',
+      media: 'Media',
+      rango: 'Rango',
+      regla: 'Regla',
+      ninguna: '—',
+      r1: 'Un punto fuera de los límites',
+      r2: 'Dos de tres más allá de 2σ',
+      r4: 'Ocho seguidos del mismo lado',
+      kCp: 'Cp',
+      kCpSub: 'qué tan angosto es el proceso contra la tolerancia',
+      kCpk: 'Cpk',
+      kCpkSub: 'lo mismo, pero castigando el descentrado',
+      kSenales: 'Señales en la carta',
+      kSenalesSub: 'subgrupos que piden investigación',
+      kFuera: 'Fuera de especificación',
+      kFueraSub: 'proporción esperada con este comportamiento',
+      verTabla: 'Ver tabla',
+      verGrafica: 'Ver gráfica',
+      descMedias: 'Carta de control X̄ con línea central, límites de control a tres sigmas y límites de especificación.',
+      descRangos: 'Carta de control de rangos con su línea central y su límite superior.',
+      eje: 'Subgrupo →',
+      ejeMedia: '↑ Media (mL)',
+      ejeRango: '↑ Rango (mL)',
+      lie: 'LIE',
+      lse: 'LSE',
+      objetivo: 'Objetivo',
+    },
+    en: {
+      bajo: 'In control',
+      senal: 'Signal: worth investigating',
+      subgrupo: 'Subgroup',
+      media: 'Mean',
+      rango: 'Range',
+      regla: 'Rule',
+      ninguna: '—',
+      r1: 'One point outside the limits',
+      r2: 'Two of three beyond 2σ',
+      r4: 'Eight in a row on one side',
+      kCp: 'Cp',
+      kCpSub: 'how narrow the process is against the tolerance',
+      kCpk: 'Cpk',
+      kCpkSub: 'the same, but penalizing being off-center',
+      kSenales: 'Signals on the chart',
+      kSenalesSub: 'subgroups that call for investigation',
+      kFuera: 'Out of specification',
+      kFueraSub: 'expected share while it behaves like this',
+      verTabla: 'View table',
+      verGrafica: 'View chart',
+      descMedias: 'X̄ control chart with center line, three-sigma control limits and specification limits.',
+      descRangos: 'Range control chart with its center line and upper limit.',
+      eje: 'Subgroup →',
+      ejeMedia: '↑ Mean (mL)',
+      ejeRango: '↑ Range (mL)',
+      lie: 'LSL',
+      lse: 'USL',
+      objetivo: 'Target',
+    },
+  };
+
+  const Z = datos.subgrupos as number[][];
+  const ESP = datos.especificacion;
+  const K = datos.constantes;
+
+  const promedio = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const rango = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+
+  /** Función de distribución normal acumulada, por aproximación de Zelen & Severo. */
+  function phi(z: number) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp((-z * z) / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  }
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-spc]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
+    let corrimiento = 0;
+    let variacion = 1;
+
+    const gMedias = tarjeta(raiz, 'medias', botones);
+    const gRangos = tarjeta(raiz, 'rangos', botones);
+    const kpis = raiz.querySelector<HTMLElement>('[data-kpis]')!;
+
+    // Los límites se fijan con el proceso estable y ya no se mueven: son la
+    // voz del proceso de entonces, no de los datos que se están mirando.
+    const medir = (corr: number, varia: number) => Z.map((g) => g.map((z) => ESP.objetivo + ESP.sigma * varia * z + corr));
+    const base = medir(0, 1);
+    const lcMedia = promedio(base.map(promedio));
+    const rBarra = promedio(base.map(rango));
+    const ucl = lcMedia + K.a2 * rBarra;
+    const lcl = lcMedia - K.a2 * rBarra;
+    const sigmaX = (ucl - lcl) / 6; // una sigma de la media del subgrupo
+    const uclR = K.d4 * rBarra;
+
+    function cifra(etiqueta: string, valor: string, sub: string) {
+      const c = html('div', 'cifra', undefined, kpis);
+      html('span', 'cifra__etiqueta', etiqueta, c);
+      html('span', 'cifra__valor', valor, c);
+      html('span', 'cifra__delta', sub, c);
+    }
+
+    function analizar() {
+      const grupos = medir(corrimiento, variacion);
+      const medias = grupos.map(promedio);
+      const rangos = grupos.map(rango);
+      const reglas: (string | null)[] = medias.map(() => null);
+
+      medias.forEach((m, i) => {
+        if (m > ucl || m < lcl) reglas[i] = T.r1;
+      });
+      // Dos de tres más allá de dos sigmas, del mismo lado.
+      for (let i = 2; i < medias.length; i++) {
+        for (const signo of [1, -1]) {
+          const tres = [medias[i - 2], medias[i - 1], medias[i]];
+          if (tres.filter((m) => signo * (m - lcMedia) > 2 * sigmaX).length >= 2 && signo * (medias[i] - lcMedia) > 2 * sigmaX) {
+            reglas[i] ??= T.r2;
+          }
+        }
+      }
+      // Ocho seguidos del mismo lado de la línea central.
+      let racha = 0;
+      let lado = 0;
+      medias.forEach((m, i) => {
+        const s = Math.sign(m - lcMedia);
+        racha = s === lado ? racha + 1 : 1;
+        lado = s;
+        if (racha >= 8) reglas[i] ??= T.r4;
+      });
+
+      const sigmaProceso = (promedio(rangos) / K.d2) || 1e-9;
+      const mu = promedio(medias);
+      const cp = (ESP.lse - ESP.lie) / (6 * sigmaProceso);
+      const cpk = Math.min(ESP.lse - mu, mu - ESP.lie) / (3 * sigmaProceso);
+      const fuera = phi((ESP.lie - mu) / sigmaProceso) + 1 - phi((ESP.lse - mu) / sigmaProceso);
+      return { medias, rangos, reglas, cp, cpk, fuera };
+    }
+
+    function ejeX(n: number) {
+      const ticks: number[] = [];
+      for (let i = 1; i <= n; i += 5) ticks.push(i);
+      return ticks;
+    }
+
+    const medias = alRedimensionar(gMedias.lienzo, (ancho) => {
+      const a = analizar();
+      const lo = Math.min(lcl, ESP.lie, ...a.medias) - 0.25;
+      const hi = Math.max(ucl, ESP.lse, ...a.medias) + 0.25;
+      dispersion(gMedias.lienzo, ancho, {
+        puntos: a.medias.map((m, i) => ({
+          x: i + 1,
+          y: m,
+          color: a.reglas[i] ? 'var(--critical)' : 'var(--series-1)',
+          titulo: `${T.subgrupo} ${i + 1}`,
+          filas: [
+            { etiqueta: T.media, valor: `${f.dec2(m)} ${ESP.unidad}` },
+            { etiqueta: T.rango, valor: `${f.dec2(a.rangos[i])} ${ESP.unidad}` },
+            { etiqueta: T.regla, valor: a.reglas[i] ?? T.bajo, color: a.reglas[i] ? 'var(--critical)' : 'var(--series-1)', forma: 'punto' },
+          ],
+        })),
+        dominioX: [0.5, Z.length + 0.5],
+        dominioY: [lo, hi],
+        ticksX: ejeX(Z.length),
+        ticksY: [lo, (lo + hi) / 2, hi].map((v) => Math.round(v * 2) / 2),
+        formatoX: (v) => f.entero(v),
+        formatoY: (v) => f.dec1(v),
+        tituloX: T.eje,
+        tituloY: T.ejeMedia,
+        alto: ancho < 520 ? 260 : 300,
+        descripcion: T.descMedias,
+        tooltip: gMedias.tooltip,
+        fondo: (capa, sx, sy) => {
+          const linea = (v: number, clase: string, etiqueta: string) => {
+            svg('line', { x1: sx(0.5), x2: sx(Z.length + 0.5), y1: sy(v), y2: sy(v), class: clase }, capa);
+            const tx = svg('text', { x: sx(0.5) + 4, y: sy(v) - 4, class: 'etq-limite' }, capa);
+            tx.textContent = etiqueta;
+          };
+          linea(ESP.lie, 'especificacion', T.lie);
+          linea(ESP.lse, 'especificacion', T.lse);
+          linea(lcl, 'limite', 'LCI');
+          linea(ucl, 'limite', 'LCS');
+          linea(lcMedia, 'central', T.objetivo);
+          const d = a.medias.map((m, i) => `${i === 0 ? 'M' : 'L'}${sx(i + 1)} ${sy(m)}`).join(' ');
+          svg('path', { d, class: 'union' }, capa);
+        },
+      });
+      leyenda(gMedias.leyenda, [
+        { etiqueta: T.bajo, color: 'var(--series-1)', forma: 'punto' },
+        { etiqueta: T.senal, color: 'var(--critical)', forma: 'punto' },
+      ]);
+      tablaDatos(
+        gMedias.tabla,
+        [{ titulo: T.subgrupo, num: true }, { titulo: T.media, num: true }, { titulo: T.rango, num: true }, { titulo: T.regla }],
+        a.medias.map((m, i) => [String(i + 1), f.dec2(m), f.dec2(a.rangos[i]), a.reglas[i] ?? T.ninguna]),
+      );
+    });
+
+    const rangos = alRedimensionar(gRangos.lienzo, (ancho) => {
+      const a = analizar();
+      const hi = Math.max(uclR, ...a.rangos) + 0.2;
+      dispersion(gRangos.lienzo, ancho, {
+        puntos: a.rangos.map((r, i) => ({
+          x: i + 1,
+          y: r,
+          color: r > uclR ? 'var(--critical)' : 'var(--series-1)',
+          titulo: `${T.subgrupo} ${i + 1}`,
+          filas: [{ etiqueta: T.rango, valor: `${f.dec2(r)} ${ESP.unidad}` }],
+        })),
+        dominioX: [0.5, Z.length + 0.5],
+        dominioY: [0, hi],
+        ticksX: ejeX(Z.length),
+        ticksY: [0, hi / 2, hi].map((v) => Math.round(v * 2) / 2),
+        formatoX: (v) => f.entero(v),
+        formatoY: (v) => f.dec1(v),
+        tituloX: T.eje,
+        tituloY: T.ejeRango,
+        alto: ancho < 520 ? 200 : 220,
+        descripcion: T.descRangos,
+        tooltip: gRangos.tooltip,
+        fondo: (capa, sx, sy) => {
+          svg('line', { x1: sx(0.5), x2: sx(Z.length + 0.5), y1: sy(uclR), y2: sy(uclR), class: 'limite' }, capa);
+          svg('line', { x1: sx(0.5), x2: sx(Z.length + 0.5), y1: sy(rBarra), y2: sy(rBarra), class: 'central' }, capa);
+          const d = a.rangos.map((r, i) => `${i === 0 ? 'M' : 'L'}${sx(i + 1)} ${sy(r)}`).join(' ');
+          svg('path', { d, class: 'union' }, capa);
+        },
+      });
+    });
+
+    function pintar() {
+      const a = analizar();
+      kpis.replaceChildren();
+      cifra(T.kCp, f.dec2(a.cp), T.kCpSub);
+      cifra(T.kCpk, f.dec2(a.cpk), T.kCpkSub);
+      cifra(T.kSenales, f.entero(a.reglas.filter(Boolean).length), T.kSenalesSub);
+      cifra(T.kFuera, a.fuera < 0.0001 ? '< 0.01 %' : f.pct(a.fuera), T.kFueraSub);
+      medias.forzar();
+      rangos.forzar();
+    }
+
+    const grupo = (selector: string, alCambiar: (valor: string) => void) =>
+      raiz.querySelectorAll<HTMLButtonElement>(selector).forEach((b, _, todos) =>
+        b.addEventListener('click', () => {
+          todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          alCambiar(b.dataset.corrimiento ?? b.dataset.variacion ?? '');
+          pintar();
+        }),
+      );
+    grupo('[data-corrimiento]', (v) => (corrimiento = Number(v)));
+    grupo('[data-variacion]', (v) => (variacion = Number(v)));
+
+    pintar();
+  }
+</script>

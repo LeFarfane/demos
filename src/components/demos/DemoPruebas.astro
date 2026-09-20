@@ -1,0 +1,398 @@
+---
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    titulo: 'Rompe un dato a propósito',
+    intro:
+      'Estas son las mismas pruebas que corren cada noche sobre el detalle de los tickets, antes de que un número llegue a un tablero. Descompón algo y mira cuáles truenan y en qué filas — una falla casi nunca truena sola.',
+    romper: 'Qué descomponer',
+    restaurar: 'Restaurar todo',
+    lineas: 'Detalle de los tickets',
+    encabezados: 'Encabezado contra detalle',
+    pruebas: 'Las pruebas',
+  },
+  en: {
+    titulo: 'Break a value on purpose',
+    intro:
+      'These are the same tests that run every night over the ticket line items, before any number reaches a dashboard. Break something and watch which ones fail and on which rows — a fault rarely trips just one.',
+    romper: 'What to break',
+    restaurar: 'Restore everything',
+    lineas: 'Ticket line items',
+    encabezados: 'Header against line items',
+    pruebas: 'The tests',
+  },
+}[lang];
+---
+
+<div class="demo demo-pruebas" data-demo-pruebas data-lang={lang}>
+  <header class="pruebas__cabecera">
+    <h3>{t.titulo}</h3>
+    <p>{t.intro}</p>
+  </header>
+  <div class="filtros" role="group" aria-label={t.romper}>
+    <span class="filtros__etq">{t.romper}</span>
+    <div class="segmentado segmentado--multi" data-fallas></div>
+    <button type="button" class="boton-tabla" data-restaurar>{t.restaurar}</button>
+  </div>
+  <div class="rejilla-pruebas">
+    <section class="pruebas__panel">
+      <h4>{t.pruebas}</h4>
+      <ul class="lista-pruebas" data-pruebas></ul>
+    </section>
+    <section class="pruebas__panel">
+      <h4>{t.encabezados}</h4>
+      <div class="tabla-datos-envoltura" data-encabezados></div>
+      <h4>{t.lineas}</h4>
+      <div class="tabla-datos-envoltura" data-lineas></div>
+    </section>
+  </div>
+</div>
+
+<style is:global>
+  .demo-pruebas .pruebas__cabecera h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .demo-pruebas .pruebas__cabecera p {
+    margin: 0 0 1rem;
+    color: var(--ink-2);
+    max-width: 68ch;
+  }
+
+  .rejilla-pruebas {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .demo-pruebas .pruebas__panel h4 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.5rem;
+  }
+
+  .demo-pruebas .pruebas__panel h4 + .tabla-datos-envoltura {
+    margin-bottom: 1rem;
+  }
+
+  .lista-pruebas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .prueba {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 8px;
+    align-items: start;
+    padding: 8px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .prueba--roja {
+    border-color: var(--critical);
+    background: var(--surface-2);
+  }
+
+  .prueba__icono {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
+
+  .prueba--verde .prueba__icono {
+    stroke: var(--good-text);
+  }
+
+  .prueba--roja .prueba__icono {
+    stroke: var(--bad-text);
+  }
+
+  .prueba__icono {
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .prueba__nombre {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  .prueba__estado {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+
+  .prueba--roja .prueba__estado {
+    color: var(--bad-text);
+    font-weight: 560;
+  }
+
+  .demo-pruebas .celda-mala {
+    background: var(--surface-3);
+    color: var(--bad-text);
+    font-weight: 600;
+    outline: 1px solid var(--critical);
+  }
+
+  .segmentado--multi button[aria-pressed='true'] {
+    background: var(--critical);
+    color: #ffffff;
+  }
+
+  @media (max-width: 900px) {
+    .rejilla-pruebas {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/calidad.json';
+  import { formateadores, html, svg, type Idioma } from '../../lib/graficas';
+
+  type Linea = { linea: number; sku: string; producto: string; categoria: string | null; cantidad: number; precio: number; importe: number };
+  type Ticket = { folio: string; fecha: string; lineas: Linea[]; total: number };
+  type Falla = 'cantidad' | 'duplicada' | 'categoria' | 'precio';
+
+  const TEXTOS = {
+    es: {
+      fallas: {
+        cantidad: 'Cambiar una cantidad',
+        duplicada: 'Duplicar una línea',
+        categoria: 'Borrar una categoría',
+        precio: 'Poner un precio en cero',
+      },
+      pruebas: {
+        importe: 'importe = cantidad × precio',
+        total: 'total del ticket = suma del detalle',
+        unica: 'llave única (folio, línea)',
+        categoria: 'categoría no nula',
+        precio: 'precio > 0',
+        cantidad: 'cantidad > 0',
+      },
+      pasa: (n: number) => `${n} filas revisadas, ninguna falla`,
+      falla: (n: number, filas: string) => `${n === 1 ? '1 fila falla' : `${n} filas fallan`}: ${filas}`,
+      folio: 'Folio',
+      linea: 'Línea',
+      producto: 'Producto',
+      categoria: 'Categoría',
+      cantidad: 'Cant.',
+      precio: 'Precio',
+      importe: 'Importe',
+      total: 'Total del ticket',
+      suma: 'Suma del detalle',
+      diferencia: 'Diferencia',
+      vacio: '(vacío)',
+      todoBien: 'Todo cuadra. Descompón algo con los botones de arriba.',
+    },
+    en: {
+      fallas: {
+        cantidad: 'Change a quantity',
+        duplicada: 'Duplicate a line',
+        categoria: 'Blank out a category',
+        precio: 'Set a price to zero',
+      },
+      pruebas: {
+        importe: 'amount = quantity × price',
+        total: 'ticket total = sum of line items',
+        unica: 'unique key (ticket, line)',
+        categoria: 'category not null',
+        precio: 'price > 0',
+        cantidad: 'quantity > 0',
+      },
+      pasa: (n: number) => `${n} rows checked, none failing`,
+      falla: (n: number, filas: string) => `${n === 1 ? '1 row fails' : `${n} rows fail`}: ${filas}`,
+      folio: 'Ticket',
+      linea: 'Line',
+      producto: 'Product',
+      categoria: 'Category',
+      cantidad: 'Qty',
+      precio: 'Price',
+      importe: 'Amount',
+      total: 'Ticket total',
+      suma: 'Sum of line items',
+      diferencia: 'Difference',
+      vacio: '(blank)',
+      todoBien: 'Everything reconciles. Break something with the buttons above.',
+    },
+  };
+
+  const ORDEN: Falla[] = ['cantidad', 'duplicada', 'categoria', 'precio'];
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-pruebas]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const activas = new Set<Falla>();
+
+    const contFallas = raiz.querySelector<HTMLElement>('[data-fallas]')!;
+    const contPruebas = raiz.querySelector<HTMLElement>('[data-pruebas]')!;
+    const contLineas = raiz.querySelector<HTMLElement>('[data-lineas]')!;
+    const contEncabezados = raiz.querySelector<HTMLElement>('[data-encabezados]')!;
+
+    /** Una copia con las fallas aplicadas: los datos originales no se tocan. */
+    function conFallas(): Ticket[] {
+      const tickets: Ticket[] = JSON.parse(JSON.stringify(datos.tickets));
+      if (activas.has('cantidad')) tickets[0].lineas[0].cantidad += 2; // el importe se queda como estaba
+      if (activas.has('duplicada')) tickets[1].lineas.push({ ...tickets[1].lineas[0] });
+      if (activas.has('categoria')) tickets[2].lineas[0].categoria = null;
+      if (activas.has('precio')) tickets[3].lineas[0].precio = 0;
+      return tickets;
+    }
+
+    type Resultado = { nombre: string; malas: Set<string> };
+
+    function correrPruebas(tickets: Ticket[]) {
+      const id = (t: Ticket, l: Linea, i: number) => `${t.folio}|${l.linea}|${i}`;
+      const res: Record<string, Resultado> = {
+        importe: { nombre: T.pruebas.importe, malas: new Set() },
+        total: { nombre: T.pruebas.total, malas: new Set() },
+        unica: { nombre: T.pruebas.unica, malas: new Set() },
+        categoria: { nombre: T.pruebas.categoria, malas: new Set() },
+        precio: { nombre: T.pruebas.precio, malas: new Set() },
+        cantidad: { nombre: T.pruebas.cantidad, malas: new Set() },
+      };
+      for (const t of tickets) {
+        const vistas = new Set<number>();
+        t.lineas.forEach((l, i) => {
+          const clave = id(t, l, i);
+          if (Math.abs(l.cantidad * l.precio - l.importe) > 0.005) res.importe.malas.add(clave);
+          if (vistas.has(l.linea)) res.unica.malas.add(clave);
+          vistas.add(l.linea);
+          if (l.categoria === null || l.categoria === '') res.categoria.malas.add(clave);
+          if (!(l.precio > 0)) res.precio.malas.add(clave);
+          if (!(l.cantidad > 0)) res.cantidad.malas.add(clave);
+        });
+        const suma = t.lineas.reduce((a, l) => a + l.importe, 0);
+        if (Math.abs(suma - t.total) > 0.005) res.total.malas.add(t.folio);
+      }
+      return res;
+    }
+
+    function icono(padre: Element, bien: boolean) {
+      const s = svg('svg', { viewBox: '0 0 20 20', class: 'prueba__icono', 'aria-hidden': 'true' }, padre);
+      svg('path', { d: bien ? 'M4 10.5 8.2 14.5 16 6' : 'M5 5 15 15 M15 5 5 15' }, s);
+    }
+
+    function pintar() {
+      const tickets = conFallas();
+      const res = correrPruebas(tickets);
+      const totalFilas = tickets.reduce((a, t) => a + t.lineas.length, 0);
+
+      // ------------------------------------------------------- pruebas
+      contPruebas.replaceChildren();
+      for (const clave of ['importe', 'total', 'unica', 'categoria', 'precio', 'cantidad'] as const) {
+        const r = res[clave];
+        const bien = r.malas.size === 0;
+        const li = html('li', `prueba ${bien ? 'prueba--verde' : 'prueba--roja'}`, undefined, contPruebas);
+        icono(li, bien);
+        const cuerpo = html('div', '', undefined, li);
+        html('span', 'prueba__nombre', r.nombre, cuerpo);
+        const base = clave === 'total' ? tickets.length : totalFilas;
+        const etiquetas = [...r.malas].map((k) => {
+          if (clave === 'total') return k;
+          const [folio, linea] = k.split('|');
+          return `${folio} · ${T.linea.toLowerCase()} ${linea}`;
+        });
+        html('span', 'prueba__estado', bien ? T.pasa(base) : T.falla(r.malas.size, etiquetas.join(', ')), cuerpo);
+      }
+      if (!activas.size) html('li', 'grafica__nota', T.todoBien, contPruebas);
+
+      // -------------------------------------------------- encabezados
+      contEncabezados.replaceChildren();
+      const tablaE = html('table', 'tabla-datos', undefined, contEncabezados);
+      const cabE = html('tr', '', undefined, html('thead', '', undefined, tablaE));
+      for (const [titulo, num] of [
+        [T.folio, false],
+        [T.total, true],
+        [T.suma, true],
+        [T.diferencia, true],
+      ] as const)
+        html('th', num ? 'num' : '', titulo, cabE).setAttribute('scope', 'col');
+      const cuerpoE = html('tbody', '', undefined, tablaE);
+      for (const t of tickets) {
+        const suma = t.lineas.reduce((a, l) => a + l.importe, 0);
+        const dif = suma - t.total;
+        const tr = html('tr', '', undefined, cuerpoE);
+        html('td', '', t.folio, tr);
+        html('td', 'num', f.moneda2(t.total), tr);
+        html('td', `num${Math.abs(dif) > 0.005 ? ' celda-mala' : ''}`, f.moneda2(suma), tr);
+        html('td', `num${Math.abs(dif) > 0.005 ? ' celda-mala' : ''}`, Math.abs(dif) < 0.005 ? '—' : f.moneda2(dif), tr);
+      }
+
+      // -------------------------------------------------------- líneas
+      contLineas.replaceChildren();
+      const tabla = html('table', 'tabla-datos', undefined, contLineas);
+      const cab = html('tr', '', undefined, html('thead', '', undefined, tabla));
+      for (const [titulo, num] of [
+        [T.folio, false],
+        [T.linea, true],
+        [T.producto, false],
+        [T.categoria, false],
+        [T.cantidad, true],
+        [T.precio, true],
+        [T.importe, true],
+      ] as const)
+        html('th', num ? 'num' : '', titulo, cab).setAttribute('scope', 'col');
+      const cuerpo = html('tbody', '', undefined, tabla);
+      for (const t of tickets) {
+        t.lineas.forEach((l, i) => {
+          const clave = `${t.folio}|${l.linea}|${i}`;
+          const malo = (p: keyof typeof res) => res[p].malas.has(clave);
+          const tr = html('tr', '', undefined, cuerpo);
+          html('td', malo('unica') ? 'celda-mala' : '', t.folio, tr);
+          html('td', `num${malo('unica') ? ' celda-mala' : ''}`, String(l.linea), tr);
+          html('td', '', l.producto, tr);
+          html('td', malo('categoria') ? 'celda-mala' : '', l.categoria ?? T.vacio, tr);
+          html('td', `num${malo('cantidad') || malo('importe') ? ' celda-mala' : ''}`, String(l.cantidad), tr);
+          html('td', `num${malo('precio') ? ' celda-mala' : ''}`, f.moneda2(l.precio), tr);
+          html('td', `num${malo('importe') ? ' celda-mala' : ''}`, f.moneda2(l.importe), tr);
+        });
+      }
+    }
+
+    // ------------------------------------------------------- controles
+    for (const falla of ORDEN) {
+      const b = html('button', '', T.fallas[falla], contFallas) as HTMLButtonElement;
+      b.type = 'button';
+      b.dataset.falla = falla;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        if (activas.has(falla)) activas.delete(falla);
+        else activas.add(falla);
+        b.setAttribute('aria-pressed', String(activas.has(falla)));
+        pintar();
+      });
+    }
+
+    raiz.querySelector<HTMLButtonElement>('[data-restaurar]')!.addEventListener('click', () => {
+      activas.clear();
+      contFallas.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      pintar();
+    });
+
+    pintar();
+  }
+</script>

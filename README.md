@@ -1,6 +1,6 @@
 # Portafolio — Eduardo Farfán
 
-Sitio estático bilingüe (español / inglés) con cuatro casos de proyecto, cada
+Sitio estático bilingüe (español / inglés) con siete casos de proyecto, cada
 uno con una demo interactiva. Hecho con [Astro](https://astro.build), sin
 librerías de gráficas: todo el SVG y el HTML de las demos está en `src/lib/`.
 
@@ -52,11 +52,12 @@ muestra.
 ## Estructura
 
 ```
-scripts/generar-datos.mjs   datos simulados de las cuatro demos
+scripts/generar-datos.mjs   datos simulados de todas las demos
 src/
   casos/{es,en}/            caso largo de cada proyecto, en Markdown
   components/               encabezado, tarjetas, página de caso, flujo
-  components/demos/         farmacia, agenda, miRNA, transcriptor
+  components/demos/         farmacia (+ pruebas), agenda, infraestructura,
+                            miRNA, código postal, transcriptor, control de proceso
   data/                     perfil, proyectos y JSON generados
   i18n/                     idiomas y rutas
   lib/graficas.ts           primitivas de gráficas (líneas, barras, calor, dispersión)

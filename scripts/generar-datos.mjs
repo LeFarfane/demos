@@ -894,6 +894,149 @@ const TRANSCRIPCION = {
   ],
 };
 
+// ========================================================== código postal
+
+// Mosaico de seis zonas postales ficticias sobre una retícula de 0 a 100.
+// Cada punto trae la zona que le toca por geometría y la que devolvió el
+// servicio de geocodificación, que se equivoca más seguido pegado a la
+// frontera: ese es justamente el problema que resuelve la votación.
+
+const CP_ZONAS = [
+  { cp: 'CP 01', x: 26, y: 24 },
+  { cp: 'CP 02', x: 68, y: 20 },
+  { cp: 'CP 03', x: 18, y: 63 },
+  { cp: 'CP 04', x: 50, y: 50 },
+  { cp: 'CP 05', x: 84, y: 58 },
+  { cp: 'CP 06', x: 46, y: 88 },
+];
+
+function generarCodigoPostal() {
+  const az = crearAzar(SEMILLA + 401);
+  const orden = (x, y) => CP_ZONAS.map((z, i) => ({ i, d: Math.hypot(z.x - x, z.y - y) })).sort((a, b) => a.d - b.d);
+  const puntos = [];
+  for (let n = 0; n < 540; n++) {
+    const x = az.entre(3, 97);
+    const y = az.entre(3, 97);
+    const [primera, segunda] = orden(x, y);
+    const margen = (segunda.d - primera.d) / 2; // distancia a la frontera
+    const pError = 0.62 * Math.exp(-margen / 2.4); // el servicio falla junto al borde
+    puntos.push([r1(x), r1(y), primera.i, az.r() < pError ? segunda.i : primera.i]);
+  }
+  return { zonas: CP_ZONAS, puntos, servicio: { limitePorSegundo: 1, lote: 10000 } };
+}
+
+// ========================================================== infraestructura
+
+// Noventa noches hábiles del proceso que alimenta la plataforma de la
+// farmacia: cada etapa con su duración, unas cuantas noches lentas y tres
+// caídas con causas distintas. Una noche que falla se detiene ahí: las
+// etapas siguientes no corren, y el latido nunca sale.
+
+const INFRA_ETAPAS = [
+  { id: 'respaldo', es: 'Descarga del respaldo', en: 'Backup download', base: 96, desv: 18 },
+  { id: 'replica', es: 'Restauración de la réplica', en: 'Replica restore', base: 258, desv: 42 },
+  { id: 'ingesta', es: 'Ingesta a la capa raw', en: 'Ingest into the raw layer', base: 141, desv: 26 },
+  { id: 'dbt', es: 'dbt run', en: 'dbt run', base: 182, desv: 31 },
+  { id: 'pruebas', es: 'dbt test', en: 'dbt test', base: 77, desv: 12 },
+  { id: 'latido', es: 'Latido a Uptime Kuma', en: 'Heartbeat to Uptime Kuma', base: 3, desv: 1 },
+];
+
+const INFRA_CAUSAS = {
+  respaldo: {
+    es: 'El respaldo del día nunca apareció en Drive: el punto de venta no lo subió.',
+    en: 'The day’s backup never showed up in Drive: the point of sale did not upload it.',
+  },
+  replica: {
+    es: 'La restauración se quedó sin espacio en disco a la mitad.',
+    en: 'The restore ran out of disk space halfway through.',
+  },
+  pruebas: {
+    es: 'Una prueba de dbt encontró un ticket cuyo detalle no cuadra con su encabezado.',
+    en: 'A dbt test found a ticket whose line items do not match its header.',
+  },
+};
+
+function generarInfra() {
+  const az = crearAzar(SEMILLA + 501);
+  const fechas = [];
+  for (let f = CORTE; fechas.length < 90; f = sumarDias(f, -1)) if (diaSemana(f) < 5) fechas.push(f);
+  fechas.reverse();
+
+  // Noches marcadas a mano: así la historia que cuenta la demo es la misma
+  // en cada corrida, aunque las duraciones sí se sorteen.
+  const FALLOS = { 12: 'respaldo', 47: 'replica', 73: 'pruebas' };
+  const LENTAS = new Set([8, 21, 33, 44, 58, 66, 81]);
+
+  const noches = fechas.map((fecha, i) => {
+    const lenta = LENTAS.has(i);
+    const etapas = INFRA_ETAPAS.map((e) => Math.max(1, Math.round(az.normal(e.base * (lenta ? az.entre(1.9, 3.3) : 1), e.desv))));
+    const causa = FALLOS[i];
+    if (causa) {
+      const corte = INFRA_ETAPAS.findIndex((e) => e.id === causa);
+      const truncadas = etapas.map((s, j) => (j < corte ? s : j === corte ? Math.round(s * az.entre(0.3, 0.8)) : 0));
+      return [fecha, 'fallo', truncadas.reduce((a, b) => a + b, 0), corte, truncadas];
+    }
+    return [fecha, lenta ? 'tarde' : 'ok', etapas.reduce((a, b) => a + b, 0), -1, etapas];
+  });
+
+  return { etapas: INFRA_ETAPAS, causas: INFRA_CAUSAS, noches, umbralTarde: 900, deteccion: 1800 };
+}
+
+// ================================================================ calidad
+
+// Seis tickets de mostrador con su detalle, para poder romperlos a
+// propósito y ver cuáles pruebas los atrapan. Catálogo inventado.
+
+const CAL_PRODUCTOS = [
+  { sku: 'GEN-1042', nombre: 'Paracetamol 500 mg · 20 tab', categoria: 'Genéricos', precio: 38.5 },
+  { sku: 'GEN-1078', nombre: 'Ibuprofeno 400 mg · 10 tab', categoria: 'Genéricos', precio: 44.0 },
+  { sku: 'PAT-2210', nombre: 'Termirel 650 mg · 12 tab', categoria: 'Patente', precio: 132.0 },
+  { sku: 'PAT-2264', nombre: 'Bronkavit jarabe 120 ml', categoria: 'Patente', precio: 189.5 },
+  { sku: 'ANT-3301', nombre: 'Amoxicilina 500 mg · 12 cap', categoria: 'Antibióticos', precio: 96.0 },
+  { sku: 'CUR-4410', nombre: 'Gasas estériles 10×10 · 10 pz', categoria: 'Curación', precio: 52.0 },
+  { sku: 'CUR-4432', nombre: 'Venda elástica 10 cm', categoria: 'Curación', precio: 61.5 },
+  { sku: 'VIT-5520', nombre: 'Vitamina C 1 g · 10 tab efer.', categoria: 'Vitaminas', precio: 74.0 },
+  { sku: 'HIG-6604', nombre: 'Alcohol gel 250 ml', categoria: 'Higiene', precio: 45.0 },
+  { sku: 'BEB-7702', nombre: 'Suero oral 625 ml', categoria: 'Bebidas', precio: 28.0 },
+];
+
+function generarCalidad() {
+  const az = crearAzar(SEMILLA + 601);
+  const tickets = [];
+  for (let i = 0; i < 6; i++) {
+    const elegidos = az.barajar(CAL_PRODUCTOS).slice(0, az.entero(2, 4));
+    const lineas = elegidos.map((p, j) => {
+      const cantidad = az.entero(1, 3);
+      return { linea: j + 1, sku: p.sku, producto: p.nombre, categoria: p.categoria, cantidad, precio: p.precio, importe: r2(cantidad * p.precio) };
+    });
+    tickets.push({
+      folio: `A-${4800 + i * 7 + az.entero(0, 4)}`,
+      fecha: sumarDias(CORTE, -az.entero(0, 12)),
+      lineas,
+      total: r2(lineas.reduce((a, l) => a + l.importe, 0)),
+    });
+  }
+  return { tickets };
+}
+
+// ==================================================== control de proceso
+
+// Treinta subgrupos de cinco mediciones estandarizadas. La demo les aplica
+// el desplazamiento y la variación que elija quien la usa, así que los
+// números se mueven sin dejar de ser los mismos datos de siempre.
+
+function generarSpc() {
+  const az = crearAzar(SEMILLA + 701);
+  const subgrupos = [];
+  for (let i = 0; i < 30; i++) subgrupos.push(Array.from({ length: 5 }, () => r2(az.normal(0, 1))));
+  return {
+    especificacion: { objetivo: 250, lie: 247.5, lse: 252.5, unidad: 'mL', sigma: 0.62 },
+    subgrupos,
+    // Constantes de la carta X̄-R para subgrupos de n = 5.
+    constantes: { n: 5, a2: 0.577, d2: 2.326, d3: 0, d4: 2.114 },
+  };
+}
+
 // ============================================================== escritura
 
 mkdirSync(SALIDA, { recursive: true });
@@ -902,6 +1045,10 @@ const salidas = {
   agenda: generarAgenda(),
   mirna: generarMirna(),
   transcripcion: TRANSCRIPCION,
+  codigopostal: generarCodigoPostal(),
+  infra: generarInfra(),
+  calidad: generarCalidad(),
+  spc: generarSpc(),
 };
 for (const [nombre, datos] of Object.entries(salidas)) {
   const texto = JSON.stringify(datos);

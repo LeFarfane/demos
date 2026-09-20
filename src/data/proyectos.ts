@@ -1,6 +1,6 @@
 import type { Bilingue } from '../i18n/ui';
 
-export type IdProyecto = 'farmacia' | 'agenda' | 'mirna' | 'transcriptor';
+export type IdProyecto = 'farmacia' | 'agenda' | 'infra' | 'mirna' | 'codigopostal' | 'transcriptor' | 'spc';
 
 export type Paso = { etiqueta?: string; titulo: string; detalle: string };
 
@@ -126,6 +126,57 @@ export const proyectos: Proyecto[] = [
     },
   },
   {
+    id: 'infra',
+    slug: { es: 'operacion-del-servidor', en: 'server-operations' },
+    anio: '2026',
+    tipo: { es: 'Infraestructura propia · Operación', en: 'Own infrastructure · Operations' },
+    estado: { es: 'En producción', en: 'In production' },
+    tono: 'produccion',
+    titulo: {
+      es: 'La sala de máquinas: el servidor que sostiene todo',
+      en: 'The engine room: the server that holds everything up',
+    },
+    resumen: {
+      es: 'Los dos sistemas de clientes corren en el mismo servidor. Construir cada uno fue la mitad del trabajo; la otra mitad es que amanezcan funcionando todos los días.',
+      en: 'Both client systems run on the same server. Building each one was half the work; the other half is having them up and working every single morning.',
+    },
+    rol: {
+      es: 'Administración del servidor, automatización, respaldos y vigilancia',
+      en: 'Server administration, automation, backups and monitoring',
+    },
+    stack: ['Debian', 'Docker Compose', 'systemd', 'Cloudflare Tunnel', 'Uptime Kuma', 'rclone', 'pg_dump'],
+    cifras: [
+      { valor: '6', etiqueta: { es: 'etapas cada noche', en: 'stages every night' } },
+      { valor: '30', etiqueta: { es: 'días de respaldo en local', en: 'days of local backups' } },
+      { valor: '0', etiqueta: { es: 'puertos abiertos al internet', en: 'ports open to the internet' } },
+    ],
+    flujo: {
+      titulo: { es: 'Las capas de la máquina', en: 'The layers of the machine' },
+      pasos: {
+        es: [
+          { titulo: 'Debian', detalle: 'Un servidor propio, con actualizaciones y usuarios bajo control.' },
+          { titulo: 'Docker Compose', detalle: 'Cada sistema en sus contenedores, sin pisarse entre sí.' },
+          { titulo: 'systemd', detalle: 'Timers que disparan la cadena nocturna y los respaldos.' },
+          { titulo: 'Cloudflare Tunnel', detalle: 'La salida al internet, sin abrir un solo puerto del router.' },
+          { titulo: 'Uptime Kuma', detalle: 'Espera el latido de cada proceso; si no llega, avisa.' },
+          { titulo: 'Respaldos', detalle: 'pg_dump y volcados con retención local y copia fuera del sitio.' },
+        ],
+        en: [
+          { titulo: 'Debian', detalle: 'My own server, with updates and users under control.' },
+          { titulo: 'Docker Compose', detalle: 'Each system in its own containers, never stepping on the other.' },
+          { titulo: 'systemd', detalle: 'Timers that fire the nightly chain and the backups.' },
+          { titulo: 'Cloudflare Tunnel', detalle: 'The way out to the internet, with no router port opened.' },
+          { titulo: 'Uptime Kuma', detalle: 'Waits for each process to check in; if it does not, it tells me.' },
+          { titulo: 'Backups', detalle: 'pg_dump and database dumps, kept locally and copied off-site.' },
+        ],
+      },
+      nota: {
+        es: 'La diferencia entre un proyecto entregado y un sistema en operación es esta capa: la que se entera sola de que algo no corrió.',
+        en: 'The difference between a delivered project and a running system is this layer: the one that notices by itself when something did not run.',
+      },
+    },
+  },
+  {
     id: 'mirna',
     slug: { es: 'pipeline-mirna-eii', en: 'mirna-ibd-pipeline' },
     anio: '2025 — 2026',
@@ -184,6 +235,54 @@ export const proyectos: Proyecto[] = [
     repo: 'https://github.com/LeFarfane/Proyecto-Terminal',
   },
   {
+    id: 'codigopostal',
+    slug: { es: 'codigo-postal-desde-coordenadas', en: 'postal-codes-from-coordinates' },
+    anio: '2025',
+    tipo: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geodata' },
+    estado: { es: 'Concluido', en: 'Completed' },
+    tono: 'concluido',
+    titulo: {
+      es: 'Código postal a partir de coordenadas',
+      en: 'Postal codes from coordinates',
+    },
+    resumen: {
+      es: 'Miles de coordenadas sueltas y una pregunta simple: ¿a qué código postal pertenece cada una? Lo difícil no es preguntar, es qué hacer cuando el servicio se equivoca justo en la frontera.',
+      en: 'Thousands of loose coordinates and one simple question: which postal code does each belong to? The hard part is not asking, it is what to do when the service gets it wrong right at the boundary.',
+    },
+    rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
+    stack: ['Python', 'Census ZCTA', 'OpenStreetMap', 'REST', 'CSV'],
+    cifras: [
+      { valor: '0', etiqueta: { es: 'dependencias externas', en: 'external dependencies' } },
+      { valor: '2', etiqueta: { es: 'fuentes públicas', en: 'public sources' } },
+      { valor: '1/s', etiqueta: { es: 'ritmo de peticiones', en: 'request rate' } },
+    ],
+    flujo: {
+      titulo: { es: 'De una coordenada a un código postal', en: 'From a coordinate to a postal code' },
+      pasos: {
+        es: [
+          { titulo: 'Entrada', detalle: 'Un CSV con latitud y longitud, sin más requisitos.' },
+          { titulo: 'Caché', detalle: 'Lo ya resuelto no se vuelve a preguntar: el archivo se puede reanudar.' },
+          { titulo: 'Census', detalle: 'En Estados Unidos, las áreas ZCTA resuelven el caso directamente.' },
+          { titulo: 'OpenStreetMap', detalle: 'En el resto, geocodificación inversa a un ritmo que el servicio tolera.' },
+          { titulo: 'Votación', detalle: 'Cerca de la frontera, los puntos vecinos votan por la zona.' },
+          { titulo: 'Salida', detalle: 'CSV con el código, la fuente y qué tan seguro quedó cada punto.' },
+        ],
+        en: [
+          { titulo: 'Input', detalle: 'A CSV with latitude and longitude, nothing else required.' },
+          { titulo: 'Cache', detalle: 'What is already resolved is never asked again: the run can resume.' },
+          { titulo: 'Census', detalle: 'In the US, ZCTA areas settle the case directly.' },
+          { titulo: 'OpenStreetMap', detalle: 'Elsewhere, reverse geocoding at a rate the service tolerates.' },
+          { titulo: 'Voting', detalle: 'Near a boundary, neighboring points vote on the zone.' },
+          { titulo: 'Output', detalle: 'A CSV with the code, the source and how sure each point ended up.' },
+        ],
+      },
+      nota: {
+        es: 'Respetar el límite de peticiones no es cortesía: es la diferencia entre una herramienta que se puede volver a correr mañana y una dirección bloqueada.',
+        en: 'Respecting the rate limit is not politeness: it is the difference between a tool you can run again tomorrow and a blocked address.',
+      },
+    },
+  },
+  {
     id: 'transcriptor',
     slug: { es: 'transcriptor-interpretes', en: 'live-transcription-for-interpreters' },
     anio: '2025',
@@ -228,6 +327,55 @@ export const proyectos: Proyecto[] = [
         en: 'Everything happens on the interpreter’s computer: the call audio never leaves the machine.',
       },
     },
+  },
+  {
+    id: 'spc',
+    slug: { es: 'control-estadistico-de-proceso', en: 'statistical-process-control' },
+    anio: '2026',
+    tipo: { es: 'Demostración técnica · Ingeniería de procesos', en: 'Technical demonstration · Process engineering' },
+    estado: { es: 'Demostración', en: 'Demonstration' },
+    tono: 'propio',
+    titulo: {
+      es: 'Control estadístico de una línea de llenado',
+      en: 'Statistical process control of a filling line',
+    },
+    resumen: {
+      es: 'No es un proyecto de cliente: es la herramienta con la que se decide si un proceso está bajo control, sobre datos simulados para poder descomponerlo a propósito.',
+      en: 'Not a client project: it is the tool you use to decide whether a process is under control, on simulated data so it can be broken on purpose.',
+    },
+    rol: { es: 'Demostración de método', en: 'Method demonstration' },
+    stack: ['Carta X̄-R', 'Cp · Cpk', 'Reglas de Western Electric', 'Lean Six Sigma'],
+    cifras: [
+      { valor: 'n = 5', etiqueta: { es: 'mediciones por subgrupo', en: 'measurements per subgroup' } },
+      { valor: '±3σ', etiqueta: { es: 'límites de control', en: 'control limits' } },
+      { valor: '30', etiqueta: { es: 'subgrupos en la carta', en: 'subgroups on the chart' } },
+    ],
+    flujo: {
+      titulo: { es: 'Cómo se lee una carta de control', en: 'How a control chart is read' },
+      pasos: {
+        es: [
+          { titulo: 'Subgrupos', detalle: 'Cinco piezas seguidas, tomadas a intervalos regulares.' },
+          { titulo: 'Línea central', detalle: 'El promedio de promedios: lo que el proceso hace de costumbre.' },
+          { titulo: 'Límites', detalle: 'A tres sigmas, calculados del propio proceso, no del deseo.' },
+          { titulo: 'Reglas', detalle: 'Un punto fuera, o rachas y tendencias que no salen por azar.' },
+          { titulo: 'Capacidad', detalle: 'Cp y Cpk comparan la voz del proceso contra la del cliente.' },
+          { titulo: 'Decisión', detalle: 'Ajustar un proceso estable lo empeora: primero, distinguir la causa.' },
+        ],
+        en: [
+          { titulo: 'Subgroups', detalle: 'Five consecutive pieces, taken at regular intervals.' },
+          { titulo: 'Center line', detalle: 'The average of averages: what the process usually does.' },
+          { titulo: 'Limits', detalle: 'At three sigma, computed from the process itself, not from the wish.' },
+          { titulo: 'Rules', detalle: 'A point outside, or runs and trends that chance does not explain.' },
+          { titulo: 'Capability', detalle: 'Cp and Cpk weigh the voice of the process against the customer’s.' },
+          { titulo: 'Decision', detalle: 'Adjusting a stable process makes it worse: first tell the causes apart.' },
+        ],
+      },
+      nota: {
+        es: 'La demo permite mover la media y abrir la variación para ver cuál de las dos detecta antes la carta, que es la pregunta que importa en piso.',
+        en: 'The demo lets you shift the mean and widen the spread to see which of the two the chart catches first, which is the question that matters on the floor.',
+      },
+    },
+    repo: 'https://github.com/LeFarfane/demos',
   },
 ];
 

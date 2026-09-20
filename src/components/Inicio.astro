@@ -16,7 +16,7 @@ const t = {
   es: {
     ceja: 'Portafolio · 2026',
     lead: 'Construyo sistemas completos para negocios e investigación. Tomamos un problema, generamos preguntas y desarrollamos herramientas para obtener las respuestas.',
-    lead2: 'A continuación se presentan cuatro proyectos en distintas ramas:',
+    lead2: 'A continuación se presentan seis proyectos en distintas ramas, más una demostración técnica:',
     verProyectos: 'Ver proyectos',
     escribeme: 'Escríbeme',
     ficha: [
@@ -28,12 +28,6 @@ const t = {
     proyectosTitulo: 'Proyectos',
     proyectosIntro:
       'Las siguientes demos utilizan datos simulados por algoritmos de aleatoriedad. Toda la información de los clientes se mantiene confidencial.',
-    otro: {
-      ceja: 'También',
-      titulo: 'Código postal a partir de coordenadas',
-      texto:
-        'Herramienta de línea de comandos en Python, sin dependencias, que obtiene el código postal de miles de coordenadas: Census (ZCTA) en EE. UU. y OpenStreetMap en el resto, con votación entre puntos vecinos cerca de las fronteras y un ritmo que respeta a los servicios públicos.',
-    },
     enfoqueTitulo: 'Flujo de trabajo',
     enfoqueIntro: 'Empresa, negocio o laboratorio: cada número se cuadra, cada decisión se documenta.',
     principios: [
@@ -76,7 +70,7 @@ const t = {
   en: {
     ceja: 'Portfolio · 2026',
     lead: 'I build complete systems for business and for research. We take a problem, turn it into questions, and build the tools that get the answers.',
-    lead2: 'Four projects follow, each on a different branch:',
+    lead2: 'Six projects follow, each on a different branch, plus a technical demonstration:',
     verProyectos: 'See projects',
     escribeme: 'Get in touch',
     ficha: [
@@ -88,12 +82,6 @@ const t = {
     proyectosTitulo: 'Projects',
     proyectosIntro:
       'The demos below run on data simulated by randomization algorithms. All client information stays confidential.',
-    otro: {
-      ceja: 'Also',
-      titulo: 'ZIP codes from coordinates',
-      texto:
-        'A dependency-free Python command-line tool that finds the postal code for thousands of coordinates: Census (ZCTA) in the US and OpenStreetMap elsewhere, with neighbor voting near boundaries and a request rate that respects public services.',
-    },
     enfoqueTitulo: 'How the work runs',
     enfoqueIntro: 'Company, small business or lab: every number reconciles, every decision is written down.',
     principios: [
@@ -178,18 +166,6 @@ const t = {
     <div class="rejilla-proyectos">
       {proyectos.map((p, i) => <TarjetaProyecto proyecto={p} lang={lang} indice={i + 1} />)}
     </div>
-    <article class="tarjeta otro-proyecto">
-      <div>
-        <p class="ceja">{t.otro.ceja}</p>
-        <h3>{t.otro.titulo}</h3>
-        <p>{t.otro.texto}</p>
-      </div>
-      <ul class="chips">
-        <li class="chip">Python</li>
-        <li class="chip">REST APIs</li>
-        <li class="chip">CSV</li>
-      </ul>
-    </article>
   </div>
 </section>
 

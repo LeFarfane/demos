@@ -46,7 +46,7 @@ No debe arrojar nada. La última vez que se corrió, el 18 de septiembre de 2026
 - Sin errores de consola en ninguna demo.
 - Sin desbordamiento horizontal a 375 px de ancho.
 - Tema claro y oscuro, en español e inglés.
-- En la dirección publicada responden `/`, `/en/`, las cuatro páginas de proyecto en ambos idiomas, y una ruta inexistente devuelve 404.
+- En la dirección publicada responden `/`, `/en/`, las siete páginas de proyecto en ambos idiomas, y una ruta inexistente devuelve 404.
 
 **Pendiente inmediato — un paso manual en el panel de Cloudflare:**
 
@@ -106,7 +106,7 @@ Cosas que conviene saber antes de tocar:
 
 ## 6. Los datos simulados
 
-`scripts/generar-datos.mjs` produce cuatro archivos en `src/data/demo/`. Es determinista: correrlo dos veces da archivos idénticos. Cada demo tiene su propia semilla, así que ajustar una no mueve las cifras de las otras.
+`scripts/generar-datos.mjs` produce ocho archivos en `src/data/demo/`. Es determinista: correrlo dos veces da archivos idénticos. Cada demo tiene su propia semilla, así que ajustar una no mueve las cifras de las otras.
 
 - **farmacia.json** — dos años de tickets con estacionalidad respiratoria, efecto quincena y doble pico diario; más una foto de inventario con lotes por caducar. Categorías, precios y márgenes inventados.
 - **agenda.json** — un día de ocho médicos, con un "guion" por cita: a qué hora llega el paciente, cuándo entra, cuándo sale y cuándo paga. La demo mueve el reloj y deriva el estado de esos sellos, igual que el sistema real.
@@ -159,4 +159,4 @@ npm run datos && npm run build     # deben terminar sin errores
 npx wrangler deploy                # publica
 ```
 
-Después, revisa en el navegador: portada en los dos idiomas, las cuatro demos (filtros, reloj de la agenda, umbrales del volcán, reproducción del transcriptor), el cambio de tema y el ancho de 375 px. Y vuelve a correr la revisión de privacidad de §2.
+Después, revisa en el navegador: portada en los dos idiomas, las demos (filtros de la farmacia y sus pruebas, reloj de la agenda, calendario de noches, umbrales del volcán, votación del mapa postal, reproducción del transcriptor, carta de control), el cambio de tema y el ancho de 375 px. Y vuelve a correr la revisión de privacidad de §2.

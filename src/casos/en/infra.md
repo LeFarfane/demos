@@ -1,0 +1,30 @@
+## The context
+
+The two systems I use as examples in this portfolio —a pharmacy's data platform and a specialty medical center's scheduling system— do not live in anyone's cloud: they run on a server I administer myself. Building them was half the work. The other half is the question that almost never comes up in the first meeting: if something does not run one night, who finds out, and when?
+
+## What is underneath
+
+A Debian server with the pieces split into layers, each with a single job:
+
+- **Docker Compose** so each system lives in its own containers, with its own database and variables, with no way to step on the other.
+- **systemd timers** rather than cron: they are registered like any other service, inspected with `systemctl`, and they leave their trace in the system journal.
+- **Cloudflare Tunnel** as the only way out to the internet. Not a single port is open on the router: the tunnel dials out from inside, and what gets published is published by name, not by IP address.
+- **Uptime Kuma** watching, with **rclone** and **pg_dump** moving backups around.
+
+## The heartbeat
+
+Watching something happen is easy. The hard part is finding out that something **did not** happen.
+
+So the nightly chain does not report when it fails: it reports when it succeeds. As the last stage closes, it sends a heartbeat to Uptime Kuma, which is waiting for it inside a time window. If the heartbeat never arrives —because the process died, because the server shut down, because someone unplugged something by accident— the silence is the alarm, and the alert lands in Discord. A dead process cannot send its own error report; a dead process can only go quiet.
+
+## When something fails
+
+The chain stops at the stage that failed, and the later stages never run. That is deliberate: I would rather the dashboards keep yesterday's data with a visible notice than fill up with a half-finished load nobody knows how to read. An old number labelled as old is honest; an incomplete number that looks fresh is a trap.
+
+## Backups
+
+`pg_dump` every night, thirty days of retention on the local disk, and a copy off-site. Local retention covers the ordinary accident —someone deleted something on Tuesday—; the remote copy covers the accident that takes the whole machine.
+
+## What the demo shows
+
+Ninety simulated weeknights, shaped the way the real ones are: mostly clean, a few slow, and three failures with different causes. Pick a square to see that night's six stages and how long each took, and pick a failure to see the full trace: where it stopped, when the silence was noticed, and when the alert went out.

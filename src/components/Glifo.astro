@@ -16,6 +16,19 @@ const puntosVolcan = [
 ] as const;
 
 const barras = [10, 18, 26, 14, 30, 22, 8, 16, 28, 34, 20, 12, 24, 30, 18, 10, 6, 14, 26, 20, 12, 22, 16, 8];
+
+// Noventa noches en miniatura: casi todas bien, unas lentas y una caída.
+const noches = Array.from({ length: 36 }, (_, i) => (i === 14 ? 'fallo' : i === 5 || i === 27 ? 'tarde' : 'ok'));
+
+// Dos zonas partidas por una frontera, con puntos a cada lado.
+const puntosCp = [
+  [26, 22, 'a'], [38, 16, 'a'], [20, 40, 'a'], [44, 34, 'a'], [32, 52, 'a'], [52, 20, 'a'], [16, 62, 'a'],
+  [64, 30, 'b'], [78, 22, 'b'], [92, 40, 'b'], [70, 54, 'b'], [104, 30, 'b'], [86, 64, 'b'], [118, 46, 'b'],
+  [58, 44, 'x'], [62, 66, 'x'],
+];
+
+// Carta de control: el penúltimo punto se sale por arriba.
+const spcY = [52, 46, 56, 50, 44, 54, 48, 58, 46, 52, 42, 50, 22, 48];
 ---
 
 <svg class="glifo" viewBox="0 0 160 90" aria-hidden="true" focusable="false">
@@ -78,6 +91,49 @@ const barras = [10, 18, 26, 14, 30, 22, 8, 16, 28, 34, 20, 12, 24, 30, 18, 10, 6
         <rect class="g-texto" x="36" y="67" width="78" height="7" rx="2" />
         <rect class="g-hora" x="10" y="80" width="22" height="7" rx="2" />
         <rect class="g-texto" x="36" y="80" width="92" height="7" rx="2" />
+      </>
+    )
+  }
+  {
+    id === 'infra' && (
+      <>
+        {noches.map((estado, i) => (
+          <rect class={`g-noche g-noche--${estado}`} x={10 + (i % 12) * 12} y={16 + Math.floor(i / 12) * 22} width="9" height="16" rx="2" />
+        ))}
+        <line class="g-base" x1="8" y1="84" x2="152" y2="84" />
+        <circle class="g-latido" cx="16" cy="84" r="3" />
+        <circle class="g-latido" cx="48" cy="84" r="3" />
+        <circle class="g-latido" cx="80" cy="84" r="3" />
+        <circle class="g-latido g-latido--falta" cx="112" cy="84" r="3" />
+        <circle class="g-latido" cx="144" cy="84" r="3" />
+      </>
+    )
+  }
+  {
+    id === 'codigopostal' && (
+      <>
+        <path class="g-frontera" d="M58 4 C 54 26, 66 40, 60 58 C 56 72, 64 80, 60 88" />
+        {puntosCp.map(([cx, cy, c]) => (
+          <circle class={`g-cp g-cp--${c}`} cx={cx} cy={cy} r="3.4" />
+        ))}
+        <text class="g-cp-etq" x="26" y="82">CP 01</text>
+        <text class="g-cp-etq" x="96" y="82">CP 02</text>
+      </>
+    )
+  }
+  {
+    id === 'spc' && (
+      <>
+        <line class="g-limite-spc" x1="8" y1="26" x2="152" y2="26" />
+        <line class="g-limite-spc" x1="8" y1="74" x2="152" y2="74" />
+        <line class="g-central-spc" x1="8" y1="50" x2="152" y2="50" />
+        <path
+          class="g-linea g-s1"
+          d={spcY.map((y, i) => `${i === 0 ? 'M' : 'L'}${12 + i * 10.5} ${y}`).join(' ')}
+        />
+        {spcY.map((y, i) => (
+          <circle class={`g-punto-spc${y < 26 || y > 74 ? ' g-punto-spc--fuera' : ''}`} cx={12 + i * 10.5} cy={y} r="2.6" />
+        ))}
       </>
     )
   }
@@ -178,6 +234,57 @@ const barras = [10, 18, 26, 14, 30, 22, 8, 16, 28, 34, 20, 12, 24, 30, 18, 10, 6
   }
   .g-texto {
     fill: var(--axis);
+  }
+  .g-noche {
+    fill: var(--seq-2);
+  }
+  .g-noche--tarde {
+    fill: var(--warning);
+  }
+  .g-noche--fallo {
+    fill: var(--critical);
+  }
+  .g-latido {
+    fill: var(--accent);
+  }
+  .g-latido--falta {
+    fill: none;
+    stroke: var(--critical);
+    stroke-width: 1.5;
+  }
+  .g-frontera {
+    fill: none;
+    stroke: var(--axis);
+    stroke-width: 1.4;
+  }
+  .g-cp {
+    fill: var(--deemph);
+  }
+  .g-cp--b {
+    fill: var(--deemph);
+  }
+  .g-cp--x {
+    fill: var(--series-1);
+  }
+  .g-cp-etq {
+    fill: var(--axis-ink);
+    font-size: 9px;
+    font-family: var(--font-sans);
+  }
+  .g-limite-spc {
+    stroke: var(--critical);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .g-central-spc {
+    stroke: var(--axis);
+    stroke-width: 1;
+  }
+  .g-punto-spc {
+    fill: var(--series-1);
+  }
+  .g-punto-spc--fuera {
+    fill: var(--critical);
   }
   .g-texto--activo {
     fill: var(--ink-2);
