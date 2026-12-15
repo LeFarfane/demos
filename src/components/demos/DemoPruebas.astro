@@ -55,6 +55,11 @@ const t = {
 </div>
 
 <style is:global>
+  /* Las columnas admiten encogerse: sin esto, la tabla de ejemplo ensancha la página en celular. */
+  .demo-pruebas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .demo-pruebas .pruebas__cabecera h3 {
     font-size: 1.05rem;
     margin: 0 0 0.35rem;
@@ -161,7 +166,7 @@ const t = {
 
   @media (max-width: 900px) {
     .rejilla-pruebas {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

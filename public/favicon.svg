@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <style>
-    rect { fill: #085041; }
-    text { fill: #ffffff; }
-    @media (prefers-color-scheme: dark) { rect { fill: #5dcaa5; } text { fill: #1b1b1a; } }
-  </style>
-  <rect width="64" height="64" rx="14"/>
-  <text x="32" y="41" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-1">EF</text>
-</svg>
