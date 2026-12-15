@@ -1,27 +1,51 @@
 /* =====================================================================
-   Tokens — claro por omisión; oscuro por preferencia del sistema o por
-   el botón de tema (data-theme en <html>), que gana en ambos sentidos.
-   Los colores de gráficas vienen de la paleta validada (dataviz):
-   serie 1–2 y polos divergentes pasan CVD y contraste en ambos modos.
+   Tokens: el sistema de diseño de farfanlab.uk.
+   Verde de marca #1D9E75 (claro) / #5DCAA5 (oscuro); pieza #9FE1CB / #E1F5EE;
+   verde profundo #085041 para texto y botones sobre fondo claro (contraste AA).
+   Títulos en Space Grotesk, etiquetas en Space Mono, texto en Inter.
+   Claro por omisión; oscuro por preferencia del sistema o por el botón de
+   tema (data-theme en <html>), que gana en ambos sentidos.
+   Los colores de gráficas no son de marca, son de datos: vienen de la paleta
+   validada (dataviz). En oscuro la rampa secuencial se volvió a escalonar y
+   validar contra el fondo de las tarjetas (#353532): su tono más tenue queda
+   arriba de 2:1. El rojo crítico va un paso más claro por la misma razón.
    ===================================================================== */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fuentes/space-grotesk-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../fuentes/space-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  --bg: #f9f9f7;
-  --surface: #fcfcfb;
-  --surface-2: #f2f1ed;
-  --surface-3: #e9e8e3;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #6b6964;
+  --bg: #ffffff;
+  --banda: #f1efe8;
+  --surface: #ffffff;
+  --surface-2: #f1efe8;
+  --surface-3: #e4e1d6;
+  --ink: #2c2c2a;
+  --ink-2: #55534d;
+  --muted: #66645e;
   --axis-ink: #898781;
-  --hairline: #e1e0d9;
+  --hairline: #dedad0;
   --axis: #c3c2b7;
-  --accent: #0f6b62;
-  --accent-hover: #0a524b;
+  --verde: #1d9e75;
+  --pieza: #9fe1cb;
+  --accent: #085041;
+  --accent-hover: #0b6a56;
   --accent-ink: #ffffff;
-  --accent-soft: #e2eeeb;
-  --focus: #2a78d6;
-  --shadow: 0 1px 2px rgba(11, 11, 11, 0.04), 0 10px 30px rgba(11, 11, 11, 0.06);
+  --accent-soft: #e1f5ee;
+  --focus: #1d9e75;
+  --shadow: 0 1px 2px rgba(44, 44, 42, 0.04), 0 10px 30px rgba(44, 44, 42, 0.07);
 
   --series-1: #2a78d6;
   --series-2: #eb6834;
@@ -67,6 +91,8 @@
   --radius: 14px;
   --radius-sm: 10px;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-titulos: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
+  --font-etiqueta: 'Space Mono', 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --contenedor: 1160px;
   --gutter: clamp(16px, 4vw, 32px);
@@ -75,37 +101,41 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0d0d0d;
-    --surface: #1a1a19;
-    --surface-2: #222220;
-    --surface-3: #2c2c2a;
-    --ink: #ffffff;
-    --ink-2: #c3c2b7;
-    --muted: #a09e96;
-    --axis-ink: #898781;
-    --hairline: #2c2c2a;
-    --axis: #3d3d3a;
-    --accent: #5cc8b8;
-    --accent-hover: #86dbcf;
-    --accent-ink: #062b27;
-    --accent-soft: #10302c;
-    --focus: #6da7ec;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --bg: #2c2c2a;
+    --banda: #252523;
+    --surface: #353532;
+    --surface-2: #252523;
+    --surface-3: #1f1f1d;
+    --ink: #f1efe8;
+    --ink-2: #c9c6bc;
+    --muted: #aeaba2;
+    --axis-ink: #a3a199;
+    --hairline: #4a4945;
+    --axis: #5f5e58;
+    --verde: #5dcaa5;
+    --pieza: #e1f5ee;
+    --accent: #5dcaa5;
+    --accent-hover: #7fd8b9;
+    --accent-ink: #1b1b1a;
+    --accent-soft: #2f4a40;
+    --focus: #9fe1cb;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.25);
     --series-1: #3987e5;
     --series-2: #d95926;
     --series-3: #199e70;
     --div-neg: #3987e5;
     --div-pos: #e66767;
-    --deemph: #4a4a46;
+    --deemph: #5c5b56;
+    --critical: #e05252;
     --good-text: #3cc13c;
     --bad-text: #f07b7b;
-    --seq-1: #0d366b;
-    --seq-2: #184f95;
-    --seq-3: #256abf;
-    --seq-4: #3987e5;
-    --seq-5: #6da7ec;
-    --seq-6: #9ec5f4;
-    --seq-7: #cde2fb;
+    --seq-1: #2565b6;
+    --seq-2: #2f78d2;
+    --seq-3: #4a90e8;
+    --seq-4: #6da7ec;
+    --seq-5: #8dbbf1;
+    --seq-6: #b0d0f6;
+    --seq-7: #d6e7fc;
     --est-futura: #77756e;
     --est-futura-bg: #232321;
     --est-confirmada: #3fb8c9;
@@ -129,37 +159,41 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d0d0d;
-  --surface: #1a1a19;
-  --surface-2: #222220;
-  --surface-3: #2c2c2a;
-  --ink: #ffffff;
-  --ink-2: #c3c2b7;
-  --muted: #a09e96;
-  --axis-ink: #898781;
-  --hairline: #2c2c2a;
-  --axis: #3d3d3a;
-  --accent: #5cc8b8;
-  --accent-hover: #86dbcf;
-  --accent-ink: #062b27;
-  --accent-soft: #10302c;
-  --focus: #6da7ec;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --bg: #2c2c2a;
+  --banda: #252523;
+  --surface: #353532;
+  --surface-2: #252523;
+  --surface-3: #1f1f1d;
+  --ink: #f1efe8;
+  --ink-2: #c9c6bc;
+  --muted: #aeaba2;
+  --axis-ink: #a3a199;
+  --hairline: #4a4945;
+  --axis: #5f5e58;
+  --verde: #5dcaa5;
+  --pieza: #e1f5ee;
+  --accent: #5dcaa5;
+  --accent-hover: #7fd8b9;
+  --accent-ink: #1b1b1a;
+  --accent-soft: #2f4a40;
+  --focus: #9fe1cb;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.25);
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
   --div-neg: #3987e5;
   --div-pos: #e66767;
-  --deemph: #4a4a46;
+  --deemph: #5c5b56;
+  --critical: #e05252;
   --good-text: #3cc13c;
   --bad-text: #f07b7b;
-  --seq-1: #0d366b;
-  --seq-2: #184f95;
-  --seq-3: #256abf;
-  --seq-4: #3987e5;
-  --seq-5: #6da7ec;
-  --seq-6: #9ec5f4;
-  --seq-7: #cde2fb;
+  --seq-1: #2565b6;
+  --seq-2: #2f78d2;
+  --seq-3: #4a90e8;
+  --seq-4: #6da7ec;
+  --seq-5: #8dbbf1;
+  --seq-6: #b0d0f6;
+  --seq-7: #d6e7fc;
   --est-futura: #77756e;
   --est-futura-bg: #232321;
   --est-confirmada: #3fb8c9;
@@ -215,17 +249,22 @@ svg {
 a {
   color: var(--accent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.18em;
 }
 
 a:hover {
   color: var(--accent-hover);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
   border-radius: 4px;
+}
+::selection {
+  background: #9fe1cb;
+  color: #04342a;
 }
 
 h1,
@@ -233,9 +272,12 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 650;
+  font-family: var(--font-titulos);
+  font-weight: 500;
+  /* Space Grotesk solo viene en 500: que un peso mayor no se engorde a la fuerza. */
+  font-synthesis-weight: none;
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -273,9 +315,9 @@ button {
   top: 12px;
   z-index: 100;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .saltar:focus {
@@ -293,12 +335,12 @@ button {
 }
 
 .ceja {
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent);
 }
 
 /* =====================================================================
@@ -308,18 +350,21 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.72rem 1.15rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 560;
+  padding: 0.8rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.boton:active {
+  transform: translateY(1px);
 }
 
 .boton--primario {
@@ -334,12 +379,12 @@ button {
 
 .boton--secundario {
   background: transparent;
-  border-color: var(--axis);
+  border-color: var(--hairline);
   color: var(--ink);
 }
 
 .boton--secundario:hover {
-  border-color: var(--ink-2);
+  border-color: var(--verde);
   color: var(--ink);
 }
 
@@ -358,7 +403,7 @@ button {
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.72rem;
   line-height: 1.5;
 }
@@ -372,29 +417,29 @@ button {
 .estado {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  font-weight: 560;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--ink-2);
 }
 
 .estado::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 50%;
-  background: var(--good);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent);
+  background: var(--verde);
+}
+.estado--produccion {
+  color: var(--accent);
 }
 
 .estado--concluido::before {
   background: var(--series-1);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--series-1) 22%, transparent);
 }
 
 .estado--propio::before {
   background: var(--axis-ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--axis-ink) 22%, transparent);
 }
 
 .aviso-simulado {
@@ -402,7 +447,7 @@ button {
   align-items: flex-start;
   gap: 0.7rem;
   padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--verde) 40%, transparent);
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--ink);
@@ -426,9 +471,9 @@ button {
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--hairline);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .encabezado__fila {
@@ -443,7 +488,9 @@ button {
   align-items: center;
   gap: 0.6rem;
   color: var(--ink);
-  font-weight: 650;
+  font-family: var(--font-titulos);
+  font-size: 1.1rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -457,9 +504,10 @@ button {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--accent);
   color: var(--accent-ink);
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -479,16 +527,29 @@ button {
 
 .nav a {
   display: block;
-  padding: 0.45rem 0.7rem;
+  padding: 0.5rem 0.7rem;
   border-radius: 8px;
-  color: var(--ink-2);
-  font-size: 0.92rem;
+  color: var(--ink);
+  font-size: 0.95rem;
   text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 .nav a:hover {
   background: var(--surface-2);
   color: var(--ink);
+}
+/* El último enlace (Contacto) es el botón del encabezado, como en farfanlab.uk. */
+.nav li:last-child a {
+  margin-left: 0.4rem;
+  padding-inline: 0.95rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.nav li:last-child a:hover {
+  background: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .encabezado__acciones {
@@ -504,18 +565,18 @@ button {
   height: 38px;
   padding: 0 0.55rem;
   border: 1px solid var(--hairline);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
   cursor: pointer;
 }
 
 .accion-icono:hover {
-  border-color: var(--axis);
+  border-color: var(--verde);
   color: var(--ink);
 }
 
@@ -619,9 +680,9 @@ button {
 .hero__nombre {
   margin-top: 0.9rem;
   font-size: clamp(2.5rem, 6.6vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
 }
 
 .hero__rol {
@@ -661,9 +722,9 @@ button {
 
 .ficha dt {
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -684,7 +745,13 @@ button {
 
 .seccion {
   padding-block: clamp(56px, 9vw, 104px);
-  border-top: 1px solid var(--hairline);
+}
+/* Bandas alternas, como en farfanlab.uk: el cambio de fondo separa las secciones. */
+.seccion--alterna {
+  background: var(--banda);
+}
+.seccion--alterna .bloque-lateral .chip {
+  background: var(--surface);
 }
 
 .seccion__cabecera {
@@ -695,8 +762,8 @@ button {
 }
 
 .seccion__titulo {
-  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
-  letter-spacing: -0.025em;
+  font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+  letter-spacing: -0.02em;
 }
 
 .seccion__intro {
@@ -728,13 +795,13 @@ button {
 }
 
 .proyecto-tarjeta:hover {
-  border-color: var(--axis);
+  border-color: var(--verde);
   box-shadow: var(--shadow);
   transform: translateY(-2px);
 }
 
 .proyecto-tarjeta:focus-within {
-  border-color: var(--accent);
+  border-color: var(--verde);
 }
 
 .proyecto-tarjeta__glifo {
@@ -793,9 +860,11 @@ button {
 }
 
 .mini-cifras strong {
-  font-size: 1.2rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  color: var(--accent);
+  font-family: var(--font-titulos);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .mini-cifras span {
@@ -817,7 +886,7 @@ button {
 .ver-caso {
   color: var(--accent);
   font-size: 0.9rem;
-  font-weight: 560;
+  font-weight: 600;
 }
 
 .otro-proyecto {
@@ -865,7 +934,7 @@ button {
 
 .principio__num {
   color: var(--accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.75rem;
 }
 
@@ -925,13 +994,13 @@ button {
 .lt__periodo {
   padding-top: 3px;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.78rem;
 }
 
 .lt__rol {
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-size: 1.15rem;
+  font-weight: 500;
 }
 
 .lt__lugar {
@@ -963,11 +1032,11 @@ button {
 
 .bloque-lateral h3 {
   margin-bottom: 10px;
-  color: var(--muted);
-  font-family: var(--font-mono);
+  color: var(--accent);
+  font-family: var(--font-etiqueta);
   font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -986,19 +1055,23 @@ button {
 
 .grupo-habilidades h4 {
   margin-bottom: 8px;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: 0;
 }
 
 .contacto {
   display: grid;
   gap: 18px;
   padding: clamp(28px, 5vw, 52px);
+  border-color: transparent;
+  background: var(--accent-soft);
 }
 
 .contacto h2 {
   font-size: clamp(1.8rem, 4vw, 2.6rem);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .contacto p {
@@ -1039,7 +1112,7 @@ button {
   max-width: 24ch;
   margin-top: 0.7rem;
   font-size: clamp(2rem, 4.8vw, 3.2rem);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
 .caso-resumen {
@@ -1060,9 +1133,9 @@ button {
 
 .caso-meta dt {
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -1097,11 +1170,11 @@ button {
 
 .caso-cuerpo aside h2 {
   margin-bottom: 10px;
-  color: var(--muted);
-  font-family: var(--font-mono);
+  color: var(--accent);
+  font-family: var(--font-etiqueta);
   font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -1136,14 +1209,14 @@ button {
 }
 
 .caso-nav a:hover {
-  border-color: var(--axis);
+  border-color: var(--verde);
 }
 
 .caso-nav a span {
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.74rem;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .caso-nav .siguiente {
@@ -1233,7 +1306,7 @@ button {
 .prosa blockquote {
   margin: 1.4em 0;
   padding: 0.1em 0 0.1em 1rem;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--verde);
 }
 
 .prosa blockquote p {
@@ -1268,8 +1341,10 @@ button {
 
 .flujo__titulo {
   margin-bottom: 14px;
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-family: var(--font-titulos);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .flujo__pasos {
@@ -1287,14 +1362,14 @@ button {
   gap: 4px;
   padding: 14px 14px 16px;
   border: 1px solid var(--hairline);
-  border-top: 3px solid var(--accent);
+  border-top: 3px solid var(--verde);
   border-radius: 10px;
   background: var(--surface);
 }
 
 .flujo__num {
   color: var(--accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-etiqueta);
   font-size: 0.72rem;
 }
 

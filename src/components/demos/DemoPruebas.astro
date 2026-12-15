@@ -333,7 +333,7 @@ const t = {
         const etiquetas = [...r.malas].map((k) => {
           if (clave === 'total') return k;
           const [folio, linea] = k.split('|');
-          return `${folio} · ${T.linea.toLowerCase()} ${linea}`;
+          return `${folio} | ${T.linea.toLowerCase()} ${linea}`;
         });
         html('span', 'prueba__estado', bien ? T.pasa(base) : T.falla(r.malas.size, etiquetas.join(', ')), cuerpo);
       }

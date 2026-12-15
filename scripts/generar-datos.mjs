@@ -572,7 +572,7 @@ function construirCatalogo(az) {
       const precio = redondearPrecio(c.precio * az.entre(0.85, 1.18));
       const margen = az.entre(...cat.margen);
       const unidad = c.forma === 'cap' ? 'cápsulas' : 'tabletas';
-      const marca = c.marca ? ` · ${c.marca}` : '';
+      const marca = c.marca ? ` | ${c.marca}` : '';
       const nombre = (c.n ? `${c.nombre}, ${c.n} ${unidad}` : c.nombre) + marca;
       const nombreEn = (c.n ? `${c.nombreEn}, ${c.n} ${UNIDAD_EN[unidad]}` : c.nombreEn) + marca;
       productos.push({
@@ -962,13 +962,13 @@ const MIRNAS_CONOCIDOS = [
 const CONJUNTOS = [
   {
     id: 'A', muestras: [18, 12],
-    es: { nombre: 'Conjunto A', comparacion: 'Colitis ulcerosa vs. control · biopsia de colon' },
-    en: { nombre: 'Dataset A', comparacion: 'Ulcerative colitis vs. control · colon biopsy' },
+    es: { nombre: 'Conjunto A', comparacion: 'Colitis ulcerosa vs. control | biopsia de colon' },
+    en: { nombre: 'Dataset A', comparacion: 'Ulcerative colitis vs. control | colon biopsy' },
   },
   {
     id: 'B', muestras: [24, 16],
-    es: { nombre: 'Conjunto B', comparacion: 'Enfermedad de Crohn vs. control · suero' },
-    en: { nombre: 'Dataset B', comparacion: "Crohn's disease vs. control · serum" },
+    es: { nombre: 'Conjunto B', comparacion: 'Enfermedad de Crohn vs. control | suero' },
+    en: { nombre: 'Dataset B', comparacion: "Crohn's disease vs. control | serum" },
   },
   {
     id: 'C', muestras: [10, 9],
@@ -1170,14 +1170,14 @@ function generarInfra() {
 // propósito y ver cuáles pruebas los atrapan. Catálogo inventado.
 
 const CAL_PRODUCTOS = [
-  { sku: 'GEN-1042', nombre: 'Paracetamol 500 mg · 20 tab', en: 'Acetaminophen 500 mg · 20 tab', categoria: 'Genéricos', catEn: 'Generics', precio: 38.5 },
-  { sku: 'GEN-1078', nombre: 'Ibuprofeno 400 mg · 10 tab', en: 'Ibuprofen 400 mg · 10 tab', categoria: 'Genéricos', catEn: 'Generics', precio: 44.0 },
-  { sku: 'PAT-2210', nombre: 'Termirel 650 mg · 12 tab', en: 'Termirel 650 mg · 12 tab', categoria: 'Patente', catEn: 'Brand-name', precio: 132.0 },
+  { sku: 'GEN-1042', nombre: 'Paracetamol 500 mg | 20 tab', en: 'Acetaminophen 500 mg | 20 tab', categoria: 'Genéricos', catEn: 'Generics', precio: 38.5 },
+  { sku: 'GEN-1078', nombre: 'Ibuprofeno 400 mg | 10 tab', en: 'Ibuprofen 400 mg | 10 tab', categoria: 'Genéricos', catEn: 'Generics', precio: 44.0 },
+  { sku: 'PAT-2210', nombre: 'Termirel 650 mg | 12 tab', en: 'Termirel 650 mg | 12 tab', categoria: 'Patente', catEn: 'Brand-name', precio: 132.0 },
   { sku: 'PAT-2264', nombre: 'Bronkavit jarabe 120 ml', en: 'Bronkavit syrup 120 ml', categoria: 'Patente', catEn: 'Brand-name', precio: 189.5 },
-  { sku: 'ANT-3301', nombre: 'Amoxicilina 500 mg · 12 cap', en: 'Amoxicillin 500 mg · 12 cap', categoria: 'Antibióticos', catEn: 'Antibiotics', precio: 96.0 },
-  { sku: 'CUR-4410', nombre: 'Gasas estériles 10×10 · 10 pz', en: 'Sterile gauze 10×10 · 10 units', categoria: 'Curación', catEn: 'Medical supplies', precio: 52.0 },
+  { sku: 'ANT-3301', nombre: 'Amoxicilina 500 mg | 12 cap', en: 'Amoxicillin 500 mg | 12 cap', categoria: 'Antibióticos', catEn: 'Antibiotics', precio: 96.0 },
+  { sku: 'CUR-4410', nombre: 'Gasas estériles 10×10 | 10 pz', en: 'Sterile gauze 10×10 | 10 units', categoria: 'Curación', catEn: 'Medical supplies', precio: 52.0 },
   { sku: 'CUR-4432', nombre: 'Venda elástica 10 cm', en: 'Elastic bandage 10 cm', categoria: 'Curación', catEn: 'Medical supplies', precio: 61.5 },
-  { sku: 'VIT-5520', nombre: 'Vitamina C 1 g · 10 tab efer.', en: 'Vitamin C 1 g · 10 effervescent tab', categoria: 'Vitaminas', catEn: 'Vitamins', precio: 74.0 },
+  { sku: 'VIT-5520', nombre: 'Vitamina C 1 g | 10 tab efer.', en: 'Vitamin C 1 g | 10 effervescent tab', categoria: 'Vitaminas', catEn: 'Vitamins', precio: 74.0 },
   { sku: 'HIG-6604', nombre: 'Alcohol gel 250 ml', en: 'Hand sanitizer gel 250 ml', categoria: 'Higiene', catEn: 'Personal care', precio: 45.0 },
   { sku: 'BEB-7702', nombre: 'Suero oral 625 ml', en: 'Oral rehydration solution 625 ml', categoria: 'Bebidas', catEn: 'Drinks', precio: 28.0 },
 ];
@@ -1249,6 +1249,6 @@ for (const [nombre, datos] of Object.entries(salidas)) {
 }
 
 const { anio } = salidas.farmacia.periodos;
-console.log('\nFarmacia · 12 meses:', anio.kpis);
-console.log('Farmacia · operativo:', salidas.farmacia.operativo.kpis);
-console.log(`Agenda: ${salidas.agenda.citas.length} citas · miRNA: ${salidas.mirna.concordancia.length} concordantes`);
+console.log('\nFarmacia | 12 meses:', anio.kpis);
+console.log('Farmacia | operativo:', salidas.farmacia.operativo.kpis);
+console.log(`Agenda: ${salidas.agenda.citas.length} citas | miRNA: ${salidas.mirna.concordancia.length} concordantes`);

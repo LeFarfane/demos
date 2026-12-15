@@ -20,7 +20,7 @@ const stack = stackDe(p, lang);
     <Glifo id={p.id} />
   </div>
   <div class="proyecto-tarjeta__cuerpo">
-    <p class="ceja">{String(indice).padStart(2, '0')} · {p.tipo[lang]}</p>
+    <p class="ceja">{String(indice).padStart(2, '0')} | {p.tipo[lang]}</p>
     <h3><a href={rutaProyecto(lang, p.slug[lang])}>{p.titulo[lang]}</a></h3>
     <p class="proyecto-tarjeta__resumen">{p.resumen[lang]}</p>
     <ul class="mini-cifras">

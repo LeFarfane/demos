@@ -13,12 +13,12 @@ export const perfil = {
   /** Ruta de un PDF dentro de /public (p. ej. '/cv-eduardo-farfan.pdf') para mostrar "Descargar CV". */
   cv: null as string | null,
   ubicacion: {
-    es: 'San Juan del Río, Querétaro · trabajo remoto',
-    en: 'San Juan del Río, Querétaro, Mexico · remote',
+    es: 'San Juan del Río, Querétaro | trabajo remoto',
+    en: 'San Juan del Río, Querétaro, Mexico | remote',
   } satisfies Bilingue,
   rol: {
-    es: 'Ingeniero en biotecnología · ingeniería y análisis de datos, automatización, pipelines y desarrollo de software',
-    en: 'Biotechnology engineer · data engineering, analytics, automation, data pipelines and software development',
+    es: 'Ingeniero en biotecnología | ingeniería y análisis de datos, automatización, pipelines y desarrollo de software',
+    en: 'Biotechnology engineer | data engineering, analytics, automation, data pipelines and software development',
   } satisfies Bilingue,
 };
 
@@ -41,7 +41,7 @@ export const trayectoria: Hito[] = [
       es: 'Plataforma de datos para una farmacia independiente',
       en: 'Data platform for an independent pharmacy',
     },
-    contexto: { es: 'Cliente · en producción', en: 'Client · in production' },
+    contexto: { es: 'Cliente | en producción', en: 'Client | in production' },
     puntos: {
       es: [
         'Diseñé y opero la cadena completa, del punto de venta al tablero: el respaldo diario del sistema de caja se baja con rclone, se restaura cada noche en una réplica MySQL en contenedor y se lee siempre con un usuario de solo lectura. La caja en operación nunca se consulta.',
@@ -65,7 +65,7 @@ export const trayectoria: Hito[] = [
       es: 'Agenda de consultorios para un centro de especialidades',
       en: 'Scheduling system for a specialty medical center',
     },
-    contexto: { es: 'Cliente · en uso diario, ~20 médicos', en: 'Client · in daily use, ~20 physicians' },
+    contexto: { es: 'Cliente | en uso diario, ~20 médicos', en: 'Client | in daily use, ~20 physicians' },
     puntos: {
       es: [
         'Arranqué con un documento de alcance que dice tanto lo que el centro necesita como lo que no —sin expediente clínico, sin facturación, sin agendamiento en línea—, y ese criterio descartó más de una docena de herramientas comerciales antes de escribir la primera línea de código.',
@@ -73,7 +73,7 @@ export const trayectoria: Hito[] = [
         'El estado de cada cita se deriva con la misma función en el servidor y en el navegador, y son ocho: de futura y confirmada hasta atendida, no asistió o cancelada.',
         'En PostgreSQL, restricciones de exclusión hacen imposible empalmar a un médico o a un consultorio: el empalme lo rechaza la base de datos, no la interfaz.',
         'Los recordatorios salen por la WhatsApp Cloud API 48 horas hábiles antes, con botón para confirmar; los médicos ven su semana con un link firmado sin contraseña y una suscripción iCal a su propio calendario.',
-        'Corre en Docker Compose sobre un servidor propio y se publica por Cloudflare Tunnel, sin puertos abiertos en el router, con pg_dump nocturno: 30 días en local y copia fuera del sitio.',
+        'Corre en Docker Compose sobre un equipo dentro de la clínica y se publica por Cloudflare Tunnel, sin puertos abiertos en el router, con pg_dump nocturno: 30 días en local y copia fuera del sitio.',
       ],
       en: [
         'Opened with a scope document stating what the center needs and what it does not —no medical records, no invoicing, no online self-booking— and those constraints eliminated more than a dozen off-the-shelf products before the first line of code.',
@@ -81,7 +81,7 @@ export const trayectoria: Hito[] = [
         'Each appointment’s status is derived by the same function on the server and in the browser, and there are eight of them: from upcoming and confirmed through completed, no-show or canceled.',
         'In PostgreSQL, exclusion constraints make double-booking a physician or a room impossible: the overlap is rejected by the database, not by the application layer.',
         'Reminders go out through the WhatsApp Cloud API 48 business hours in advance, with one-tap confirmation; physicians see their week through a signed passwordless URL and an iCal subscription in their own calendar.',
-        'It runs on Docker Compose on a server I administer and is published through Cloudflare Tunnel, with no inbound ports open on the router, and a nightly pg_dump: 30-day local retention plus an off-site copy.',
+        'It runs on Docker Compose on a machine inside the clinic and is published through Cloudflare Tunnel, with no inbound ports open on the router, and a nightly pg_dump: 30-day local retention plus an off-site copy.',
       ],
     },
   },
@@ -92,8 +92,8 @@ export const trayectoria: Hito[] = [
       en: 'miRNA-seq meta-analysis in inflammatory bowel disease',
     },
     contexto: {
-      es: 'Investigación · Instituto de Biotecnología, UNAM · proyecto terminal',
-      en: 'Research · Institute of Biotechnology, UNAM · capstone project',
+      es: 'Investigación | Instituto de Biotecnología, UNAM | proyecto terminal',
+      en: 'Research | Institute of Biotechnology, UNAM | capstone project',
     },
     puntos: {
       es: [
@@ -118,7 +118,7 @@ export const trayectoria: Hito[] = [
       es: 'Código postal a partir de coordenadas',
       en: 'Postal codes from coordinates',
     },
-    contexto: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geospatial data' },
+    contexto: { es: 'Herramienta propia | Geodatos', en: 'In-house tool | Geospatial data' },
     puntos: {
       es: [
         'Escribí una herramienta de línea de comandos en Python, sin una sola dependencia externa, que resuelve el código postal de miles de coordenadas a partir de dos fuentes públicas: las áreas ZCTA del censo en Estados Unidos y la geocodificación inversa de OpenStreetMap en el resto.',
@@ -139,8 +139,8 @@ export const trayectoria: Hito[] = [
       en: 'Real-time transcription for interpreters',
     },
     contexto: {
-      es: 'Herramienta propia · 5,000+ h de interpretación médica y legal',
-      en: 'In-house tool · 5,000+ hours of medical and legal interpreting',
+      es: 'Herramienta propia | 5,000+ h de interpretación médica y legal',
+      en: 'In-house tool | 5,000+ hours of medical and legal interpreting',
     },
     puntos: {
       es: [
@@ -165,12 +165,12 @@ export const formacion = {
     en: 'B.Eng. in Biotechnology — Universidad Abierta y a Distancia de México (UnADM), 2026',
   } satisfies Bilingue,
   certificaciones: {
-    es: 'Intérprete certificado inglés–español (2018) · Certificación médico-legal (2024)',
-    en: 'Certified English–Spanish interpreter (2018) · Medical-legal interpreting certification (2024)',
+    es: 'Intérprete certificado inglés–español (2018) | Certificación médico-legal (2024)',
+    en: 'Certified English–Spanish interpreter (2018) | Medical-legal interpreting certification (2024)',
   } satisfies Bilingue,
   idiomas: {
-    es: 'Español nativo · Inglés C2 (TOEFL ITP) · Japonés, rumbo al JLPT N3',
-    en: 'Native Spanish · English C2 (TOEFL ITP) · Japanese, working toward JLPT N3',
+    es: 'Español nativo | Inglés C2 (TOEFL ITP) | Japonés, rumbo al JLPT N3',
+    en: 'Native Spanish | English C2 (TOEFL ITP) | Japanese, working toward JLPT N3',
   } satisfies Bilingue,
 };
 
@@ -181,24 +181,24 @@ export const formacion = {
 export const habilidades: { grupo: Bilingue; items: string[] | Bilingue<string[]> }[] = [
   {
     grupo: { es: 'Datos', en: 'Data' },
-    items: ['Python · pandas · NumPy', 'SQL', 'dbt', 'PostgreSQL', 'MySQL', 'R · tidyverse · DESeq2', 'Metabase', 'Streamlit', 'Plotly'],
+    items: ['Python | pandas | NumPy', 'SQL', 'dbt', 'PostgreSQL', 'MySQL', 'R | tidyverse | DESeq2', 'Metabase', 'Streamlit', 'Plotly'],
   },
   {
     grupo: { es: 'Software e infraestructura', en: 'Software & infrastructure' },
-    items: ['TypeScript', 'Next.js', 'Node.js', 'Docker Compose', 'Linux · systemd', 'Git', 'Cloudflare Tunnel', 'WhatsApp Cloud API'],
+    items: ['TypeScript', 'Next.js', 'Node.js', 'Docker Compose', 'Linux | systemd', 'Git', 'Cloudflare Tunnel', 'WhatsApp Cloud API'],
   },
   {
     grupo: { es: 'Ingeniería de procesos', en: 'Process engineering' },
     items: {
-      es: ['Bioprocesos y escalamiento', 'Control de procesos (PID)', 'Balances de materia y energía', 'Lean Six Sigma · DMAIC'],
-      en: ['Bioprocessing and scale-up', 'Process control (PID)', 'Mass and energy balances', 'Lean Six Sigma · DMAIC'],
+      es: ['Bioprocesos y escalamiento', 'Control de procesos (PID)', 'Balances de materia y energía', 'Lean Six Sigma | DMAIC'],
+      en: ['Bioprocessing and scale-up', 'Process control (PID)', 'Mass and energy balances', 'Lean Six Sigma | DMAIC'],
     },
   },
   {
     grupo: { es: 'Gestión y comunicación', en: 'Management & communication' },
     items: {
-      es: ['Planeación por fases', 'ADRs y documentación técnica', 'Gantt · RACI', 'Comunicación bilingüe ES · EN'],
-      en: ['Phased planning', 'ADRs and technical documentation', 'Gantt · RACI', 'Bilingual communication ES · EN'],
+      es: ['Planeación por fases', 'ADRs y documentación técnica', 'Gantt | RACI', 'Comunicación bilingüe ES | EN'],
+      en: ['Phased planning', 'ADRs and technical documentation', 'Gantt | RACI', 'Bilingual communication ES | EN'],
     },
   },
 ];

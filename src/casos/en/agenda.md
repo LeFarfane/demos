@@ -10,7 +10,7 @@ For each patient the system stores a name, a phone number and whether it is a fi
 
 ## What I built
 
-- **The day board.** Every physician in a column, plus a "Right now" rail that answers what the front desk asks every minute: who is in the waiting room, who is running late and who still has to pay. The per-physician view is built for answering the phone: you enter by doctor, not by time, and open slots are spelled out ("Free · 2 h 30 min").
+- **The day board.** Every physician in a column, plus a "Right now" rail that answers what the front desk asks every minute: who is in the waiting room, who is running late and who still has to pay. The per-physician view is built for answering the phone: you enter by doctor, not by time, and open slots are spelled out ("Free | 2 h 30 min").
 - **Eight statuses, derived rather than stored.** The database holds one status and three timestamps; "running late" is a reading of the clock. The same function computes the status on the server and in the browser, so the board and the side panel never disagree.
 - **Zero double bookings.** Each appointment occupies a physician and a room at the same time. A PostgreSQL exclusion constraint (`EXCLUDE USING gist` over time ranges) prevents two receptionists from booking the same slot in the same second.
 - **The official WhatsApp API.** A reminder 48 business hours ahead —counted against the center's real opening hours— with a button to confirm. Templates never mention the specialty: "appointment with Dr. Ramírez, room 3" is acceptable; the specialty itself can disclose health information.
@@ -23,4 +23,4 @@ The front desk moved to 12-inch tablets, and several interface decisions came fr
 
 ## Operations
 
-Docker Compose on a server I administer, published through Cloudflare Tunnel with no inbound ports open; a nightly `pg_dump` from day one, with 30-day local retention and a copy in Google Drive; and an automated test for every critical rule: double bookings, the appointment lifecycle, QR check-in and the WhatsApp inbox.
+Docker Compose on a machine inside the clinic, published through Cloudflare Tunnel with no inbound ports open; a nightly `pg_dump` from day one, with 30-day local retention and a copy in Google Drive; and an automated test for every critical rule: double bookings, the appointment lifecycle, QR check-in and the WhatsApp inbox.

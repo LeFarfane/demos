@@ -1,15 +1,15 @@
 ## El contexto
 
-Los dos sistemas que uso de ejemplo en este portafolio —la plataforma de datos de una farmacia y la agenda de un centro de especialidades— no viven en la nube de nadie: corren en un servidor que administro yo. Construirlos fue la mitad del trabajo. La otra mitad es la pregunta que casi nunca se hace en la junta inicial: si algo no corre una noche, ¿quién se entera, y cuándo?
+Los dos sistemas que uso de ejemplo en este portafolio —la plataforma de datos de una farmacia y la agenda de un centro de especialidades— no viven en la nube de nadie: los datos de la farmacia corren en un servidor que administro yo, y la agenda en un equipo dentro de la propia clínica. Construirlos fue la mitad del trabajo. La otra mitad es la pregunta que casi nunca se hace en la junta inicial: si algo no corre una noche, ¿quién se entera, y cuándo?
 
 ## Qué hay debajo
 
-Un servidor Debian con las piezas repartidas en capas, cada una con un solo trabajo:
+Un servidor Debian para los datos y un equipo en la clínica para la agenda. En los dos, las mismas piezas repartidas en capas, cada una con un solo trabajo:
 
-- **Docker Compose** para que cada sistema viva en sus propios contenedores, con su base de datos y sus variables, sin posibilidad de pisar al otro.
+- **Docker Compose** para que cada sistema viva en sus propios contenedores, con su base de datos y sus variables, sin depender de lo que tenga instalado el equipo.
 - **Timers de systemd** en lugar de cron: quedan registrados como cualquier otro servicio, se consultan con `systemctl` y dejan su rastro en el diario del sistema.
-- **Cloudflare Tunnel** como única salida al internet. No hay un solo puerto abierto en el router: el túnel sale desde adentro, y lo que se publica se publica por nombre, no por dirección IP.
-- **Uptime Kuma** vigilando, y **rclone** y **pg_dump** moviendo respaldos.
+- **Cloudflare Tunnel** como única salida al internet. No hay un solo puerto abierto en ninguno de los dos routers: cada túnel sale desde adentro, y lo que se publica se publica por nombre, no por dirección IP.
+- **Uptime Kuma** vigilando a los dos desde el servidor, y **rclone** y **pg_dump** moviendo respaldos.
 
 ## El latido
 

@@ -10,7 +10,7 @@ Del paciente solo se guarda nombre, teléfono y si es primera vez. Nada más.
 
 ## Qué construí
 
-- **El tablero del día.** Todos los médicos en columnas y un riel «Ahora mismo» que responde lo que recepción pregunta cada minuto: quién está en sala, quién va tarde y a quién falta cobrarle. La vista por médico está pensada para contestar el teléfono: se entra por el doctor, no por la hora, y los huecos se leen escritos («Libre · 2 h 30 min»).
+- **El tablero del día.** Todos los médicos en columnas y un riel «Ahora mismo» que responde lo que recepción pregunta cada minuto: quién está en sala, quién va tarde y a quién falta cobrarle. La vista por médico está pensada para contestar el teléfono: se entra por el doctor, no por la hora, y los huecos se leen escritos («Libre | 2 h 30 min»).
 - **Ocho estados que se derivan, no se guardan.** En la base solo hay un estado y tres sellos de hora; «va tarde» es una lectura del reloj. La misma función calcula el estado en el servidor y en el navegador, para que el tablero y el panel nunca discrepen.
 - **Cero empalmes.** Cada cita ocupa un médico y un consultorio al mismo tiempo. Una restricción de exclusión en PostgreSQL (`EXCLUDE USING gist` sobre rangos de tiempo) impide que dos recepcionistas agenden el mismo hueco en el mismo segundo.
 - **WhatsApp oficial.** Recordatorio 48 horas hábiles antes —contadas contra el horario real de la clínica— con un botón para confirmar. Las plantillas nunca mencionan la especialidad: «cita con el Dr. Ramírez, consultorio 3» es aceptable; la especialidad puede revelar información de salud.
@@ -23,4 +23,4 @@ Recepción migró a tabletas de 12 pulgadas y varias decisiones de interfaz sali
 
 ## Operación
 
-Docker Compose en un servidor propio, publicado por Cloudflare Tunnel sin abrir puertos; `pg_dump` nocturno desde el primer día, con 30 días en local y copia en Google Drive; y un script de prueba por cada regla crítica: empalmes, ciclo de vida, llegada por QR y bandeja de WhatsApp.
+Docker Compose en un equipo dentro de la clínica, publicado por Cloudflare Tunnel sin abrir puertos; `pg_dump` nocturno desde el primer día, con 30 días en local y copia en Google Drive; y un script de prueba por cada regla crítica: empalmes, ciclo de vida, llegada por QR y bandeja de WhatsApp.

@@ -28,7 +28,7 @@ export const proyectos: Proyecto[] = [
     id: 'farmacia',
     slug: { es: 'plataforma-datos-farmacia', en: 'pharmacy-data-platform' },
     anio: '2026',
-    tipo: { es: 'Cliente · Farmacia independiente', en: 'Client · Independent pharmacy' },
+    tipo: { es: 'Cliente | Farmacia independiente', en: 'Client | Independent pharmacy' },
     estado: { es: 'En producción', en: 'In production' },
     tono: 'produccion',
     titulo: {
@@ -79,7 +79,7 @@ export const proyectos: Proyecto[] = [
     id: 'agenda',
     slug: { es: 'agenda-consultorios', en: 'clinic-scheduling-system' },
     anio: '2026',
-    tipo: { es: 'Cliente · Centro de especialidades médicas', en: 'Client · Specialty medical center' },
+    tipo: { es: 'Cliente | Centro de especialidades médicas', en: 'Client | Specialty medical center' },
     estado: { es: 'En producción diaria', en: 'In daily use' },
     tono: 'produccion',
     titulo: {
@@ -121,8 +121,8 @@ export const proyectos: Proyecto[] = [
         ],
       },
       nota: {
-        es: 'Todo corre con Docker Compose en un servidor propio y se publica por Cloudflare Tunnel: ningún puerto abierto en el router.',
-        en: 'Everything runs on Docker Compose on a server I administer and is published through Cloudflare Tunnel: no inbound ports open on the router.',
+        es: 'Todo corre con Docker Compose en un equipo dentro de la clínica y se publica por Cloudflare Tunnel: ningún puerto abierto en el router.',
+        en: 'Everything runs on Docker Compose on a machine inside the clinic and is published through Cloudflare Tunnel: no inbound ports open on the router.',
       },
     },
   },
@@ -130,20 +130,20 @@ export const proyectos: Proyecto[] = [
     id: 'infra',
     slug: { es: 'operacion-del-servidor', en: 'server-operations' },
     anio: '2026',
-    tipo: { es: 'Infraestructura propia · Operación', en: 'Self-hosted infrastructure · Operations' },
+    tipo: { es: 'Infraestructura propia | Operación', en: 'Self-hosted infrastructure | Operations' },
     estado: { es: 'En producción', en: 'In production' },
     tono: 'produccion',
     titulo: {
-      es: 'La sala de máquinas: el servidor que sostiene todo',
-      en: 'The engine room: the server that holds everything up',
+      es: 'La sala de máquinas: la operación que sostiene todo',
+      en: 'The engine room: the operations that hold everything up',
     },
     resumen: {
-      es: 'Los dos sistemas de clientes corren en el mismo servidor. Construir cada uno fue la mitad del trabajo; la otra mitad es que amanezcan funcionando todos los días.',
-      en: 'Both client systems run on the same server. Building each one was half the work; the other half is having them up and running every single morning.',
+      es: 'Los datos de la farmacia corren en un servidor propio y la agenda en un equipo dentro de la clínica; un mismo vigilante cuida a los dos. Construir cada sistema fue la mitad del trabajo; la otra mitad es que amanezcan funcionando todos los días.',
+      en: 'The pharmacy’s data runs on a server I administer and the scheduling system on a machine inside the clinic; a single monitor watches both. Building each system was half the work; the other half is having them up and running every single morning.',
     },
     rol: {
-      es: 'Administración del servidor, automatización, respaldos y vigilancia',
-      en: 'Server administration, automation, backups and monitoring',
+      es: 'Administración de los equipos, automatización, respaldos y vigilancia',
+      en: 'Systems administration, automation, backups and monitoring',
     },
     stack: ['Debian', 'Docker Compose', 'systemd', 'Cloudflare Tunnel', 'Uptime Kuma', 'rclone', 'pg_dump'],
     cifras: [
@@ -152,22 +152,22 @@ export const proyectos: Proyecto[] = [
       { valor: '0', etiqueta: { es: 'puertos abiertos al internet', en: 'inbound ports open to the internet' } },
     ],
     flujo: {
-      titulo: { es: 'Las capas de la máquina', en: 'The layers of the machine' },
+      titulo: { es: 'Las capas de la operación', en: 'The layers of the operation' },
       pasos: {
         es: [
-          { titulo: 'Debian', detalle: 'Un servidor propio, con actualizaciones y usuarios bajo control.' },
-          { titulo: 'Docker Compose', detalle: 'Cada sistema en sus contenedores, sin pisarse entre sí.' },
+          { titulo: 'Dos equipos', detalle: 'Un servidor Debian propio para los datos y un equipo en la clínica para la agenda.' },
+          { titulo: 'Docker Compose', detalle: 'Cada sistema en sus propios contenedores, igual en los dos equipos.' },
           { titulo: 'systemd', detalle: 'Timers que disparan la cadena nocturna y los respaldos.' },
-          { titulo: 'Cloudflare Tunnel', detalle: 'La salida al internet, sin abrir un solo puerto del router.' },
-          { titulo: 'Uptime Kuma', detalle: 'Espera el latido de cada proceso; si no llega, avisa.' },
+          { titulo: 'Cloudflare Tunnel', detalle: 'La salida al internet de los dos, sin abrir un solo puerto del router.' },
+          { titulo: 'Uptime Kuma', detalle: 'Espera el latido de cada proceso y vigila que los dos sistemas respondan.' },
           { titulo: 'Respaldos', detalle: 'pg_dump y volcados con retención local y copia fuera del sitio.' },
         ],
         en: [
-          { titulo: 'Debian', detalle: 'A server I administer, with updates and accounts under control.' },
-          { titulo: 'Docker Compose', detalle: 'Each system in its own containers, never stepping on the other.' },
+          { titulo: 'Two machines', detalle: 'A Debian server I administer for the data, and a machine inside the clinic for scheduling.' },
+          { titulo: 'Docker Compose', detalle: 'Each system in its own containers, the same way on both machines.' },
           { titulo: 'systemd', detalle: 'Timers that trigger the nightly pipeline and the backups.' },
-          { titulo: 'Cloudflare Tunnel', detalle: 'The only route out to the internet, with no inbound port opened.' },
-          { titulo: 'Uptime Kuma', detalle: 'Waits for each job to check in; if it does not, the silence raises the alert.' },
+          { titulo: 'Cloudflare Tunnel', detalle: 'The only route out to the internet for both, with no inbound port opened.' },
+          { titulo: 'Uptime Kuma', detalle: 'Waits for each job to check in and watches that both systems respond.' },
           { titulo: 'Backups', detalle: 'pg_dump and database dumps, with local retention and an off-site copy.' },
         ],
       },
@@ -181,7 +181,7 @@ export const proyectos: Proyecto[] = [
     id: 'mirna',
     slug: { es: 'pipeline-mirna-eii', en: 'mirna-ibd-pipeline' },
     anio: '2025 — 2026',
-    tipo: { es: 'Investigación · IBt-UNAM · proyecto terminal', en: 'Research · IBt-UNAM · capstone project' },
+    tipo: { es: 'Investigación | IBt-UNAM | proyecto terminal', en: 'Research | IBt-UNAM | capstone project' },
     estado: { es: 'Concluido', en: 'Completed' },
     tono: 'concluido',
     titulo: {
@@ -239,7 +239,7 @@ export const proyectos: Proyecto[] = [
     id: 'codigopostal',
     slug: { es: 'codigo-postal-desde-coordenadas', en: 'postal-codes-from-coordinates' },
     anio: '2025',
-    tipo: { es: 'Herramienta propia · Geodatos', en: 'In-house tool · Geospatial data' },
+    tipo: { es: 'Herramienta propia | Geodatos', en: 'In-house tool | Geospatial data' },
     estado: { es: 'Concluido', en: 'Completed' },
     tono: 'concluido',
     titulo: {
@@ -287,7 +287,7 @@ export const proyectos: Proyecto[] = [
     id: 'transcriptor',
     slug: { es: 'transcriptor-interpretes', en: 'live-transcription-for-interpreters' },
     anio: '2025',
-    tipo: { es: 'Herramienta propia · Interpretación médica y legal', en: 'In-house tool · Medical and legal interpreting' },
+    tipo: { es: 'Herramienta propia | Interpretación médica y legal', en: 'In-house tool | Medical and legal interpreting' },
     estado: { es: 'En desarrollo', en: 'In development' },
     tono: 'propio',
     titulo: {
@@ -333,7 +333,7 @@ export const proyectos: Proyecto[] = [
     id: 'spc',
     slug: { es: 'control-estadistico-de-proceso', en: 'statistical-process-control' },
     anio: '2026',
-    tipo: { es: 'Demostración técnica · Ingeniería de procesos', en: 'Technical demonstration · Process engineering' },
+    tipo: { es: 'Demostración técnica | Ingeniería de procesos', en: 'Technical demonstration | Process engineering' },
     estado: { es: 'Demostración', en: 'Demonstration' },
     tono: 'propio',
     titulo: {
@@ -346,8 +346,8 @@ export const proyectos: Proyecto[] = [
     },
     rol: { es: 'Demostración de método', en: 'Method demonstration' },
     stack: {
-      es: ['Carta X̄-R', 'Cp · Cpk', 'Reglas de Western Electric', 'Lean Six Sigma'],
-      en: ['X̄-R chart', 'Cp · Cpk', 'Western Electric rules', 'Lean Six Sigma'],
+      es: ['Carta X̄-R', 'Cp | Cpk', 'Reglas de Western Electric', 'Lean Six Sigma'],
+      en: ['X̄-R chart', 'Cp | Cpk', 'Western Electric rules', 'Lean Six Sigma'],
     },
     cifras: [
       { valor: 'n = 5', etiqueta: { es: 'mediciones por subgrupo', en: 'measurements per subgroup' } },

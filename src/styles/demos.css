@@ -81,9 +81,9 @@
 
 .segmentado button[aria-pressed='true'],
 .segmentado button[aria-selected='true'] {
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 560;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 
 .rejilla-2 {
@@ -121,10 +121,11 @@
 }
 
 .cifra__valor {
+  font-family: var(--font-titulos);
   font-size: clamp(1.3rem, 2.4vw, 1.65rem);
-  font-weight: 650;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .cifra__delta {
@@ -604,7 +605,7 @@
 
 .metrica-estrella {
   padding: 12px 14px;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--verde);
   border-radius: 0 8px 8px 0;
   background: var(--surface);
   color: var(--ink-2);
@@ -638,14 +639,14 @@
 }
 
 .accion--principal {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .accion--principal:hover {
-  border-color: var(--ink-2);
-  background: var(--ink-2);
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 .mini-cifras--columna {

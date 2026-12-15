@@ -8,7 +8,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = {
   es: {
-    nota: 'Martes simulado · 8 médicos · 6 consultorios',
+    nota: 'Martes simulado | 8 médicos | 6 consultorios',
     reproducir: '▶ Reproducir el día',
     hora: 'Hora simulada',
     ir: 'Ir a una hora',
@@ -29,7 +29,7 @@ const t = {
     pantalla: 'Registro de llegada',
   },
   en: {
-    nota: 'Simulated Tuesday · 8 physicians · 6 rooms',
+    nota: 'Simulated Tuesday | 8 physicians | 6 rooms',
     reproducir: '▶ Play the day',
     hora: 'Simulated time',
     ir: 'Jump to a time',
@@ -923,7 +923,7 @@ const t = {
     const columnas = doctores.map((d, i) => {
       const cab = html('div', 'tablero__cabeza', undefined, cabecera);
       html('strong', '', nombreDoc(i), cab);
-      html('span', '', `${especialidad(i)} · ${X.cons} ${d.consultorio}`, cab);
+      html('span', '', `${especialidad(i)} | ${X.cons} ${d.consultorio}`, cab);
       const col = html('div', 'tablero__col', undefined, cuerpo);
       for (const [a, b] of d.turnos) {
         const turno = html('div', 'tablero__turno', undefined, col);
@@ -964,7 +964,7 @@ const t = {
     for (const e of datos.espera) {
       const item = html('div', 'riel-item', undefined, html('li', '', undefined, espera));
       html('span', 'riel-item__nombre', e.pac, item);
-      html('span', 'riel-item__dato', `${e.doc === null ? X.cualquiera : docCorto(e.doc)} · ${X.desde} ${hora(e.desde)}`, item);
+      html('span', 'riel-item__dato', `${e.doc === null ? X.cualquiera : docCorto(e.doc)} | ${X.desde} ${hora(e.desde)}`, item);
     }
 
     const firmas = new Map<string, string>();
@@ -974,7 +974,7 @@ const t = {
       firmas.set(clave, firma);
       const ul = riel[clave];
       ul.replaceChildren();
-      cuentas[clave].textContent = items.length ? `· ${items.length}` : '';
+      cuentas[clave].textContent = items.length ? `| ${items.length}` : '';
       if (!items.length) {
         html('li', 'riel-vacio', X.nadie, ul);
         return;
@@ -1037,14 +1037,14 @@ const t = {
           .filter((c) => de(c).v === 'en_sala')
           .map((c) => ({ c, minutos: T - de(c).s.llega! }))
           .sort((a, b) => b.minutos - a.minutos)
-          .map(({ c, minutos }) => ({ c, dato: `${docCorto(c.doc)} · ${X.espera} ${minutos} ${X.min}` })),
+          .map(({ c, minutos }) => ({ c, dato: `${docCorto(c.doc)} | ${X.espera} ${minutos} ${X.min}` })),
       );
       lista(
         'tarde',
         citas
           .filter((c) => de(c).v === 'tarde')
           .sort((a, b) => a.ini - b.ini)
-          .map((c) => ({ c, dato: `${hora(c.ini)} · +${T - c.ini} ${X.min}` })),
+          .map((c) => ({ c, dato: `${hora(c.ini)} | +${T - c.ini} ${X.min}` })),
       );
       lista(
         'cobrar',

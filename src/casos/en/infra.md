@@ -1,15 +1,15 @@
 ## The context
 
-The two systems I use as examples in this portfolio —a pharmacy's data platform and a specialty medical center's scheduling system— do not live in anyone's cloud: they run on a server I administer myself. Building them was half the work. The other half is the question that almost never comes up in the kickoff meeting: if something does not run one night, who finds out, and when?
+The two systems I use as examples in this portfolio —a pharmacy's data platform and a specialty medical center's scheduling system— do not live in anyone's cloud: the pharmacy's data runs on a server I administer myself, and the scheduling system on a machine inside the clinic itself. Building them was half the work. The other half is the question that almost never comes up in the kickoff meeting: if something does not run one night, who finds out, and when?
 
 ## What is underneath
 
-A Debian server with the pieces split into layers, each with a single job:
+A Debian server for the data and a machine inside the clinic for scheduling. On both, the same pieces split into layers, each with a single job:
 
-- **Docker Compose**, so each system lives in its own containers, with its own database and its own variables, with no way to interfere with the other.
+- **Docker Compose**, so each system lives in its own containers, with its own database and its own variables, independent of whatever else is installed on the machine.
 - **systemd timers** rather than cron: they are registered like any other unit, inspected with `systemctl`, and they leave their trace in the system journal.
-- **Cloudflare Tunnel** as the only route out to the internet. Not a single port is open on the router: the tunnel dials out from the inside, and what gets published is published by hostname, not by IP address.
-- **Uptime Kuma** monitoring, with **rclone** and **pg_dump** moving backups around.
+- **Cloudflare Tunnel** as the only route out to the internet. Not a single port is open on either router: each tunnel dials out from the inside, and what gets published is published by hostname, not by IP address.
+- **Uptime Kuma** monitoring both from the server, with **rclone** and **pg_dump** moving backups around.
 
 ## The heartbeat
 

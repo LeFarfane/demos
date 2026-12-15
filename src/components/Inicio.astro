@@ -14,15 +14,15 @@ const { lang } = Astro.props;
 
 const t = {
   es: {
-    ceja: 'Portafolio · 2026',
+    ceja: 'Portafolio | 2026',
     lead: 'Construyo sistemas completos para negocios e investigación. Tomamos un problema, generamos preguntas y desarrollamos herramientas para obtener las respuestas.',
     lead2: 'A continuación se presentan seis proyectos en distintas ramas, más una demostración técnica:',
     verProyectos: 'Ver proyectos',
     escribeme: 'Escríbeme',
     ficha: [
       ['Ahora', 'Opero dos sistemas en producción para clientes: una plataforma de datos y una agenda médica.'],
-      ['Stack', 'Python · SQL · dbt · Postgres · TypeScript · Docker'],
-      ['Idiomas', 'Español · Inglés C2 · Japonés en curso'],
+      ['Stack', 'Python | SQL | dbt | Postgres | TypeScript | Docker'],
+      ['Idiomas', 'Español | Inglés C2 | Japonés en curso'],
     ],
     base: 'Base',
     proyectosTitulo: 'Proyectos',
@@ -68,15 +68,15 @@ const t = {
     cv: 'Descargar CV',
   },
   en: {
-    ceja: 'Portfolio · 2026',
+    ceja: 'Portfolio | 2026',
     lead: 'I build end-to-end systems for business and for research. We start from a problem, turn it into questions, and build the tools that answer them.',
     lead2: 'What follows is six projects across different fields, plus one technical demonstration:',
     verProyectos: 'View projects',
     escribeme: 'Get in touch',
     ficha: [
       ['Now', 'I operate two client systems in production: a data platform and a clinic scheduling system.'],
-      ['Stack', 'Python · SQL · dbt · Postgres · TypeScript · Docker'],
-      ['Languages', 'Spanish · English C2 · Japanese in progress'],
+      ['Stack', 'Python | SQL | dbt | Postgres | TypeScript | Docker'],
+      ['Languages', 'Spanish | English C2 | Japanese in progress'],
     ],
     base: 'Based in',
     proyectosTitulo: 'Projects',
@@ -157,7 +157,7 @@ const t = {
   </div>
 </section>
 
-<section id="proyectos" class="seccion">
+<section id="proyectos" class="seccion seccion--alterna">
   <div class="contenedor">
     <header class="seccion__cabecera">
       <h2 class="seccion__titulo">{t.proyectosTitulo}</h2>
@@ -189,7 +189,7 @@ const t = {
   </div>
 </section>
 
-<section id="experiencia" class="seccion">
+<section id="experiencia" class="seccion seccion--alterna">
   <div class="contenedor">
     <header class="seccion__cabecera">
       <h2 class="seccion__titulo">{t.experienciaTitulo}</h2>

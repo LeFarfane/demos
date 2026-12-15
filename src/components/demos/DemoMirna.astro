@@ -222,7 +222,7 @@ const t = {
       const datosFilas = filas();
       const suben = datosFilas.filter((r) => clase(r) === 'sube');
       const bajan = datosFilas.filter((r) => clase(r) === 'baja');
-      comparacion.textContent = `${c[lang].nombre} · ${c[lang].comparacion}`;
+      comparacion.textContent = `${c[lang].nombre} | ${c[lang].comparacion}`;
 
       kpis.replaceChildren();
       const criterio = T.criterio(String(corte), String(umbral));
@@ -268,7 +268,7 @@ const t = {
         const icono = svg('svg', { viewBox: '0 0 10 10', 'aria-hidden': 'true' }, d);
         svg('path', { d: m.dir > 0 ? 'M5 1 9.5 9H0.5Z' : 'M5 9 9.5 1H0.5Z' }, icono).style.fill = m.dir > 0 ? COLOR.sube : COLOR.baja;
         d.append(document.createTextNode(m.dir > 0 ? T.sube : T.baja));
-        html('td', '', m.en.join(' · '), tr);
+        html('td', '', m.en.join(' | '), tr);
         html('td', 'num', `${m.z > 0 ? '+' : ''}${f.dec2(m.z)}`, tr);
       }
     }
