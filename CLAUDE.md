@@ -1,7 +1,10 @@
-# Portafolio — Eduardo Farfán
+# Demos de FarfanLab
 
-Sitio estático bilingüe hecho con Astro, con cuatro casos de proyecto y una demo
-interactiva en cada uno. El detalle completo está en [README.md](./README.md) y,
+Sitio de casos y demos de FarfanLab (demos.farfanlab.uk), al que enlaza
+farfanlab.uk. Estático y bilingüe, hecho con Astro, con siete casos de proyecto
+y una demo interactiva en cada uno. Nació como portafolio personal de Eduardo
+Farfán, el fundador; desde el 2026-12-14 va a nombre de FarfanLab: logotipo
+oficial, voz de empresa en plural y el mismo sistema de diseño que farfanlab.uk. El detalle completo está en [README.md](./README.md) y,
 para quien llega sin contexto, en [HANDOVER.md](./HANDOVER.md).
 
 ## Regla no negociable: datos simulados

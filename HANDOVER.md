@@ -1,9 +1,9 @@
-# HANDOVER.md — Portafolio público
+# HANDOVER.md — Demos de FarfanLab
 
-**Proyecto:** sitio de portafolio de Eduardo Farfán, con casos y demos interactivas.
+**Proyecto:** sitio de casos y demos de FarfanLab, con demos interactivas. Nació como portafolio personal de Eduardo Farfán, el fundador; desde el 14 de diciembre de 2026 va a nombre de FarfanLab.
 **Ubicación:** `D:\AAA\6_trabajo\Portafolio`
-**Fecha de este documento:** 18 de septiembre de 2026.
-**Estado:** publicado y funcionando en `https://portafolio.portafolio-eduardo-farfan.workers.dev`. El dominio final `demos.farfanlab.uk` está a un paso de terminarse (ver §3).
+**Fecha de este documento:** 18 de septiembre de 2026; actualizado el 10 de octubre y el 14 de diciembre de 2026.
+**Estado:** publicado y funcionando en `https://demos.farfanlab.uk` (verificado el 2026-10-10, responde 200 servido por Cloudflare). Respaldo: `https://portafolio.portafolio-eduardo-farfan.workers.dev`.
 
 Este archivo es el **porqué** y el **estado**. Para el día a día —comandos, dónde se edita cada cosa— usa `README.md`.
 
@@ -11,7 +11,7 @@ Este archivo es el **porqué** y el **estado**. Para el día a día —comandos,
 
 ## 1. Qué es y para quién
 
-Portafolio para conseguir trabajo de ingeniería y clientes de software a la medida. Bilingüe: español en `/`, inglés en `/en/`. Cuatro casos, cada uno con una demo que el visitante puede usar:
+Es el sitio de casos y demos de FarfanLab: enseña con demos que se pueden usar lo que el sitio principal, `farfanlab.uk`, describe, y sirve para conseguir clientes de proyectos a la medida. Ya no es un portafolio para buscar empleo (decisión del dueño, 2026-12-14): lleva el logotipo y el sistema de diseño de FarfanLab, habla en primera persona del plural y lo que es personal del fundador se atribuye a «Eduardo Farfán, fundador de FarfanLab». Bilingüe: español en `/`, inglés en `/en/`. Hoy son siete casos; estos cuatro son los originales, cada uno con una demo que el visitante puede usar:
 
 | Caso | Qué demuestra | Demo |
 |---|---|---|
@@ -20,7 +20,7 @@ Portafolio para conseguir trabajo de ingeniería y clientes de software a la med
 | Meta-análisis de miRNA-seq | Rigor analítico y reproducibilidad | Volcán con umbrales ajustables |
 | Transcripción en tiempo real | Herramienta propia, todo local | Reproducción de una llamada con distintos tamaños de bloque |
 
-La audiencia son reclutadores y dueños de negocios pequeños. Por eso cada caso abre con el problema y la decisión, no con la lista de tecnologías.
+La audiencia son dueños de negocios, chicos y grandes, que llegan desde `farfanlab.uk`. Por eso cada caso abre con el problema y la decisión, no con la lista de tecnologías.
 
 ## 2. La regla que no se negocia: datos simulados
 
@@ -48,19 +48,10 @@ No debe arrojar nada. La última vez que se corrió, el 18 de septiembre de 2026
 - Tema claro y oscuro, en español e inglés.
 - En la dirección publicada responden `/`, `/en/`, las siete páginas de proyecto en ambos idiomas, y una ruta inexistente devuelve 404.
 
-**Pendiente inmediato — un paso manual en el panel de Cloudflare:**
-
-`demos.farfanlab.uk` ya está registrado como dominio del Worker, pero **falta el registro DNS**. La sesión de `wrangler login` no incluye permisos de DNS (no existe ese alcance en su lista), así que Cloudflare registró el dominio y se saltó el DNS sin avisar. Para terminarlo:
-
-1. `dash.cloudflare.com` → Workers & Pages → proyecto **portafolio**.
-2. Settings → Domains & Routes.
-3. Si `demos.farfanlab.uk` ya aparece, quítalo (`⋯` → Remove).
-4. Add → Custom domain → `demos.farfanlab.uk` → Add domain.
-
-Alternativa por DNS: un registro `CNAME` de nombre `demos` hacia `portafolio.portafolio-eduardo-farfan.workers.dev`, con el proxy activado.
+**Resuelto el 2026-10-10 — dominio `demos.farfanlab.uk`:** el registro DNS que faltaba ya quedó y el dominio responde 200 servido por Cloudflare. Antecedente: la sesión de `wrangler login` no incluye permisos de DNS, así que Cloudflare había registrado el dominio sin crear el DNS; se resuelve desde el panel (Workers & Pages → `portafolio` → Settings → Domains & Routes → Add → Custom domain).
 
 **Otros pendientes:**
-- El proyecto **no está en git todavía**: no hay repositorio inicializado ni commits.
+- **Git:** el proyecto está en git. Remoto `origin` = `https://github.com/LeFarfane/demos.git`, rama `main`; último commit `ce0b18f` del 2026-09-20.
 - `src/data/perfil.ts` tiene `linkedin: null` y `cv: null`. Lo que queda en `null` no se muestra. El CV en PDF incluye el teléfono personal, así que subirlo es decisión del dueño.
 - Las cifras de las tarjetas (19 modelos dbt, más de 120 pruebas, 7 decisiones documentadas, ~20 médicos) vienen de la documentación de los proyectos originales en julio–septiembre de 2026. Conviene confirmarlas antes de una entrevista.
 
@@ -71,6 +62,7 @@ npm install
 npm run dev        # http://localhost:4321
 npm run build      # genera dist/
 npm run datos      # regenera los datos simulados
+npm run deploy     # build + wrangler deploy
 ```
 
 **En esta máquina, `npm` no está en el PATH de Git Bash.** Usa PowerShell para todo lo que sea `npm`, `npx` o `wrangler`. Para leer, buscar y editar archivos, Git Bash funciona bien, pero los heredocs (`<<'EOF'`) fallan por los fines de línea de Windows: escribe los archivos con la herramienta de escritura o con PowerShell.
@@ -85,13 +77,13 @@ src/
   casos/{es,en}/*.md        el texto largo de cada caso, uno por idioma
   components/               encabezado, pie, tarjetas, página de caso, diagrama de flujo
   components/demos/         una demo por proyecto + TarjetaGrafica.astro
-  data/perfil.ts            nombre, contacto, experiencia, formación, herramientas
+  data/perfil.ts            marca, contacto, trayectoria; formación y herramientas del fundador
   data/proyectos.ts         tarjetas, cifras, stack, pasos del diagrama, slugs por idioma
   data/demo/*.json          datos generados (se versionan)
   i18n/                     idiomas y construcción de rutas
   lib/graficas.ts           líneas, barras, mapa de calor, dispersión, tooltip, tabla
   layouts/Base.astro        <head>, tema claro/oscuro, hreflang
-  pages/                    /  ·  /proyectos/[slug]  ·  /en/  ·  /en/projects/[slug]
+  pages/                    /  |  /proyectos/[slug]  |  /en/  |  /en/projects/[slug]
   styles/global.css         tokens de color, tipografía y espaciado
   styles/demos.css          piezas compartidas por las demos
 ```
@@ -121,10 +113,10 @@ Corre en **Cloudflare Workers con archivos estáticos**, en la cuenta de Cloudfl
 
 ```bash
 npm run build
-npx wrangler deploy
+npx wrangler deploy      # o: npm run deploy (hace ambos, según package.json)
 ```
 
-La configuración está en `wrangler.jsonc`: publica `dist`, activa la dirección `workers.dev` como respaldo y declara el dominio personalizado.
+La configuración está en `wrangler.jsonc`: Worker `portafolio` que sirve `./dist` (`not_found_handling: 404-page`), activa la dirección `workers.dev` como respaldo y declara la ruta `demos.farfanlab.uk` con `custom_domain: true`. Los comandos se corren desde PowerShell (ver §4).
 
 **Trampa importante, documentada porque ya costó tiempo:** no ejecutes `wrangler pages project create`. En vez de crear un proyecto de Pages, despliega un Worker y **modifica el proyecto sin preguntar**: instala `@astrojs/cloudflare`, reescribe `astro.config.mjs` para usar el adaptador, cambia `tsconfig.json`, crea `.wrangler/deploy/config.json` y convierte la compilación en `dist/client` + `dist/server`. Este sitio es estático y no necesita adaptador; todo eso se revirtió. Si vuelve a pasar: quita el adaptador del config, desinstala `@astrojs/cloudflare`, borra la carpeta `.wrangler`, reconstruye y vuelve a desplegar.
 
@@ -149,7 +141,7 @@ Si llegas a este repositorio desde otro trabajo del mismo dueño:
 - **Agenda de consultorios** — carpeta del cliente dentro de `D:\AAA\5_proyectos\`. Privado, con datos personales de pacientes. Mismo criterio: nada de ahí se publica, y el nombre del negocio no se escribe aquí.
 - **Pipeline de miRNA-seq** — `D:\AAA\2_estudios\ing_biotec\proyecto_terminal\Pipelines`, con repositorio público en GitHub (`LeFarfane/Proyecto-Terminal`). Ese sí se enlaza desde el sitio.
 - **Transcriptor para interpretación** — `D:\AAA\5_proyectos\coding\CC_TERP`. Herramienta personal.
-- **CVs** — `D:\AAA\6_trabajo\CV\vigente\`. La versión "Generalista ES" fue la base del contenido del portafolio.
+- **CVs** — `D:\AAA\6_trabajo\CV\vigente\`. La versión "Generalista ES" fue la base del contenido original, cuando el sitio era un portafolio personal.
 - **Prompt para asesoría de negocio** — `D:\AAA\6_trabajo\prompt-asesor-negocio.md`. Contexto para precios, cobranza y juntas con clientes; no forma parte del sitio.
 
 ## 10. Cómo verificar que todo sigue bien

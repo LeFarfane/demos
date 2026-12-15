@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "Portafolio de Eduardo Farfán: proyectos de datos, procesos y software con demos sobre datos simulados.",
+  "description": "Casos y demos de FarfanLab: proyectos de datos, procesos y software con demos sobre datos simulados.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
