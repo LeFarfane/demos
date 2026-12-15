@@ -1,6 +1,6 @@
 ## El contexto
 
-Los dos sistemas que uso de ejemplo en este portafolio —la plataforma de datos de una farmacia y la agenda de un centro de especialidades— no viven en la nube de nadie: los datos de la farmacia corren en un servidor que administro yo, y la agenda en un equipo dentro de la propia clínica. Construirlos fue la mitad del trabajo. La otra mitad es la pregunta que casi nunca se hace en la junta inicial: si algo no corre una noche, ¿quién se entera, y cuándo?
+Los dos sistemas que usamos de ejemplo en este sitio —la plataforma de datos de una farmacia y la agenda de un centro de especialidades— no viven en la nube de nadie: los datos de la farmacia corren en un servidor que administramos nosotros, y la agenda en un equipo dentro de la propia clínica. Construirlos fue la mitad del trabajo. La otra mitad es la pregunta que casi nunca se hace en la junta inicial: si algo no corre una noche, ¿quién se entera, y cuándo?
 
 ## Qué hay debajo
 
@@ -19,7 +19,7 @@ Por eso la cadena nocturna no avisa cuando falla: avisa cuando termina bien. Al 
 
 ## Cuando algo falla
 
-La cadena se detiene en la etapa que falló y las siguientes no corren. Es deliberado: prefiero que los tableros se queden con los datos de ayer, con un aviso visible, a que se llenen con una carga a medias que nadie sabe interpretar. Un número viejo y marcado como viejo es honesto; un número incompleto que parece fresco es una trampa.
+La cadena se detiene en la etapa que falló y las siguientes no corren. Es deliberado: preferimos que los tableros se queden con los datos de ayer, con un aviso visible, a que se llenen con una carga a medias que nadie sabe interpretar. Un número viejo y marcado como viejo es honesto; un número incompleto que parece fresco es una trampa.
 
 ## Respaldos
 

@@ -8,7 +8,7 @@ Half the work was deciding what was **not** needed: medical records, prescriptio
 
 For each patient the system stores a name, a phone number and whether it is a first visit. Nothing else.
 
-## What I built
+## What we built
 
 - **The day board.** Every physician in a column, plus a "Right now" rail that answers what the front desk asks every minute: who is in the waiting room, who is running late and who still has to pay. The per-physician view is built for answering the phone: you enter by doctor, not by time, and open slots are spelled out ("Free | 2 h 30 min").
 - **Eight statuses, derived rather than stored.** The database holds one status and three timestamps; "running late" is a reading of the clock. The same function computes the status on the server and in the browser, so the board and the side panel never disagree.

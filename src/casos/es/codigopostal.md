@@ -6,7 +6,7 @@ Miles de coordenadas sueltas en un archivo y una pregunta que suena trivial: ¿a
 
 En Estados Unidos el censo publica las áreas **ZCTA**, que son la aproximación oficial a los códigos postales como territorio. Cuando la coordenada cae ahí, la respuesta sale directo y es confiable.
 
-Fuera de ese territorio la herramienta usa la **geocodificación inversa de OpenStreetMap**. Es un servicio comunitario y gratuito, así que la regla no es qué tan rápido puedo consultarlo, sino qué tan despacio debo hacerlo.
+Fuera de ese territorio la herramienta usa la **geocodificación inversa de OpenStreetMap**. Es un servicio comunitario y gratuito, así que la regla no es qué tan rápido se puede consultar, sino qué tan despacio se debe hacer.
 
 ## El caso difícil: la frontera
 

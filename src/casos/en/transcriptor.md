@@ -1,12 +1,12 @@
 ## The context
 
-As a medical and legal interpreter I have spent more than 5,000 hours on the phone between healthcare providers, attorneys and patients. The hard part is almost never the terminology: it is the figures. A date of birth, a dose or a case number, said quickly and only once.
+Eduardo Farfán, FarfanLab's founder, has spent more than 5,000 hours on the phone as a medical and legal interpreter between healthcare providers, attorneys and patients. The hard part is almost never the terminology: it is the figures. A date of birth, a dose or a case number, said quickly and only once.
 
-## What I built
+## What we built
 
 A Python script that listens to the call audio and puts it on screen within seconds:
 
-- The audio from the calling platform is routed into a **Voicemeeter** virtual cable, so the tool hears exactly what I hear without touching the client's software.
+- The audio from the calling platform is routed into a **Voicemeeter** virtual cable, so the tool hears exactly what the interpreter hears without touching the client's software.
 - **sounddevice** reads half-second blocks at 48 kHz; a linear interpolation in NumPy downsamples them to the 16 kHz Whisper expects, with no additional dependencies.
 - **faster-whisper** (CTranslate2) transcribes each block with an int8-quantized model on CPU, with voice-activity detection so silence is never printed.
 - Each fragment is printed with its timestamp. Nothing more: no windows, no cloud.

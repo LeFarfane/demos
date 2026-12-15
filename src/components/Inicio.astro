@@ -14,15 +14,16 @@ const { lang } = Astro.props;
 
 const t = {
   es: {
-    ceja: 'Portafolio | 2026',
-    lead: 'Construyo sistemas completos para negocios e investigación. Tomamos un problema, generamos preguntas y desarrollamos herramientas para obtener las respuestas.',
+    ceja: 'FarfanLab | 2026',
+    titulo: 'Casos y demos',
+    lead: 'Construimos sistemas completos para negocios e investigación. Tomamos un problema, generamos preguntas y desarrollamos herramientas para obtener las respuestas.',
     lead2: 'A continuación se presentan seis proyectos en distintas ramas, más una demostración técnica:',
     verProyectos: 'Ver proyectos',
-    escribeme: 'Escríbeme',
+    escribeme: 'Escríbenos',
     ficha: [
-      ['Ahora', 'Opero dos sistemas en producción para clientes: una plataforma de datos y una agenda médica.'],
+      ['Ahora', 'Operamos dos sistemas en producción para clientes: una plataforma de datos y una agenda médica.'],
       ['Stack', 'Python | SQL | dbt | Postgres | TypeScript | Docker'],
-      ['Idiomas', 'Español | Inglés C2 | Japonés en curso'],
+      ['Idiomas', 'Español | Inglés'],
     ],
     base: 'Base',
     proyectosTitulo: 'Proyectos',
@@ -58,31 +59,34 @@ const t = {
     ],
     experienciaTitulo: 'Trayectoria',
     experienciaIntro: 'Cada bloque es un proyecto, no un puesto: qué se construyó, con qué piezas y bajo qué reglas.',
+    fundador: 'Fundador',
     formacion: 'Formación',
     certificaciones: 'Certificaciones',
     idiomas: 'Idiomas',
     habilidades: 'Herramientas',
     contactoTitulo: '¿Hablamos?',
     contactoTexto:
-      'Busco un rol de ingeniería donde aplicar planeación estructurada, control de calidad y análisis de datos, y también tomo proyectos a la medida para negocios. La forma más rápida de encontrarme es por correo.',
+      'Tomamos proyectos a la medida para negocios, con planeación estructurada, control de calidad y análisis de datos. La forma más rápida de encontrarnos es por correo.',
+    principal: 'Ir al sitio principal de FarfanLab',
     cv: 'Descargar CV',
   },
   en: {
-    ceja: 'Portfolio | 2026',
-    lead: 'I build end-to-end systems for business and for research. We start from a problem, turn it into questions, and build the tools that answer them.',
+    ceja: 'FarfanLab | 2026',
+    titulo: 'Case studies and demos',
+    lead: 'We build end-to-end systems for business and for research. We start from a problem, turn it into questions, and build the tools that answer them.',
     lead2: 'What follows is six projects across different fields, plus one technical demonstration:',
     verProyectos: 'View projects',
     escribeme: 'Get in touch',
     ficha: [
-      ['Now', 'I operate two client systems in production: a data platform and a clinic scheduling system.'],
+      ['Now', 'We operate two client systems in production: a data platform and a clinic scheduling system.'],
       ['Stack', 'Python | SQL | dbt | Postgres | TypeScript | Docker'],
-      ['Languages', 'Spanish | English C2 | Japanese in progress'],
+      ['Languages', 'Spanish | English'],
     ],
     base: 'Based in',
     proyectosTitulo: 'Projects',
     proyectosIntro:
       'The demos below run on synthetic data produced by seeded randomization algorithms. All client information remains confidential.',
-    enfoqueTitulo: 'How I work',
+    enfoqueTitulo: 'How we work',
     enfoqueIntro: 'Enterprise, small business or laboratory: every number reconciles, every decision is documented.',
     principios: [
       [
@@ -112,13 +116,15 @@ const t = {
     ],
     experienciaTitulo: 'Track record',
     experienciaIntro: 'Each entry is a project, not a job title: what was built, out of which pieces, and under which constraints.',
+    fundador: 'Founder',
     formacion: 'Education',
     certificaciones: 'Certifications',
     idiomas: 'Languages',
     habilidades: 'Tools',
     contactoTitulo: 'Let’s talk',
     contactoTexto:
-      'I am looking for an engineering role where structured planning, quality control and data analysis matter, and I also take on custom projects for businesses. Email is the fastest way to reach me.',
+      'We take on custom projects for businesses, built on structured planning, quality control and data analysis. Email is the fastest way to reach us.',
+    principal: 'Go to FarfanLab’s main site',
     cv: 'Download CV',
   },
 }[lang];
@@ -128,7 +134,7 @@ const t = {
   <div class="contenedor hero__rejilla">
     <div>
       <p class="ceja">{t.ceja}</p>
-      <h1 class="hero__nombre">{perfil.nombre}</h1>
+      <h1 class="hero__nombre">{t.titulo}</h1>
       <p class="hero__rol">{perfil.rol[lang]}</p>
       <p class="hero__lead">{t.lead}</p>
       <p class="hero__lead hero__lead--seguimiento">{t.lead2}</p>
@@ -216,6 +222,10 @@ const t = {
       </ol>
       <div class="bloque-lateral">
         <div>
+          <h3>{t.fundador}</h3>
+          <p>{perfil.fundador}</p>
+        </div>
+        <div>
           <h3>{t.formacion}</h3>
           <p>{formacion.titulo[lang]}</p>
         </div>
@@ -250,11 +260,14 @@ const t = {
 <section id="contacto" class="seccion">
   <div class="contenedor">
     <div class="tarjeta contacto">
-      <p class="ceja">{perfil.nombre}</p>
+      <p class="ceja">{perfil.marca}</p>
       <h2>{t.contactoTitulo}</h2>
       <p>{t.contactoTexto}</p>
       <div class="contacto__enlaces">
         <a class="boton boton--primario" href={`mailto:${perfil.correo}`}>{perfil.correo}</a>
+        <a class="boton boton--secundario" href={perfil.sitio} aria-label={t.principal}>
+          farfanlab.uk <span aria-hidden="true">↗</span>
+        </a>
         <a class="boton boton--secundario" href={perfil.github} rel="me">GitHub</a>
         {
           perfil.linkedin && (

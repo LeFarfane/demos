@@ -1,5 +1,6 @@
 ---
 import type { Idioma } from '../i18n/ui';
+import { perfil } from '../data/perfil';
 
 interface Props {
   lang: Idioma;
@@ -8,14 +9,16 @@ interface Props {
 
 const { lang, alternativo } = Astro.props;
 const t = {
-  es: { simulado: 'Todas las demos usan datos simulados.', idioma: 'English version', hecho: 'Hecho con Astro' },
-  en: { simulado: 'Every demo runs on synthetic data.', idioma: 'Versión en español', hecho: 'Built with Astro' },
+  es: { simulado: 'Todas las demos usan datos simulados.', idioma: 'English version', principal: 'Sitio principal' },
+  en: { simulado: 'Every demo runs on synthetic data.', idioma: 'Versión en español', principal: 'Main site' },
 }[lang];
 ---
 
 <footer class="pie">
   <div class="contenedor pie__fila">
-    <p>© 2026 Eduardo Farfán | {t.hecho}</p>
+    <p>
+      © 2026 {perfil.marca} | <a href={perfil.sitio} aria-label={`${t.principal}: farfanlab.uk`}>farfanlab.uk</a>
+    </p>
     <p>{t.simulado}</p>
     <p><a href={alternativo} hreflang={lang === 'es' ? 'en' : 'es'}>{t.idioma}</a></p>
   </div>

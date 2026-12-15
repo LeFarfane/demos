@@ -1,8 +1,8 @@
 ## Por qué está aquí
 
-Con claridad, porque importa: **esto no es un proyecto de cliente.** Es una demostración de método. Los otros casos de este portafolio son sistemas que construí y que alguien usa; este es la herramienta con la que se decide si un proceso está bajo control, montada sobre datos simulados para poder descomponerla a propósito.
+Con claridad, porque importa: **esto no es un proyecto de cliente.** Es una demostración de método. Los otros casos de este sitio son sistemas que construimos y que alguien usa; este es la herramienta con la que se decide si un proceso está bajo control, montada sobre datos simulados para poder descomponerla a propósito.
 
-Está aquí porque mi formación es ingeniería en biotecnología, y el control estadístico de proceso es el puente entre esa formación y el trabajo de datos que hago hoy. Es la misma idea, aplicada a una línea de llenado en lugar de a una base de datos: distinguir la variación que es normal de la que significa algo.
+Está aquí porque la formación de Eduardo Farfán, fundador de FarfanLab, es ingeniería en biotecnología, y el control estadístico de proceso es el puente entre esa formación y el trabajo de datos que hacemos hoy. Es la misma idea, aplicada a una línea de llenado en lugar de a una base de datos: distinguir la variación que es normal de la que significa algo.
 
 ## Las dos preguntas, que no son la misma
 

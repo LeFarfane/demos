@@ -1,8 +1,8 @@
 ## Why this is here
 
-Stated plainly, because it matters: **this is not a client project.** It is a method demonstration. The other cases in this portfolio are systems I built and someone uses; this one is the tool you use to decide whether a process is in statistical control, built on synthetic data so it can be broken on purpose.
+Stated plainly, because it matters: **this is not a client project.** It is a method demonstration. The other cases on this site are systems we built and someone uses; this one is the tool you use to decide whether a process is in statistical control, built on synthetic data so it can be broken on purpose.
 
-It is here because my training is biotechnology engineering, and statistical process control is the bridge between that training and the data work I do today. It is the same idea applied to a filling line instead of a database: separating the variation that is inherent to the process from the variation that means something.
+It is here because Eduardo Farfán, FarfanLab's founder, trained as a biotechnology engineer, and statistical process control is the bridge between that training and the data work we do today. It is the same idea applied to a filling line instead of a database: separating the variation that is inherent to the process from the variation that means something.
 
 ## Two questions, and they are not the same
 

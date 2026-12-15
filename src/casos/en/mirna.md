@@ -1,12 +1,12 @@
 ## The context
 
-My capstone project for the Biotechnology Engineering degree, carried out as a research intern at UNAM's Institute of Biotechnology. The question: which microRNAs change consistently in inflammatory bowel disease —ulcerative colitis and Crohn's disease— when several public studies are compared rather than just one?
+The capstone project of Eduardo Farfán, FarfanLab's founder, for the Biotechnology Engineering degree, carried out as a research intern at UNAM's Institute of Biotechnology. The question: which microRNAs change consistently in inflammatory bowel disease —ulcerative colitis and Crohn's disease— when several public studies are compared rather than just one?
 
 ## The challenge was not the analysis, it was reproducibility
 
 Every study in GEO/SRA uses its own library-prep kit, its own adapter and its own sample-naming convention. Running the analysis once is easy; running it identically across five datasets, and being able to repeat it months later, is not. So the project was organized as a pipeline of nine numbered stages (00–08), each with defined inputs and outputs, and a master registry —`datasets.yaml`— as the single source of truth.
 
-## What I built
+## What was built
 
 - **Curation scripts for public data.** They query GEO/SRA by cross-referencing through BioProject, extract the metadata, generate one record per study and sync the registry without overwriting anything entered by hand.
 - **Quality control and quantification by kit.** The library-prep kit is a property of the study, not something detectable from the reads: it is assigned in a table, and the adapter sequence and the protocol for miRTrace and miRge3 follow from it.

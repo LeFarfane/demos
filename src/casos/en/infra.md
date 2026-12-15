@@ -1,6 +1,6 @@
 ## The context
 
-The two systems I use as examples in this portfolio —a pharmacy's data platform and a specialty medical center's scheduling system— do not live in anyone's cloud: the pharmacy's data runs on a server I administer myself, and the scheduling system on a machine inside the clinic itself. Building them was half the work. The other half is the question that almost never comes up in the kickoff meeting: if something does not run one night, who finds out, and when?
+The two systems we use as examples on this site —a pharmacy's data platform and a specialty medical center's scheduling system— do not live in anyone's cloud: the pharmacy's data runs on a server we administer ourselves, and the scheduling system on a machine inside the clinic itself. Building them was half the work. The other half is the question that almost never comes up in the kickoff meeting: if something does not run one night, who finds out, and when?
 
 ## What is underneath
 
@@ -19,7 +19,7 @@ So the nightly pipeline does not report when it fails: it reports when it succee
 
 ## When something fails
 
-The pipeline stops at the stage that failed, and the later stages never run. That is deliberate: I would rather the dashboards keep yesterday's data with a visible notice than fill up with a partial load nobody knows how to read. An old number labeled as old is honest; an incomplete number that looks current is a trap.
+The pipeline stops at the stage that failed, and the later stages never run. That is deliberate: we would rather the dashboards keep yesterday's data with a visible notice than fill up with a partial load nobody knows how to read. An old number labeled as old is honest; an incomplete number that looks current is a trap.
 
 ## Backups
 

@@ -6,7 +6,7 @@ Thousands of loose coordinates in a file and a question that sounds trivial: whi
 
 In the United States the Census Bureau publishes **ZIP Code Tabulation Areas** (ZCTA), the official approximation of postal codes as territory. When a coordinate falls inside that territory, the answer comes back directly and it is reliable.
 
-Outside it, the tool uses **OpenStreetMap reverse geocoding**. It is a free, community-run service with a usage policy, so the question is not how fast I am allowed to query it but how slowly I should.
+Outside it, the tool uses **OpenStreetMap reverse geocoding**. It is a free, community-run service with a usage policy, so the question is not how fast it may be queried but how slowly it should be.
 
 ## The hard case: the boundary
 

@@ -139,7 +139,7 @@ export const proyectos: Proyecto[] = [
     },
     resumen: {
       es: 'Los datos de la farmacia corren en un servidor propio y la agenda en un equipo dentro de la clínica; un mismo vigilante cuida a los dos. Construir cada sistema fue la mitad del trabajo; la otra mitad es que amanezcan funcionando todos los días.',
-      en: 'The pharmacy’s data runs on a server I administer and the scheduling system on a machine inside the clinic; a single monitor watches both. Building each system was half the work; the other half is having them up and running every single morning.',
+      en: 'The pharmacy’s data runs on a server we administer and the scheduling system on a machine inside the clinic; a single monitor watches both. Building each system was half the work; the other half is having them up and running every single morning.',
     },
     rol: {
       es: 'Administración de los equipos, automatización, respaldos y vigilancia',
@@ -163,7 +163,7 @@ export const proyectos: Proyecto[] = [
           { titulo: 'Respaldos', detalle: 'pg_dump y volcados con retención local y copia fuera del sitio.' },
         ],
         en: [
-          { titulo: 'Two machines', detalle: 'A Debian server I administer for the data, and a machine inside the clinic for scheduling.' },
+          { titulo: 'Two machines', detalle: 'A Debian server we administer for the data, and a machine inside the clinic for scheduling.' },
           { titulo: 'Docker Compose', detalle: 'Each system in its own containers, the same way on both machines.' },
           { titulo: 'systemd', detalle: 'Timers that trigger the nightly pipeline and the backups.' },
           { titulo: 'Cloudflare Tunnel', detalle: 'The only route out to the internet for both, with no inbound port opened.' },

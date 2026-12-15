@@ -8,7 +8,7 @@ La mitad del trabajo fue decidir qué **no** hacía falta: expediente clínico, 
 
 Del paciente solo se guarda nombre, teléfono y si es primera vez. Nada más.
 
-## Qué construí
+## Qué construimos
 
 - **El tablero del día.** Todos los médicos en columnas y un riel «Ahora mismo» que responde lo que recepción pregunta cada minuto: quién está en sala, quién va tarde y a quién falta cobrarle. La vista por médico está pensada para contestar el teléfono: se entra por el doctor, no por la hora, y los huecos se leen escritos («Libre | 2 h 30 min»).
 - **Ocho estados que se derivan, no se guardan.** En la base solo hay un estado y tres sellos de hora; «va tarde» es una lectura del reloj. La misma función calcula el estado en el servidor y en el navegador, para que el tablero y el panel nunca discrepen.

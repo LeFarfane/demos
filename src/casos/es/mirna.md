@@ -1,12 +1,12 @@
 ## El contexto
 
-Proyecto terminal de Ingeniería en Biotecnología, desarrollado como becario en el Instituto de Biotecnología de la UNAM. La pregunta: ¿qué microRNAs cambian de forma consistente en la enfermedad inflamatoria intestinal —colitis ulcerosa y enfermedad de Crohn— cuando se comparan varios estudios públicos, y no solo uno?
+Proyecto terminal de Eduardo Farfán, fundador de FarfanLab, para Ingeniería en Biotecnología, desarrollado como becario en el Instituto de Biotecnología de la UNAM. La pregunta: ¿qué microRNAs cambian de forma consistente en la enfermedad inflamatoria intestinal —colitis ulcerosa y enfermedad de Crohn— cuando se comparan varios estudios públicos, y no solo uno?
 
 ## El reto no era el análisis, era la reproducibilidad
 
 Cada estudio en GEO/SRA usa su propio kit, su propio adaptador y su propia forma de nombrar las muestras. Hacer el análisis una vez es fácil; hacerlo igual para cinco conjuntos, y poder repetirlo meses después, no. Por eso el proyecto se organizó como un pipeline de nueve etapas numeradas (00–08), cada una con entradas y salidas definidas, y un registro maestro —`datasets.yaml`— como fuente única de verdad.
 
-## Qué construí
+## Qué se construyó
 
 - **Curadores de datos públicos.** Scripts que buscan en GEO/SRA pivotando sobre BioProject, extraen metadatos, generan una ficha por estudio y sincronizan el registro sin sobrescribir lo que ya se capturó a mano.
 - **Calidad y cuantificación según el kit.** El kit de preparación es una propiedad del estudio, no algo que se detecte en las lecturas: se asigna en una tabla y de ahí salen el adaptador y el protocolo para miRTrace y miRge3.

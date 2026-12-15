@@ -7,6 +7,7 @@ import Encabezado from '../components/Encabezado.astro';
 import Pie from '../components/Pie.astro';
 import { otroIdioma, type Idioma } from '../i18n/ui';
 import { url } from '../i18n/rutas';
+import { perfil } from '../data/perfil';
 
 interface Props {
   lang: Idioma;
@@ -20,24 +21,27 @@ const { lang, alternativo, titulo, descripcion } = Astro.props;
 
 const porOmision = {
   es: {
-    titulo: 'Eduardo Farfán | Datos, procesos y software',
+    titulo: 'FarfanLab | Casos y demos',
     descripcion:
-      'Portafolio de Eduardo Farfán, ingeniero en biotecnología: plataformas de datos, software a la medida y pipelines de análisis, con demos interactivas sobre datos simulados.',
+      'Casos y demos de FarfanLab: plataformas de datos, software a la medida y pipelines de análisis, con demos interactivas sobre datos simulados.',
+    imagen: 'FarfanLab: tecnología a la medida para tu negocio',
     saltar: 'Saltar al contenido',
   },
   en: {
-    titulo: 'Eduardo Farfán | Data, processes & software',
+    titulo: 'FarfanLab | Case studies and demos',
     descripcion:
-      'Portfolio of Eduardo Farfán, biotechnology engineer: data platforms, custom software and analysis pipelines, with interactive demos on simulated data.',
+      'FarfanLab case studies and demos: data platforms, custom software and analysis pipelines, with interactive demos on simulated data.',
+    imagen: 'FarfanLab: data, automation and software',
     saltar: 'Skip to content',
   },
 }[lang];
 
-const tituloFinal = titulo ? `${titulo} | Eduardo Farfán` : porOmision.titulo;
+const tituloFinal = titulo ? `${titulo} | ${perfil.marca}` : porOmision.titulo;
 const desc = descripcion ?? porOmision.descripcion;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const alterna = new URL(alternativo, Astro.site);
 const otro = otroIdioma(lang);
+const imagen = new URL(url('/marca/og-1200x630.png'), Astro.site);
 ---
 
 <!doctype html>
@@ -47,18 +51,26 @@ const otro = otroIdioma(lang);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloFinal}</title>
     <meta name="description" content={desc} />
-    <meta name="author" content="Eduardo Farfán" />
+    <meta name="author" content={perfil.marca} />
     <link rel="canonical" href={canonica} />
     <link rel="alternate" hreflang={lang} href={canonica} />
     <link rel="alternate" hreflang={otro} href={alterna} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={perfil.marca} />
     <meta property="og:title" content={tituloFinal} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonica} />
     <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={porOmision.imagen} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#2c2c2a" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('/favicon.ico')} sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href={url('/marca/farfanlab-simbolo-claro.svg')} />
+    <link rel="apple-touch-icon" href={url('/marca/favicon-512.png')} />
     <script is:inline>
       try {
         var tema = localStorage.getItem('tema');

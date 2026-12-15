@@ -1,6 +1,7 @@
 ---
 import { otroIdioma, type Idioma } from '../i18n/ui';
-import { inicio } from '../i18n/rutas';
+import { inicio, url } from '../i18n/rutas';
+import { perfil } from '../data/perfil';
 
 interface Props {
   lang: Idioma;
@@ -20,12 +21,13 @@ const t = {
     menu: 'Abrir menú',
     tema: 'Cambiar entre tema claro y oscuro',
     idioma: 'Read this page in English',
-    inicio: 'Eduardo Farfán, inicio',
+    inicio: 'FarfanLab Demos, inicio',
+    principal: 'Ir al sitio principal de FarfanLab',
   },
   en: {
     enlaces: [
       ['#proyectos', 'Projects'],
-      ['#enfoque', 'How I work'],
+      ['#enfoque', 'How we work'],
       ['#experiencia', 'Track record'],
       ['#contacto', 'Contact'],
     ],
@@ -33,7 +35,8 @@ const t = {
     menu: 'Open menu',
     tema: 'Toggle light and dark theme',
     idioma: 'Leer esta página en español',
-    inicio: 'Eduardo Farfán, home',
+    inicio: 'FarfanLab Demos, home',
+    principal: 'Go to FarfanLab’s main site',
   },
 }[lang];
 const raiz = inicio(lang);
@@ -43,13 +46,26 @@ const otro = otroIdioma(lang);
 <header class="encabezado">
   <div class="contenedor encabezado__fila">
     <a class="marca" href={raiz} aria-label={t.inicio}>
-      <span class="marca__monograma" aria-hidden="true">EF</span>
-      <span class="marca__nombre">Eduardo Farfán</span>
+      <img class="logo--claro" src={url('/marca/farfanlab-horizontal-claro.svg')} alt="FarfanLab" width="125" height="30" />
+      <img class="logo--oscuro" src={url('/marca/farfanlab-horizontal-oscuro.svg')} alt="FarfanLab" width="125" height="30" />
+      <span class="marca__seccion">Demos</span>
     </a>
     <nav class="nav" aria-label={t.principal}>
       <ul>
         {
-          t.enlaces.map(([ancla, texto]) => (
+          t.enlaces.slice(0, -1).map(([ancla, texto]) => (
+            <li>
+              <a href={`${raiz}${ancla}`}>{texto}</a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="nav__externo" href={perfil.sitio} aria-label={t.principal}>
+            farfanlab.uk <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        {
+          t.enlaces.slice(-1).map(([ancla, texto]) => (
             <li>
               <a href={`${raiz}${ancla}`}>{texto}</a>
             </li>
@@ -84,6 +100,11 @@ const otro = otroIdioma(lang);
               </li>
             ))
           }
+          <li>
+            <a class="nav__externo" href={perfil.sitio} aria-label={t.principal}>
+              farfanlab.uk <span aria-hidden="true">↗</span>
+            </a>
+          </li>
         </ul>
       </details>
     </div>

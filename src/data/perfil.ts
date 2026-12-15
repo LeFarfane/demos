@@ -1,12 +1,16 @@
 import type { Bilingue } from '../i18n/ui';
 
 /**
- * Datos personales y de contacto. Lo que quede en `null` no se muestra:
+ * Datos de la marca y de contacto. El sitio va a nombre de FarfanLab; el
+ * fundador solo firma la trayectoria. Lo que quede en `null` no se muestra:
  * así el sitio nunca enseña un campo vacío o de relleno.
  */
 export const perfil = {
-  nombre: 'Eduardo Farfán',
-  correo: 'eduardo_bio12@outlook.com',
+  marca: 'FarfanLab',
+  /** Sitio principal, al que regresan el encabezado, el contacto y el pie. */
+  sitio: 'https://farfanlab.uk/',
+  fundador: 'Eduardo Farfán',
+  correo: 'eduardo@farfanlab.uk',
   github: 'https://github.com/LeFarfane',
   /** URL completa de tu perfil de LinkedIn. */
   linkedin: null as string | null,
@@ -17,8 +21,8 @@ export const perfil = {
     en: 'San Juan del Río, Querétaro, Mexico | remote',
   } satisfies Bilingue,
   rol: {
-    es: 'Ingeniero en biotecnología | ingeniería y análisis de datos, automatización, pipelines y desarrollo de software',
-    en: 'Biotechnology engineer | data engineering, analytics, automation, data pipelines and software development',
+    es: 'Ingeniería y análisis de datos, automatización, pipelines y desarrollo de software',
+    en: 'Data engineering, analytics, automation, data pipelines and software development',
   } satisfies Bilingue,
 };
 
@@ -44,16 +48,16 @@ export const trayectoria: Hito[] = [
     contexto: { es: 'Cliente | en producción', en: 'Client | in production' },
     puntos: {
       es: [
-        'Diseñé y opero la cadena completa, del punto de venta al tablero: el respaldo diario del sistema de caja se baja con rclone, se restaura cada noche en una réplica MySQL en contenedor y se lee siempre con un usuario de solo lectura. La caja en operación nunca se consulta.',
-        'Modelé el negocio en dbt: 19 modelos entre staging y marts, con hechos de venta y dimensiones de producto, categoría y tiempo, y más de 120 pruebas de datos que cuadran el detalle contra el encabezado del ticket al centavo.',
-        'Levanté tres tableros en Metabase —venta y utilidad, rotación y caducidades, comportamiento por categoría— conectados solo a la capa de marts y publicados detrás de Cloudflare Access.',
+        'Diseñamos y operamos la cadena completa, del punto de venta al tablero: el respaldo diario del sistema de caja se baja con rclone, se restaura cada noche en una réplica MySQL en contenedor y se lee siempre con un usuario de solo lectura. La caja en operación nunca se consulta.',
+        'Modelamos el negocio en dbt: 19 modelos entre staging y marts, con hechos de venta y dimensiones de producto, categoría y tiempo, y más de 120 pruebas de datos que cuadran el detalle contra el encabezado del ticket al centavo.',
+        'Levantamos tres tableros en Metabase —venta y utilidad, rotación y caducidades, comportamiento por categoría— conectados solo a la capa de marts y publicados detrás de Cloudflare Access.',
         'La cadena corre sola de lunes a viernes a las 20:30 con un timer de systemd y manda un latido a Uptime Kuma al terminar: si un día hábil no llega, la alerta cae en Discord.',
         'Siete decisiones quedaron escritas como ADR, empezando por la más importante: por qué se trabaja sobre el respaldo y no sobre la base viva.',
       ],
       en: [
-        'Designed and operate the pipeline end to end, from the register to the dashboard: the point-of-sale daily backup is fetched with rclone, restored each night into a containerized MySQL replica and always read through a read-only account. The live register is never queried.',
-        'Modeled the business in dbt: 19 models across staging and marts, with a sales fact table and product, category and date dimensions, plus more than 120 data tests that reconcile line items against the transaction header to the cent.',
-        'Built three Metabase dashboards —revenue and gross margin, stock turnover and expiry, behavior by category— reading only from the marts layer and published behind Cloudflare Access.',
+        'We designed and operate the pipeline end to end, from the register to the dashboard: the point-of-sale daily backup is fetched with rclone, restored each night into a containerized MySQL replica and always read through a read-only account. The live register is never queried.',
+        'We modeled the business in dbt: 19 models across staging and marts, with a sales fact table and product, category and date dimensions, plus more than 120 data tests that reconcile line items against the transaction header to the cent.',
+        'We built three Metabase dashboards —revenue and gross margin, stock turnover and expiry, behavior by category— reading only from the marts layer and published behind Cloudflare Access.',
         'The pipeline runs unattended Monday through Friday at 20:30 on a systemd timer and sends a heartbeat to Uptime Kuma when it finishes: if a business day goes by without one, the alert lands in Discord.',
         'Seven decisions are documented as architecture decision records, starting with the one that mattered most: why the work runs against the backup and never against the live database.',
       ],
@@ -68,16 +72,16 @@ export const trayectoria: Hito[] = [
     contexto: { es: 'Cliente | en uso diario, ~20 médicos', en: 'Client | in daily use, ~20 physicians' },
     puntos: {
       es: [
-        'Arranqué con un documento de alcance que dice tanto lo que el centro necesita como lo que no —sin expediente clínico, sin facturación, sin agendamiento en línea—, y ese criterio descartó más de una docena de herramientas comerciales antes de escribir la primera línea de código.',
-        'Construí el sistema completo en Next.js y TypeScript: un tablero del día en tabletas para recepción, con agenda, llegadas, cobros y lista de espera en una sola pantalla.',
+        'Arrancamos con un documento de alcance que dice tanto lo que el centro necesita como lo que no —sin expediente clínico, sin facturación, sin agendamiento en línea—, y ese criterio descartó más de una docena de herramientas comerciales antes de escribir la primera línea de código.',
+        'Construimos el sistema completo en Next.js y TypeScript: un tablero del día en tabletas para recepción, con agenda, llegadas, cobros y lista de espera en una sola pantalla.',
         'El estado de cada cita se deriva con la misma función en el servidor y en el navegador, y son ocho: de futura y confirmada hasta atendida, no asistió o cancelada.',
         'En PostgreSQL, restricciones de exclusión hacen imposible empalmar a un médico o a un consultorio: el empalme lo rechaza la base de datos, no la interfaz.',
         'Los recordatorios salen por la WhatsApp Cloud API 48 horas hábiles antes, con botón para confirmar; los médicos ven su semana con un link firmado sin contraseña y una suscripción iCal a su propio calendario.',
         'Corre en Docker Compose sobre un equipo dentro de la clínica y se publica por Cloudflare Tunnel, sin puertos abiertos en el router, con pg_dump nocturno: 30 días en local y copia fuera del sitio.',
       ],
       en: [
-        'Opened with a scope document stating what the center needs and what it does not —no medical records, no invoicing, no online self-booking— and those constraints eliminated more than a dozen off-the-shelf products before the first line of code.',
-        'Built the entire system in Next.js and TypeScript: a day board on tablets for the front desk, with appointments, arrivals, payments and wait list on a single screen.',
+        'We opened with a scope document stating what the center needs and what it does not —no medical records, no invoicing, no online self-booking— and those constraints eliminated more than a dozen off-the-shelf products before the first line of code.',
+        'We built the entire system in Next.js and TypeScript: a day board on tablets for the front desk, with appointments, arrivals, payments and wait list on a single screen.',
         'Each appointment’s status is derived by the same function on the server and in the browser, and there are eight of them: from upcoming and confirmed through completed, no-show or canceled.',
         'In PostgreSQL, exclusion constraints make double-booking a physician or a room impossible: the overlap is rejected by the database, not by the application layer.',
         'Reminders go out through the WhatsApp Cloud API 48 business hours in advance, with one-tap confirmation; physicians see their week through a signed passwordless URL and an iCal subscription in their own calendar.',
@@ -97,16 +101,16 @@ export const trayectoria: Hito[] = [
     },
     puntos: {
       es: [
-        'Dirigí un proyecto técnico de nueve etapas, de la 00 a la 08, con alcance, entregables y criterios de aceptación en cada una: ninguna etapa arranca sin que la anterior cuadre.',
+        'Eduardo Farfán, fundador de FarfanLab, dirigió un proyecto técnico de nueve etapas, de la 00 a la 08, con alcance, entregables y criterios de aceptación en cada una: ninguna etapa arranca sin que la anterior cuadre.',
         'El registro datasets.yaml es la fuente única de verdad: agregar un conjunto ahí lo hace aparecer solo en el reporte maestro y en el tablero, sin tocar el código.',
-        'Analicé cinco conjuntos públicos de GEO y SRA: descarga con prefetch y fasterq-dump, control de calidad con FastQC, MultiQC y miRTrace usando el adaptador de cada kit, y cuantificación con miRge3.',
+        'Se analizaron cinco conjuntos públicos de GEO y SRA: descarga con prefetch y fasterq-dump, control de calidad con FastQC, MultiQC y miRTrace usando el adaptador de cada kit, y cuantificación con miRge3.',
         'La expresión diferencial corre en DESeq2 con apeglm y VST en dos modelos, sobre una matriz de conteos filtrada a RPM ≥ 100; los blancos salen de multiMiR y se enriquecen con GO y KEGG.',
         'Se entrega como un informe HTML con Plotly y un tablero en Streamlit, con documentación bilingüe, dos entornos reproducibles y todo versionado en Git.',
       ],
       en: [
-        'Led a nine-stage technical project, 00 through 08, with scope, deliverables and acceptance criteria defined for each: no stage starts until the previous one reconciles.',
+        'Eduardo Farfán, FarfanLab’s founder, led a nine-stage technical project, 00 through 08, with scope, deliverables and acceptance criteria defined for each: no stage starts until the previous one reconciles.',
         'The datasets.yaml registry is the single source of truth: adding a dataset there propagates on its own to the master report and the dashboard, with no code changes.',
-        'Analyzed five public datasets from GEO and SRA: retrieval with prefetch and fasterq-dump, quality control with FastQC, MultiQC and miRTrace against each kit’s adapter sequence, and quantification with miRge3.',
+        'Five public datasets from GEO and SRA were analyzed: retrieval with prefetch and fasterq-dump, quality control with FastQC, MultiQC and miRTrace against each kit’s adapter sequence, and quantification with miRge3.',
         'Differential expression runs in DESeq2 with apeglm shrinkage and VST across two models, over a count matrix filtered at RPM ≥ 100; target genes come from multiMiR and go through GO and KEGG enrichment analysis.',
         'It ships as a Plotly HTML report and a Streamlit dashboard, with bilingual documentation, two reproducible environments and the whole project versioned in Git.',
       ],
@@ -121,12 +125,12 @@ export const trayectoria: Hito[] = [
     contexto: { es: 'Herramienta propia | Geodatos', en: 'In-house tool | Geospatial data' },
     puntos: {
       es: [
-        'Escribí una herramienta de línea de comandos en Python, sin una sola dependencia externa, que resuelve el código postal de miles de coordenadas a partir de dos fuentes públicas: las áreas ZCTA del censo en Estados Unidos y la geocodificación inversa de OpenStreetMap en el resto.',
+        'Escribimos una herramienta de línea de comandos en Python, sin una sola dependencia externa, que resuelve el código postal de miles de coordenadas a partir de dos fuentes públicas: las áreas ZCTA del censo en Estados Unidos y la geocodificación inversa de OpenStreetMap en el resto.',
         'El problema real no era preguntar, sino la frontera: un error de metros en la geocodificación cambia la respuesta. Los puntos vecinos votan dentro de un radio, y lo que no alcanza el umbral de acuerdo sale marcado como incierto en vez de salir inventado.',
         'Un ritmo de una petición por segundo, un caché de lo ya resuelto y la capacidad de reanudar el archivo: sin eso, procesar miles de coordenadas termina en una dirección bloqueada.',
       ],
       en: [
-        'Wrote a Python command-line tool, without a single external dependency, that resolves the postal code of thousands of coordinates from two public sources: the Census Bureau’s ZIP Code Tabulation Areas in the United States and OpenStreetMap reverse geocoding everywhere else.',
+        'We wrote a Python command-line tool, without a single external dependency, that resolves the postal code of thousands of coordinates from two public sources: the Census Bureau’s ZIP Code Tabulation Areas in the United States and OpenStreetMap reverse geocoding everywhere else.',
         'The real problem was not the lookup but the boundary: a few meters of geocoding error change the answer. Neighboring points vote within a radius, and whatever falls short of the agreement threshold comes out flagged as uncertain rather than fabricated.',
         'A self-imposed rate limit of one request per second, a cache of what is already resolved and checkpointing to resume an interrupted run: without those, processing thousands of coordinates ends in a blocked IP address.',
       ],
@@ -144,13 +148,13 @@ export const trayectoria: Hito[] = [
     },
     puntos: {
       es: [
-        'Nació de mi propio trabajo: más de 5,000 horas interpretando entre personal de salud, abogados y pacientes, donde lo que se pierde casi nunca es el vocabulario, son las cifras —una dosis, una fecha de nacimiento, un número de expediente dicho una sola vez.',
+        'Nació del trabajo del fundador como intérprete: más de 5,000 horas interpretando entre personal de salud, abogados y pacientes, donde lo que se pierde casi nunca es el vocabulario, son las cifras —una dosis, una fecha de nacimiento, un número de expediente dicho una sola vez.',
         'El audio de la llamada entra por un cable virtual de Voicemeeter y se captura en bloques de medio segundo a 48 kHz con sounddevice.',
         'Se remuestrea a 16 kHz con NumPy y se transcribe con faster-whisper, con el modelo cuantizado a int8 en CPU y filtro de voz, para que corra en la misma computadora donde se está interpretando.',
         'Todo ocurre local: el audio de la llamada nunca sale de la máquina, que es la única condición bajo la cual una herramienta así puede usarse en una consulta clínica.',
       ],
       en: [
-        'It came out of my own practice: over 5,000 hours interpreting between providers, attorneys and patients, where what gets lost is almost never the terminology but the figures —a dose, a date of birth, a case number said once and never repeated.',
+        'It came out of the founder’s own interpreting practice: over 5,000 hours interpreting between providers, attorneys and patients, where what gets lost is almost never the terminology but the figures —a dose, a date of birth, a case number said once and never repeated.',
         'Call audio comes in through a Voicemeeter virtual cable and is captured in half-second blocks at 48 kHz with sounddevice.',
         'It is resampled to 16 kHz with NumPy and transcribed with faster-whisper, using an int8-quantized model on CPU with voice-activity detection, so it runs on the same machine the interpreting happens on.',
         'Everything stays local: the call audio never leaves the machine, which is the only condition under which a tool like this belongs in a clinical encounter.',
