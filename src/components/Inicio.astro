@@ -20,6 +20,7 @@ const t = {
     lead2: 'A continuación se presentan seis proyectos en distintas ramas, más una demostración técnica:',
     verProyectos: 'Ver proyectos',
     escribeme: 'Escríbenos',
+    irSitio: 'Ir a farfanlab.uk',
     ficha: [
       ['Ahora', 'Operamos dos sistemas en producción para clientes: una plataforma de datos y una agenda médica.'],
       ['Stack', 'Python | SQL | dbt | Postgres | TypeScript | Docker'],
@@ -77,6 +78,7 @@ const t = {
     lead2: 'What follows is six projects across different fields, plus one technical demonstration:',
     verProyectos: 'View projects',
     escribeme: 'Get in touch',
+    irSitio: 'Visit farfanlab.uk',
     ficha: [
       ['Now', 'We operate two client systems in production: a data platform and a clinic scheduling system.'],
       ['Stack', 'Python | SQL | dbt | Postgres | TypeScript | Docker'],
@@ -141,6 +143,9 @@ const t = {
       <div class="hero__acciones">
         <a class="boton boton--primario" href="#proyectos">{t.verProyectos}</a>
         <a class="boton boton--secundario" href={`mailto:${perfil.correo}`}>{t.escribeme}</a>
+        <a class="boton boton--sitio" href={perfil.sitio}>
+          {t.irSitio} <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
     <aside class="tarjeta ficha">
