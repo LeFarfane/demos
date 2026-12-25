@@ -388,6 +388,18 @@ button {
   color: var(--ink);
 }
 
+/* Regreso a farfanlab.uk: mismo tono que el botón del encabezado, para que se reconozca en ambos lugares. */
+.boton--sitio {
+  background: var(--accent-soft);
+  border-color: var(--verde);
+  color: var(--accent);
+}
+
+.boton--sitio:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -576,9 +588,19 @@ button {
   color: var(--ink);
 }
 
-/* Regreso al sitio principal: va en el tono secundario para no competir con las secciones. */
+/* Regreso al sitio principal: botón con contorno, para que se distinga de las secciones
+   sin quitarle el primer lugar a Contacto. El borde va por dentro para no crecer la fila. */
 .nav a.nav__externo {
-  color: var(--ink-2);
+  margin-left: 0.4rem;
+  padding-inline: 0.85rem;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--verde);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav a.nav__externo:hover {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 /* El último enlace (Contacto) es el botón del encabezado, como en farfanlab.uk. */
 .nav li:last-child a {
@@ -671,6 +693,13 @@ button {
 
 .menu-movil a:hover {
   background: var(--surface-2);
+}
+
+.menu-movil a.nav__externo {
+  margin-top: 0.3rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 @media (max-width: 950px) {
