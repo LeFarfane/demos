@@ -1,7 +1,7 @@
 # Demos de FarfanLab
 
 Sitio de casos y demos de FarfanLab, publicado en `demos.farfanlab.uk` y
-enlazado desde `farfanlab.uk`. Estático y bilingüe (español / inglés), con siete
+enlazado desde `farfanlab.uk`. Estático y bilingüe (español / inglés), con nueve
 casos de proyecto, cada uno con una demo interactiva. Hecho con [Astro](https://astro.build), sin
 librerías de gráficas: todo el SVG y el HTML de las demos está en `src/lib/`.
 
@@ -79,7 +79,8 @@ src/
   casos/{es,en}/            caso largo de cada proyecto, en Markdown
   components/               encabezado, tarjetas, página de caso, flujo
   components/demos/         farmacia (+ pruebas), agenda, infraestructura,
-                            miRNA, código postal, transcriptor, control de proceso
+                            miRNA, código postal, transcriptor, control de proceso,
+                            colposcopía, servicio en campo
   data/                     perfil, proyectos y JSON generados
   i18n/                     idiomas y rutas
   lib/graficas.ts           primitivas de gráficas (líneas, barras, calor, dispersión)
@@ -144,7 +145,7 @@ SITE_URL=https://otra.farfanlab.uk npm run build
 
 ## Antes de presentarlo
 
-- [ ] Leer los siete casos (`src/casos/`) y ajustar lo que no suene a ti.
+- [ ] Leer los nueve casos (`src/casos/`) y ajustar lo que no suene a ti.
 - [ ] Agregar LinkedIn y, si quieres, el CV en PDF (`src/data/perfil.ts`).
 - [ ] Confirmar que puedes nombrar la tecnología de los clientes (SICAR, WhatsApp
       Cloud API) aunque no se nombre a los negocios.

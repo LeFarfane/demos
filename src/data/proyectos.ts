@@ -1,6 +1,6 @@
 import type { Bilingue, Idioma } from '../i18n/ui';
 
-export type IdProyecto = 'farmacia' | 'agenda' | 'infra' | 'mirna' | 'codigopostal' | 'transcriptor' | 'spc';
+export type IdProyecto = 'farmacia' | 'agenda' | 'infra' | 'mirna' | 'codigopostal' | 'transcriptor' | 'spc' | 'colposcopia' | 'servicio';
 
 export type Paso = { etiqueta?: string; titulo: string; detalle: string };
 
@@ -11,7 +11,7 @@ export type Proyecto = {
   tipo: Bilingue;
   estado: Bilingue;
   /** Color del indicador de estado. */
-  tono: 'produccion' | 'concluido' | 'propio';
+  tono: 'produccion' | 'piloto' | 'concluido' | 'propio';
   titulo: Bilingue;
   resumen: Bilingue;
   rol: Bilingue;
@@ -123,6 +123,108 @@ export const proyectos: Proyecto[] = [
       nota: {
         es: 'Todo corre con Docker Compose en un equipo dentro de la clínica y se publica por Cloudflare Tunnel: ningún puerto abierto en el router.',
         en: 'Everything runs on Docker Compose on a machine inside the clinic and is published through Cloudflare Tunnel: no inbound ports open on the router.',
+      },
+    },
+  },
+  {
+    id: 'colposcopia',
+    slug: { es: 'documentacion-de-colposcopia', en: 'colposcopy-documentation' },
+    anio: '2026',
+    tipo: { es: 'Producto propio | Consultorio de ginecología', en: 'Our own product | Gynecology practice' },
+    estado: { es: 'En piloto', en: 'In pilot' },
+    tono: 'piloto',
+    titulo: {
+      es: 'Cajal: captura y reporte de colposcopía',
+      en: 'Cajal: colposcopy capture and reporting',
+    },
+    resumen: {
+      es: 'El médico captura las imágenes durante el estudio, las anota sin alterar el original y entrega el reporte en PDF. Los datos viven en su computadora y el programa documenta: no diagnostica.',
+      en: 'The physician captures images during the exam, annotates them without altering the original and hands over a PDF report. The data lives on their own computer, and the software documents: it does not diagnose.',
+    },
+    rol: {
+      es: 'Producto, diseño, desarrollo de escritorio y distribución',
+      en: 'Product, design, desktop development and distribution',
+    },
+    stack: ['Electron', 'React', 'TypeScript', 'SQLite', 'Vitest', 'Cloudflare R2', 'WhatsApp Cloud API'],
+    cifras: [
+      { valor: '1,800+', etiqueta: { es: 'pruebas automáticas', en: 'automated tests' } },
+      { valor: '14', etiqueta: { es: 'decisiones documentadas', en: 'documented decisions' } },
+      { valor: '0', etiqueta: { es: 'cambios a la imagen original', en: 'changes to the original image' } },
+    ],
+    flujo: {
+      titulo: { es: 'Del lente al reporte', en: 'From the lens to the report' },
+      pasos: {
+        es: [
+          { titulo: 'Cámara', detalle: 'La del colposcopio, por capturadora o USB: basta con que el sistema la reconozca.' },
+          { titulo: 'Captura', detalle: 'Clic, tecla o pedal. Cada imagen queda con su fase y su hora.' },
+          { titulo: 'Original', detalle: 'PNG sin pérdida en disco, con una huella que delata cualquier cambio.' },
+          { titulo: 'Anotaciones', detalle: 'Marcas, contornos y guía del reloj, guardados aparte en SQLite.' },
+          { titulo: 'Reporte', detalle: 'PDF con las imágenes elegidas, el texto del médico y su firma.' },
+          { titulo: 'Respaldo', detalle: 'Cifrado, en USB, con hoja de recuperación impresa.' },
+        ],
+        en: [
+          { titulo: 'Camera', detalle: 'The colposcope’s own, by capture card or USB: the system only has to recognize it.' },
+          { titulo: 'Capture', detalle: 'Click, key or foot pedal. Each image keeps its phase and time.' },
+          { titulo: 'Original', detalle: 'Lossless PNG on disk, with a fingerprint that reveals any change.' },
+          { titulo: 'Annotations', detalle: 'Marks, outlines and the clock guide, stored separately in SQLite.' },
+          { titulo: 'Report', detalle: 'A PDF with the chosen images, the physician’s text and signature.' },
+          { titulo: 'Backup', detalle: 'Encrypted, on USB, with a printed recovery sheet.' },
+        ],
+      },
+      nota: {
+        es: 'Las versiones nuevas se descargan en segundo plano y se instalan al cerrar el programa, nunca a media consulta: actualizar no depende de la visita de un técnico.',
+        en: 'New versions download in the background and install when the program closes, never in the middle of a consultation: updating does not depend on a technician’s visit.',
+      },
+    },
+  },
+  {
+    id: 'servicio',
+    slug: { es: 'pipeline-de-servicio-en-campo', en: 'field-service-pipeline' },
+    anio: '2026',
+    tipo: { es: 'Cliente | Proveedor de seguridad de Grupo Walmart', en: 'Client | Security provider for Grupo Walmart' },
+    estado: { es: 'En piloto', en: 'In pilot' },
+    tono: 'piloto',
+    titulo: {
+      es: 'Pipeline de servicio en campo: del aviso a la factura',
+      en: 'Field service pipeline: from alert to invoice',
+    },
+    resumen: {
+      es: 'Una falla de alarma se vuelve ticket, visita, orden de trabajo, material descontado y factura en borrador, sin capturar nada dos veces. Unas reglas separan la falla real del ruido.',
+      en: 'An alarm fault becomes a ticket, a visit, a work order, deducted parts and a draft invoice, without entering anything twice. A set of rules tells the real fault from the noise.',
+    },
+    rol: {
+      es: 'Análisis del proceso, integración, automatización y operación',
+      en: 'Process analysis, integration, automation and operations',
+    },
+    stack: ['Node-RED', 'Zammad', 'Zoho FSM', 'InvenTree', 'PostgreSQL', 'Node.js', 'Docker Compose', 'Cloudflare Access'],
+    cifras: [
+      { valor: '6', etiqueta: { es: 'pasos, del aviso a la factura', en: 'steps, from alert to invoice' } },
+      { valor: '9 s', etiqueta: { es: 'del ticket a la cita, en prueba', en: 'from ticket to dispatch, in testing' } },
+      { valor: '30', etiqueta: { es: 'días de historia para calibrar', en: 'days of history for calibration' } },
+    ],
+    flujo: {
+      titulo: { es: 'El recorrido de una falla', en: 'The path of a fault' },
+      pasos: {
+        es: [
+          { titulo: 'Entrada', detalle: 'Central de monitoreo, correo o teléfono. Las reglas filtran lo que se resuelve solo.' },
+          { titulo: 'Ticket', detalle: 'Zammad: sucursal, tipo de falla, prioridad y plazo.' },
+          { titulo: 'Agenda', detalle: 'Tablero propio: técnico, fecha y franja, sin visitas encimadas.' },
+          { titulo: 'Orden', detalle: 'Zoho FSM: orden y cita despachadas al teléfono del técnico.' },
+          { titulo: 'Inventario', detalle: 'InvenTree: lo usado sale del almacén de ese técnico.' },
+          { titulo: 'Factura', detalle: 'Borrador ligado a la orden. Una persona lo revisa y lo timbra.' },
+        ],
+        en: [
+          { titulo: 'Intake', detalle: 'Monitoring center, email or phone. Rules filter out what resolves on its own.' },
+          { titulo: 'Ticket', detalle: 'Zammad: store, fault type, priority and deadline.' },
+          { titulo: 'Schedule', detalle: 'Custom board: technician, date and time slot, with no overlapping visits.' },
+          { titulo: 'Work order', detalle: 'Zoho FSM: order and appointment dispatched to the technician’s phone.' },
+          { titulo: 'Inventory', detalle: 'InvenTree: parts used leave that technician’s stock.' },
+          { titulo: 'Invoice', detalle: 'A draft linked to the order. A person reviews and certifies it.' },
+        ],
+      },
+      nota: {
+        es: 'Node-RED une las piezas con avisos firmados. El estado de cada cita vive en el ticket, así que un reinicio no pierde nada ni descuenta el material dos veces.',
+        en: 'Node-RED joins the pieces with signed messages. Each appointment’s status lives on the ticket, so a restart loses nothing and never deducts parts twice.',
       },
     },
   },

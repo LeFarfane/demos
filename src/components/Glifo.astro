@@ -122,6 +122,37 @@ const spcY = [52, 46, 56, 50, 44, 54, 48, 58, 46, 52, 42, 50, 22, 48];
     )
   }
   {
+    id === 'colposcopia' && (
+      <>
+        <circle class="g-lente" cx="80" cy="45" r="38" />
+        <circle class="g-area" cx="80" cy="45" r="38" />
+        <line class="g-umbral" x1="80" y1="7" x2="80" y2="83" />
+        <line class="g-umbral" x1="42" y1="45" x2="118" y2="45" />
+        <ellipse class="g-orificio" cx="80" cy="45" rx="9" ry="6" />
+        <path class="g-linea g-s2" d="M88 20 C 99 17, 108 26, 104 35 C 100 42, 90 37, 87 31 C 85 27, 84 22, 88 20 Z" />
+        <circle class="g-marca" cx="62" cy="63" r="6" />
+        <text class="g-marca-n" x="62" y="66" text-anchor="middle">1</text>
+        <rect class="g-texto" x="130" y="22" width="22" height="5" rx="2" />
+        <rect class="g-texto" x="130" y="33" width="16" height="5" rx="2" />
+        <rect class="g-col" x="8" y="14" width="22" height="16" rx="3" />
+        <rect class="g-col" x="8" y="36" width="22" height="16" rx="3" />
+        <rect class="g-col" x="8" y="58" width="22" height="16" rx="3" />
+      </>
+    )
+  }
+  {
+    id === 'servicio' && (
+      <>
+        {[18, 36, 54, 72].map((y) => <line class="g-rejilla" x1="8" y1={y} x2="152" y2={y} />)}
+        <path class="g-linea g-s1" d="M16 18 L42 36 L68 36 L94 54 L120 72 L146 36" />
+        {[[16, 18], [42, 36], [68, 36], [94, 54], [120, 72]].map(([cx, cy]) => (
+          <circle class="g-punto" cx={cx} cy={cy} r="5" />
+        ))}
+        <circle class="g-latido g-punto-fin" cx="146" cy="36" r="6" />
+      </>
+    )
+  }
+  {
     id === 'spc' && (
       <>
         <line class="g-limite-spc" x1="8" y1="26" x2="152" y2="26" />
@@ -140,6 +171,25 @@ const spcY = [52, 46, 56, 50, 44, 54, 48, 58, 46, 52, 42, 50, 22, 48];
 </svg>
 
 <style>
+  .g-lente {
+    fill: none;
+    stroke: var(--axis);
+    stroke-width: 1.5;
+  }
+  .g-orificio {
+    fill: var(--surface);
+    stroke: var(--series-1);
+    stroke-width: 1.5;
+  }
+  .g-marca {
+    fill: var(--accent);
+  }
+  .g-marca-n {
+    fill: var(--accent-ink);
+    font-size: 8px;
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
   .g-rejilla {
     stroke: var(--hairline);
     stroke-width: 1;

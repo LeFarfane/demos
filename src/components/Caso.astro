@@ -11,6 +11,8 @@ import DemoTranscriptor from './demos/DemoTranscriptor.astro';
 import DemoInfra from './demos/DemoInfra.astro';
 import DemoCodigoPostal from './demos/DemoCodigoPostal.astro';
 import DemoSpc from './demos/DemoSpc.astro';
+import DemoColposcopia from './demos/DemoColposcopia.astro';
+import DemoServicio from './demos/DemoServicio.astro';
 import DemoPruebas from './demos/DemoPruebas.astro';
 
 interface Props {
@@ -33,6 +35,8 @@ const demos = {
   codigopostal: DemoCodigoPostal,
   transcriptor: DemoTranscriptor,
   spc: DemoSpc,
+  colposcopia: DemoColposcopia,
+  servicio: DemoServicio,
 };
 const Demo = demos[p.id];
 
@@ -141,7 +145,7 @@ const t = {
           p.repo ? (
             <a href={p.repo}>{t.verRepo}</a>
           ) : (
-            <p class="flujo__detalle">{p.tono === 'produccion' ? t.privadoCliente : t.privado}</p>
+            <p class="flujo__detalle">{p.tono === 'produccion' || p.id === 'servicio' ? t.privadoCliente : t.privado}</p>
           )
         }
       </div>

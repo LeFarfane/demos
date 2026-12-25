@@ -1,0 +1,782 @@
+---
+import type { Idioma } from '../../i18n/ui';
+import TarjetaGrafica from './TarjetaGrafica.astro';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    caso: 'Seguir una falla',
+    casos: ['Batería baja', 'Reporte por correo', 'Usó más de lo que traía', 'No se pudo completar'],
+    recorrido: 'El recorrido de un ticket',
+    recorridoSub: 'Cada renglón es un sistema. La línea muestra por dónde va el ticket y la bitácora, lo que escribió cada uno.',
+    anterior: '← Anterior',
+    siguiente: 'Siguiente →',
+    reproducir: '▶ Reproducir',
+    espera: 'Esperar antes de abrir',
+    esperas: ['Nada', '30 min', '2 h', '6 h'],
+    agrupar: 'Repetidos',
+    si: 'Anotar en el ticket abierto',
+    no: 'Un ticket por aviso',
+    reglas: 'Dos semanas de avisos, pasadas por las reglas',
+    reglasSub: 'Los mismos avisos de doce sucursales inventadas. Cambia las reglas para ver cuántos se vuelven ticket. Los umbrales son ilustrativos.',
+    dura: 'Duración del trabajo',
+    duras: ['2 horas', '8 horas', '3 días'],
+    ritmo: 'Cuándo pregunta el puente por una cita',
+    ritmoSub: 'Cada raya es una consulta, desde que se agenda dos días antes hasta que el técnico termina. Se aprieta cuando algo está por pasar.',
+  },
+  en: {
+    caso: 'Follow a fault',
+    casos: ['Low battery', 'Reported by email', 'Used more than on hand', 'Could not complete'],
+    recorrido: 'The path of a ticket',
+    recorridoSub: 'Each row is a system. The line shows where the ticket is, and the log shows what each system wrote.',
+    anterior: '← Previous',
+    siguiente: 'Next →',
+    reproducir: '▶ Play',
+    espera: 'Wait before opening',
+    esperas: ['None', '30 min', '2 h', '6 h'],
+    agrupar: 'Repeats',
+    si: 'Log on the open ticket',
+    no: 'One ticket per alert',
+    reglas: 'Two weeks of alerts, run through the rules',
+    reglasSub: 'The same alerts from twelve invented stores. Change the rules to see how many become tickets. Thresholds are illustrative.',
+    dura: 'Job length',
+    duras: ['2 hours', '8 hours', '3 days'],
+    ritmo: 'When the bridge asks about an appointment',
+    ritmoSub: 'Each tick is one request, from scheduling two days ahead until the technician finishes. They tighten when something is about to happen.',
+  },
+}[lang];
+---
+
+<div class="demo demo-servicio" data-demo-servicio data-lang={lang}>
+  <div class="filtros" role="group" aria-label={t.caso}>
+    <span class="filtros__etq">{t.caso}</span>
+    <div class="segmentado">
+      {t.casos.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-caso={i}>{c}</button>)}
+    </div>
+  </div>
+  <TarjetaGrafica id="recorrido" titulo={t.recorrido} sub={t.recorridoSub} lang={lang} tabla={false}>
+    <div class="serv-mandos">
+      <button type="button" class="accion" data-anterior>{t.anterior}</button>
+      <button type="button" class="accion accion--principal" data-siguiente>{t.siguiente}</button>
+      <button type="button" class="accion" data-reproducir>{t.reproducir}</button>
+      <span class="filtros__rango" data-avance></span>
+    </div>
+    <div class="serv-detalle">
+      <ol class="serv-bitacora" data-bitacora aria-live="polite"></ol>
+      <div class="serv-estado" data-estado></div>
+    </div>
+  </TarjetaGrafica>
+
+  <div class="filtros">
+    <span class="filtros__etq">{t.espera}</span>
+    <div class="segmentado" role="group" aria-label={t.espera}>
+      {[0, 30, 120, 360].map((m, i) => <button type="button" aria-pressed={i === 2 ? 'true' : 'false'} data-espera={m}>{t.esperas[i]}</button>)}
+    </div>
+    <span class="filtros__etq">{t.agrupar}</span>
+    <div class="segmentado" role="group" aria-label={t.agrupar}>
+      <button type="button" aria-pressed="true" data-agrupar="1">{t.si}</button>
+      <button type="button" aria-pressed="false" data-agrupar="0">{t.no}</button>
+    </div>
+  </div>
+  <div class="cifras" data-kpis></div>
+  <TarjetaGrafica id="reglas" titulo={t.reglas} sub={t.reglasSub} lang={lang} />
+
+  <div class="filtros">
+    <span class="filtros__etq">{t.dura}</span>
+    <div class="segmentado" role="group" aria-label={t.dura}>
+      {[2, 8, 72].map((h, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-dura={h}>{t.duras[i]}</button>)}
+    </div>
+  </div>
+  <TarjetaGrafica id="ritmo" titulo={t.ritmo} sub={t.ritmoSub} lang={lang} />
+</div>
+
+<style is:global>
+  .demo-servicio .serv-carril {
+    stroke: var(--hairline);
+    stroke-width: 1;
+  }
+
+  .demo-servicio .serv-etq {
+    fill: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .demo-servicio .serv-camino {
+    fill: none;
+    stroke: var(--deemph);
+    stroke-width: 2;
+    stroke-dasharray: 3 4;
+  }
+
+  .demo-servicio .serv-camino--hecho {
+    stroke: var(--series-1);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+  }
+
+  .demo-servicio .serv-nodo {
+    fill: var(--surface);
+    stroke: var(--deemph);
+    stroke-width: 2;
+  }
+
+  .demo-servicio .serv-nodo--hecho {
+    fill: var(--series-1);
+    stroke: var(--surface);
+  }
+
+  .demo-servicio .serv-nodo--actual {
+    fill: var(--accent);
+    stroke: var(--surface);
+  }
+
+  .serv-mandos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .serv-mandos .accion:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .serv-detalle {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .serv-bitacora {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .serv-bitacora li {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    gap: 8px;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .serv-bitacora li[data-actual] {
+    color: var(--ink);
+  }
+
+  .serv-bitacora time {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+
+  .serv-bitacora strong {
+    display: block;
+  }
+
+  .serv-bitacora .serv-ojo {
+    color: var(--bad-text);
+    font-weight: 560;
+  }
+
+  .serv-estado {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 0.84rem;
+  }
+
+  .serv-estado dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 14px;
+    margin: 0;
+  }
+
+  .serv-estado dt {
+    color: var(--ink-2);
+  }
+
+  .serv-estado dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .demo-servicio .ritmo-visita {
+    fill: var(--accent-soft);
+  }
+
+  .demo-servicio .ritmo-noche {
+    fill: var(--surface-2);
+  }
+
+  .demo-servicio .ritmo-raya {
+    stroke: var(--series-1);
+    stroke-width: 1.5;
+  }
+
+  .demo-servicio .ritmo-raya--fija {
+    stroke: var(--axis-ink);
+    stroke-width: 0.8;
+  }
+
+  @media (max-width: 760px) {
+    .serv-detalle {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/servicio.json';
+  import { alRedimensionar, formateadores, html, leyenda, svg, tablaDatos, tarjeta, ticksDesdeCero, type Idioma } from '../../lib/graficas';
+
+  // --------------------------------------------------- casos del recorrido
+  // carril: 0 entrada, 1 ticket, 2 agenda, 3 orden, 4 inventario, 5 factura
+  type Doble = Record<Idioma, string>;
+  type PasoCaso = { carril: number; hora: string; ticket: Doble; titulo: Doble; detalle: Doble; ojo?: boolean; existencia?: number; factura?: Doble };
+  type Caso = { parte: Doble; inicial: number; pasos: PasoCaso[] };
+
+  const E = {
+    nuevo: { es: 'Nuevo', en: 'New' },
+    asignado: { es: 'Asignado', en: 'Assigned' },
+    proceso: { es: 'En proceso', en: 'In progress' },
+    resuelto: { es: 'Resuelto', en: 'Resolved' },
+    espera: { es: 'En espera', en: 'On hold' },
+    cerrado: { es: 'Cerrado', en: 'Closed' },
+  };
+
+  const agendar = (hora: string): PasoCaso => ({
+    carril: 2,
+    hora,
+    ticket: E.nuevo,
+    titulo: { es: 'La coordinación agenda la visita', en: 'The coordinator schedules the visit' },
+    detalle: {
+      es: 'Elige técnico, fecha y franja en el tablero. No se pueden encimar dos visitas del mismo técnico.',
+      en: 'Picks a technician, date and time slot on the board. One technician cannot have two overlapping visits.',
+    },
+  });
+  const despachar = (hora: string, parte: Doble): PasoCaso => ({
+    carril: 3,
+    hora,
+    ticket: E.asignado,
+    titulo: { es: 'La orden se crea y se despacha sola', en: 'The work order is created and dispatched' },
+    detalle: {
+      es: `El puente crea la orden con el material estimado (${parte.es}) y la cita aparece en el teléfono del técnico.`,
+      en: `The bridge creates the order with the estimated parts (${parte.en}) and the appointment shows up on the technician’s phone.`,
+    },
+  });
+  const iniciar3 = (hora: string): PasoCaso => ({
+    carril: 3,
+    hora,
+    ticket: E.proceso,
+    titulo: { es: 'El técnico inicia el trabajo', en: 'The technician starts the job' },
+    detalle: { es: 'La siguiente consulta lo nota y deja la hora en el ticket.', en: 'The next request picks it up and records the time on the ticket.' },
+  });
+  const facturar = (hora: string, parte: Doble): PasoCaso => ({
+    carril: 5,
+    hora,
+    ticket: E.resuelto,
+    titulo: { es: 'Nace la factura en borrador', en: 'A draft invoice is created' },
+    detalle: {
+      es: 'Ligada a la orden, con el reporte de servicio adjunto al ticket. No se envía ni se timbra sola.',
+      en: 'Linked to the work order, with the service report attached to the ticket. It is not sent or certified on its own.',
+    },
+    factura: { es: `Borrador: servicio + ${parte.es}`, en: `Draft: service + ${parte.en}` },
+  });
+  const cerrar = (hora: string): PasoCaso => ({
+    carril: 1,
+    hora,
+    ticket: E.cerrado,
+    titulo: { es: 'La oficina revisa y cierra', en: 'The office reviews and closes' },
+    detalle: { es: 'Una persona confirma la evidencia. Es el único cierre posible.', en: 'A person confirms the evidence. There is no other way to close it.' },
+  });
+
+  const CASOS: Caso[] = [
+    {
+      parte: { es: 'Baterías con el técnico', en: 'Batteries with the technician' },
+      inicial: 5,
+      pasos: [
+        { carril: 0, hora: '08:12', ticket: { es: 'Sin ticket', en: 'No ticket' }, titulo: { es: 'Avisa la central de monitoreo', en: 'The monitoring center reports' }, detalle: { es: 'Batería baja en la Sucursal 07. No se recuperó sola, así que pasa las reglas.', en: 'Low battery at Store 07. It did not recover on its own, so it passes the rules.' } },
+        { carril: 1, hora: '08:12', ticket: E.nuevo, titulo: { es: 'Se abre un ticket', en: 'A ticket is opened' }, detalle: { es: 'Con sucursal, tipo de falla, prioridad y plazo. Si ya hubiera uno abierto por lo mismo, solo se anotaría ahí.', en: 'With store, fault type, priority and deadline. If one were already open for the same fault, this would just be logged on it.' } },
+        agendar('08:40'),
+        despachar('08:40', { es: '1 batería', en: '1 battery' }),
+        iniciar3('11:04'),
+        { carril: 4, hora: '12:10', ticket: E.proceso, titulo: { es: 'Termina y se descuenta lo usado', en: 'The job ends and parts are deducted' }, detalle: { es: 'El técnico corrigió la cantidad en su teléfono: usó 2. Salen de su almacén, no del de la oficina.', en: 'The technician corrected the quantity on the phone: 2 were used. They leave the technician’s stock, not the office’s.' }, existencia: 3 },
+        facturar('12:10', { es: '2 baterías', en: '2 batteries' }),
+        cerrar('13:25'),
+      ],
+    },
+    {
+      parte: { es: 'Sensores con el técnico', en: 'Sensors with the technician' },
+      inicial: 4,
+      pasos: [
+        { carril: 0, hora: '09:31', ticket: { es: 'Sin ticket', en: 'No ticket' }, titulo: { es: 'Llega un correo de la tienda', en: 'An email arrives from the store' }, detalle: { es: '«El sensor de la bodega 4 no marca, tienda 11».', en: '“The stockroom 4 sensor is not responding, store 11.”' } },
+        { carril: 1, hora: '09:33', ticket: E.nuevo, titulo: { es: 'El correo se vuelve ticket, con su sucursal', en: 'The email becomes a ticket, store included' }, detalle: { es: 'El número de tienda se lee del texto y se compara con el catálogo. Si hubiera dos números, no adivina: lo deja a la oficina.', en: 'The store number is read from the text and checked against the catalog. With two numbers it would not guess: the office decides.' } },
+        agendar('10:05'),
+        despachar('10:05', { es: '1 sensor', en: '1 sensor' }),
+        iniciar3('16:02'),
+        { carril: 4, hora: '16:48', ticket: E.proceso, titulo: { es: 'Termina y se descuenta lo usado', en: 'The job ends and parts are deducted' }, detalle: { es: 'Se usó 1 sensor, igual que lo estimado.', en: '1 sensor was used, as estimated.' }, existencia: 3 },
+        facturar('16:48', { es: '1 sensor', en: '1 sensor' }),
+        cerrar('17:30'),
+      ],
+    },
+    {
+      parte: { es: 'Baterías con el técnico', en: 'Batteries with the technician' },
+      inicial: 2,
+      pasos: [
+        { carril: 0, hora: '07:50', ticket: { es: 'Sin ticket', en: 'No ticket' }, titulo: { es: 'Avisa la central de monitoreo', en: 'The monitoring center reports' }, detalle: { es: 'Batería agotada en la Sucursal 02.', en: 'Depleted battery at Store 02.' } },
+        { carril: 1, hora: '07:50', ticket: E.nuevo, titulo: { es: 'Se abre un ticket', en: 'A ticket is opened' }, detalle: { es: 'Con prioridad alta y un plazo más corto.', en: 'With high priority and a shorter deadline.' } },
+        agendar('08:05'),
+        despachar('08:05', { es: '2 baterías', en: '2 batteries' }),
+        iniciar3('09:40'),
+        { carril: 4, hora: '10:55', ticket: E.proceso, titulo: { es: 'Reporta 3 y solo traía 2', en: 'Reports 3 but carried only 2' }, detalle: { es: 'Se descuentan las 2 que había y queda una nota interna con la diferencia de 1. No hay existencias negativas ni faltantes escondidos.', en: 'The 2 on hand are deducted and an internal note records the difference of 1. No negative stock and no hidden shortfall.' }, existencia: 0, ojo: true },
+        facturar('10:55', { es: '3 baterías', en: '3 batteries' }),
+        cerrar('12:15'),
+      ],
+    },
+    {
+      parte: { es: 'Sirenas con el técnico', en: 'Sirens with the technician' },
+      inicial: 1,
+      pasos: [
+        { carril: 0, hora: '11:20', ticket: { es: 'Sin ticket', en: 'No ticket' }, titulo: { es: 'Llaman por teléfono', en: 'A phone call comes in' }, detalle: { es: 'La sirena de la Sucursal 05 no suena en la prueba.', en: 'The siren at Store 05 stays silent during its test.' } },
+        { carril: 1, hora: '11:22', ticket: E.nuevo, titulo: { es: 'La oficina levanta el ticket', en: 'The office opens the ticket' }, detalle: { es: 'Con los mismos campos que uno de la central o del correo.', en: 'With the same fields as one from monitoring or email.' } },
+        agendar('11:40'),
+        despachar('11:40', { es: '1 sirena', en: '1 siren' }),
+        iniciar3('15:10'),
+        { carril: 3, hora: '15:35', ticket: E.espera, titulo: { es: 'No se pudo completar', en: 'The job could not be completed' }, detalle: { es: 'No había acceso al área. No se descuenta material ni nace factura.', en: 'There was no access to the area. No parts are deducted and no invoice is created.' }, ojo: true },
+        { carril: 1, hora: '15:45', ticket: E.espera, titulo: { es: 'El ticket queda con seguimiento', en: 'The ticket is set for follow-up' }, detalle: { es: 'Vuelve a la lista a la mañana siguiente. Al ponerle otra fecha, la cita nueva cae en la misma orden.', en: 'It returns to the list the next morning. Once it has a new date, the new appointment goes on the same work order.' } },
+      ],
+    },
+  ];
+
+  const TEXTOS = {
+    es: {
+      carriles: ['Entrada', 'Ticket', 'Agenda', 'Orden', 'Inventario', 'Factura'],
+      avance: (a: number, b: number) => `Paso ${a} de ${b}`,
+      pausar: '❚❚ Pausar',
+      reproducir: '▶ Reproducir',
+      ticket: 'Ticket',
+      factura: 'Factura',
+      sinFactura: 'Todavía no',
+      descRecorrido: 'Recorrido del ticket por seis sistemas: entrada, ticket, agenda, orden, inventario y factura.',
+      avisos: 'Avisos recibidos',
+      avisosSub: 'en 14 días y 12 sucursales',
+      tickets: 'Tickets abiertos',
+      ticketsSub: (n: string) => `${n} al día en promedio`,
+      notas: 'Anotados en un ticket',
+      notasSub: 'repetidos de una falla ya abierta',
+      solos: 'Se resolvieron solos',
+      solosSub: 'antes de cumplir la espera',
+      sTicket: 'Abre ticket',
+      sNota: 'Se anota en el abierto',
+      sSolo: 'Se resolvió solo',
+      dia: 'Día',
+      total: 'Total',
+      ejeAvisos: 'Avisos por día',
+      descReglas: 'Avisos por día, separados en los que abren ticket, los que se anotan en uno abierto y los que se resolvieron solos.',
+      verTabla: 'Ver tabla',
+      verGrafica: 'Ver gráfica',
+      adaptativo: 'Ritmo adaptativo',
+      fijo: 'Cada 5 minutos',
+      consultas: (n: string) => `${n} consultas`,
+      descRitmo: 'Consultas a lo largo del tiempo con ritmo adaptativo y con un reloj fijo de cinco minutos.',
+      visita: 'Trabajo en curso',
+      noche: 'Noche',
+      raya: 'Una consulta',
+      agenda: 'se agenda',
+      inicia: 'inicia',
+      termina: 'termina',
+      estado: 'Momento de la cita',
+      cada: 'Se consulta',
+      hechas: 'Consultas',
+      tramos: ['Falta más de un día', 'Falta menos de un día', 'Está por empezar', 'Primeras 2 horas de trabajo', 'Después de 2 horas'],
+      ritmos: ['cada 6 horas', 'cada hora', 'cada 10 minutos', 'cada 15 minutos', 'cada hora, y de noche hasta las 7:00'],
+      resumen: (a: string, b: string, x: string) => `${a} consultas contra ${b} del reloj fijo: ${x} veces menos.`,
+    },
+    en: {
+      carriles: ['Intake', 'Ticket', 'Schedule', 'Order', 'Inventory', 'Invoice'],
+      avance: (a: number, b: number) => `Step ${a} of ${b}`,
+      pausar: '❚❚ Pause',
+      reproducir: '▶ Play',
+      ticket: 'Ticket',
+      factura: 'Invoice',
+      sinFactura: 'Not yet',
+      descRecorrido: 'The ticket’s path through six systems: intake, ticket, schedule, work order, inventory and invoice.',
+      avisos: 'Alerts received',
+      avisosSub: 'over 14 days and 12 stores',
+      tickets: 'Tickets opened',
+      ticketsSub: (n: string) => `${n} per day on average`,
+      notas: 'Logged on a ticket',
+      notasSub: 'repeats of a fault already open',
+      solos: 'Resolved on their own',
+      solosSub: 'before the wait was over',
+      sTicket: 'Opens a ticket',
+      sNota: 'Logged on the open one',
+      sSolo: 'Resolved on its own',
+      dia: 'Day',
+      total: 'Total',
+      ejeAvisos: 'Alerts per day',
+      descReglas: 'Alerts per day, split into those that open a ticket, those logged on an open one and those that resolved on their own.',
+      verTabla: 'View table',
+      verGrafica: 'View chart',
+      adaptativo: 'Adaptive pace',
+      fijo: 'Every 5 minutes',
+      consultas: (n: string) => `${n} requests`,
+      descRitmo: 'Requests over time with an adaptive pace and with a fixed five-minute clock.',
+      visita: 'Job in progress',
+      noche: 'Night',
+      raya: 'One request',
+      agenda: 'scheduled',
+      inicia: 'starts',
+      termina: 'ends',
+      estado: 'Appointment stage',
+      cada: 'Checked',
+      hechas: 'Requests',
+      tramos: ['More than a day away', 'Less than a day away', 'About to start', 'First 2 hours of work', 'After 2 hours'],
+      ritmos: ['every 6 hours', 'every hour', 'every 10 minutes', 'every 15 minutes', 'every hour, and overnight not until 7:00'],
+      resumen: (a: string, b: string, x: string) => `${a} requests against ${b} on the fixed clock: ${x} times fewer.`,
+    },
+  };
+
+  const MIN_DIA = 1440;
+  // Un ticket sigue abierto hasta que alguien va y lo cierra: aquí, dos días.
+  const TICKET_ABIERTO = 2 * MIN_DIA;
+
+  type Dia = { ticket: number; nota: number; solo: number };
+
+  function aplicarReglas(espera: number, agrupar: boolean): Dia[] {
+    const dias: Dia[] = datos.dias.map(() => ({ ticket: 0, nota: 0, solo: 0 }));
+    const abiertos = new Map<string, number>();
+    for (const [inicio, sucursal, tipo, dura, avisos] of datos.episodios) {
+      const dia = dias[Math.floor(inicio / MIN_DIA)];
+      if (dura < espera) {
+        dia.solo += avisos;
+        continue;
+      }
+      if (!agrupar) {
+        dia.ticket += avisos;
+        continue;
+      }
+      const clave = `${sucursal}|${tipo}`;
+      const vence = abiertos.get(clave) ?? -1;
+      if (inicio < vence) dia.nota += avisos;
+      else {
+        abiertos.set(clave, inicio + TICKET_ABIERTO);
+        dia.ticket += 1;
+        dia.nota += avisos - 1;
+      }
+    }
+    return dias;
+  }
+
+  // Minutos desde las 00:00 del día en que se agenda. La cita es dos días
+  // después, a las 11:00, y se agenda a las 11:00.
+  const AGENDADA = 11 * 60;
+  const INICIO = AGENDADA + 48 * 60;
+
+  function consultas(horas: number) {
+    const fin = INICIO + horas * 60;
+    const marcas: { t: number; tramo: number }[] = [];
+    let t = AGENDADA;
+    while (t < fin && marcas.length < 500) {
+      const falta = INICIO - t;
+      let tramo: number;
+      let sig: number;
+      if (falta > 24 * 60) [tramo, sig] = [0, t + 360];
+      else if (falta > 30) [tramo, sig] = [1, Math.min(t + 60, INICIO - 30)];
+      else if (falta > 0) [tramo, sig] = [2, t + 10];
+      else {
+        tramo = t - INICIO < 120 ? 3 : 4;
+        const hora = (t % MIN_DIA) / 60;
+        if (hora >= 20) sig = (Math.floor(t / MIN_DIA) + 1) * MIN_DIA + 420;
+        else if (hora < 7) sig = Math.floor(t / MIN_DIA) * MIN_DIA + 420;
+        else sig = t + (tramo === 3 ? 15 : 60);
+      }
+      marcas.push({ t, tramo });
+      t = sig;
+    }
+    marcas.push({ t: fin, tramo: horas > 2 ? 4 : 3 });
+    return { fin, marcas };
+  }
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-servicio]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const f = formateadores(lang);
+    const botones = { verTabla: T.verTabla, verGrafica: T.verGrafica };
+    const $ = <E extends HTMLElement = HTMLElement>(sel: string) => raiz.querySelector<E>(sel)!;
+    const gRecorrido = tarjeta(raiz, 'recorrido', botones);
+    const gReglas = tarjeta(raiz, 'reglas', botones);
+    const gRitmo = tarjeta(raiz, 'ritmo', botones);
+
+    // ------------------------------------------------------ el recorrido
+    let caso = CASOS[0];
+    let paso = 0;
+    let reloj = 0;
+
+    const recorrido = alRedimensionar(gRecorrido.lienzo, (ancho) => {
+      const izq = ancho < 560 ? 76 : 104;
+      const filaAlto = 34;
+      const alto = filaAlto * 6 + 6;
+      const n = caso.pasos.length;
+      const x = (i: number) => izq + 18 + (i / (n - 1)) * (ancho - izq - 36);
+      const y = (c: number) => 20 + c * filaAlto;
+      gRecorrido.lienzo.replaceChildren();
+      const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, class: 'svg-grafica', role: 'img', 'aria-label': T.descRecorrido }, gRecorrido.lienzo);
+      T.carriles.forEach((c, i) => {
+        svg('line', { class: 'serv-carril', x1: izq, x2: ancho, y1: y(i), y2: y(i) }, s);
+        svg('text', { class: 'serv-etq', x: 0, y: y(i), 'dominant-baseline': 'middle' }, s).textContent = c;
+      });
+      const camino = (hasta: number) => caso.pasos.slice(0, hasta + 1).map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.carril)}`).join(' ');
+      svg('path', { class: 'serv-camino', d: camino(n - 1) }, s);
+      if (paso > 0) svg('path', { class: 'serv-camino serv-camino--hecho', d: camino(paso) }, s);
+      caso.pasos.forEach((p, i) => {
+        const clase = i === paso ? ' serv-nodo--actual' : i < paso ? ' serv-nodo--hecho' : '';
+        svg('circle', { class: `serv-nodo${clase}`, cx: x(i), cy: y(p.carril), r: i === paso ? 9 : 6 }, s);
+      });
+    });
+
+    function pintarRecorrido() {
+      recorrido.forzar();
+      const n = caso.pasos.length;
+      $('[data-avance]').textContent = T.avance(paso + 1, n);
+      $<HTMLButtonElement>('[data-anterior]').disabled = paso === 0;
+      $<HTMLButtonElement>('[data-siguiente]').disabled = paso === n - 1;
+      const bitacora = $('[data-bitacora]');
+      bitacora.replaceChildren();
+      caso.pasos.slice(0, paso + 1).forEach((p, i) => {
+        const li = html('li', '', undefined, bitacora);
+        if (i === paso) li.dataset.actual = '';
+        html('time', '', p.hora, li);
+        const cuerpo = html('div', '', undefined, li);
+        html('strong', p.ojo ? 'serv-ojo' : '', p.titulo[lang], cuerpo);
+        // Solo el paso actual se explica; los anteriores quedan como rastro.
+        if (i === paso) cuerpo.append(p.detalle[lang]);
+      });
+      const hechos = caso.pasos.slice(0, paso + 1);
+      const existencia = hechos.reduce((a, p) => p.existencia ?? a, caso.inicial);
+      const factura = hechos.reduce<string>((a, p) => p.factura?.[lang] ?? a, T.sinFactura);
+      const estado = $('[data-estado]');
+      estado.replaceChildren();
+      const dl = html('dl', '', undefined, estado);
+      const fila = (a: string, b: string) => {
+        html('dt', '', a, dl);
+        html('dd', '', b, dl);
+      };
+      fila(T.ticket, caso.pasos[paso].ticket[lang]);
+      fila(caso.parte[lang], existencia === caso.inicial ? String(existencia) : `${caso.inicial} → ${existencia}`);
+      fila(T.factura, factura);
+    }
+
+    function detener() {
+      clearInterval(reloj);
+      reloj = 0;
+      $('[data-reproducir]').textContent = T.reproducir;
+    }
+
+    function mover(a: number) {
+      paso = Math.max(0, Math.min(caso.pasos.length - 1, a));
+      pintarRecorrido();
+    }
+
+    $('[data-anterior]').addEventListener('click', () => {
+      detener();
+      mover(paso - 1);
+    });
+    $('[data-siguiente]').addEventListener('click', () => {
+      detener();
+      mover(paso + 1);
+    });
+    $('[data-reproducir]').addEventListener('click', () => {
+      if (reloj) {
+        detener();
+        return;
+      }
+      if (paso === caso.pasos.length - 1) mover(0);
+      $('[data-reproducir]').textContent = T.pausar;
+      reloj = window.setInterval(() => {
+        mover(paso + 1);
+        if (paso === caso.pasos.length - 1) detener();
+      }, 2200);
+    });
+
+    // --------------------------------------------------------- las reglas
+    let espera = 120;
+    let agrupar = true;
+    const SERIES = [
+      { id: 'ticket', etiqueta: T.sTicket, color: 'var(--series-2)' },
+      { id: 'nota', etiqueta: T.sNota, color: 'var(--series-1)' },
+      { id: 'solo', etiqueta: T.sSolo, color: 'var(--deemph)' },
+    ] as const;
+    const fechaCorta = (iso: string) => f.fecha(iso, { day: 'numeric', month: 'short' });
+
+    const reglas = alRedimensionar(gReglas.lienzo, (ancho) => {
+      const dias = aplicarReglas(espera, agrupar);
+      const m = { arriba: 10, derecha: 4, abajo: 26, izquierda: 34 };
+      const alto = 250;
+      const suma = (d: Dia) => d.ticket + d.nota + d.solo;
+      const ticks = ticksDesdeCero(Math.max(...dias.map(suma)), 4);
+      const tope = ticks[ticks.length - 1];
+      const y = (v: number) => m.arriba + (1 - v / tope) * (alto - m.arriba - m.abajo);
+      const col = (ancho - m.izquierda - m.derecha) / dias.length;
+      const barra = Math.min(34, col * 0.68);
+      gReglas.lienzo.replaceChildren();
+      const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, class: 'svg-grafica', role: 'img', 'aria-label': T.descReglas }, gReglas.lienzo);
+      const rejilla = svg('g', { class: 'rejilla' }, s);
+      for (const v of ticks) {
+        if (v > 0) svg('line', { x1: m.izquierda, x2: ancho - m.derecha, y1: y(v), y2: y(v) }, rejilla);
+        svg('text', { x: m.izquierda - 6, y: y(v), 'text-anchor': 'end', 'dominant-baseline': 'middle' }, s).textContent = f.entero(v);
+      }
+      svg('line', { class: 'eje-base', x1: m.izquierda, x2: ancho - m.derecha, y1: y(0), y2: y(0) }, s);
+      const cada = Math.ceil(52 / col);
+      dias.forEach((d, i) => {
+        const x = m.izquierda + i * col + (col - barra) / 2;
+        const g = svg('g', { tabindex: 0, role: 'img', 'aria-label': `${fechaCorta(datos.dias[i])}: ${SERIES.map((q) => `${q.etiqueta} ${d[q.id]}`).join(', ')}` }, s);
+        svg('rect', { x: m.izquierda + i * col, y: m.arriba, width: col, height: y(0) - m.arriba, fill: 'transparent' }, g);
+        let base = 0;
+        for (const q of SERIES) {
+          const v = d[q.id];
+          if (v > 0) {
+            const r = svg('rect', { x, y: y(base + v), width: barra, height: Math.max(1, y(base) - y(base + v) - 1.5), rx: 2 }, g);
+            r.style.fill = q.color;
+          }
+          base += v;
+        }
+        const ver = () => {
+          const c = s.getBoundingClientRect();
+          const k = c.width / ancho;
+          gReglas.tooltip.mostrar(c.left + (x + barra / 2) * k, c.top + y(base) * k, fechaCorta(datos.dias[i]), SERIES.map((q) => ({ etiqueta: q.etiqueta, valor: f.entero(d[q.id]), color: q.color, forma: 'caja' as const })));
+        };
+        g.addEventListener('pointerenter', ver);
+        g.addEventListener('focus', ver);
+        g.addEventListener('pointerleave', () => gReglas.tooltip.ocultar());
+        g.addEventListener('blur', () => gReglas.tooltip.ocultar());
+        if (i % cada === 0) svg('text', { x: x + barra / 2, y: alto - 8, 'text-anchor': 'middle' }, s).textContent = fechaCorta(datos.dias[i]);
+      });
+    });
+
+    function pintarReglas() {
+      reglas.forzar();
+      const dias = aplicarReglas(espera, agrupar);
+      const total = (k: keyof Dia) => dias.reduce((a, d) => a + d[k], 0);
+      const kpis = $('[data-kpis]');
+      kpis.replaceChildren();
+      const cifra = (a: string, b: string, c: string) => {
+        const e = html('div', 'cifra', undefined, kpis);
+        html('span', 'cifra__etiqueta', a, e);
+        html('span', 'cifra__valor', b, e);
+        html('span', 'cifra__delta', c, e);
+      };
+      cifra(T.avisos, f.entero(total('ticket') + total('nota') + total('solo')), T.avisosSub);
+      cifra(T.tickets, f.entero(total('ticket')), T.ticketsSub(f.dec1(total('ticket') / dias.length)));
+      cifra(T.notas, f.entero(total('nota')), T.notasSub);
+      cifra(T.solos, f.entero(total('solo')), T.solosSub);
+      leyenda(gReglas.leyenda, SERIES.map((q) => ({ etiqueta: q.etiqueta, color: q.color, forma: 'caja' as const })));
+      tablaDatos(
+        gReglas.tabla,
+        [{ titulo: T.dia }, ...SERIES.map((q) => ({ titulo: q.etiqueta, num: true })), { titulo: T.total, num: true }],
+        dias.map((d, i) => [fechaCorta(datos.dias[i]), d.ticket, d.nota, d.solo, d.ticket + d.nota + d.solo]),
+        T.descReglas,
+      );
+    }
+
+    // ---------------------------------------------------------- el ritmo
+    let horas = 2;
+    const ritmo = alRedimensionar(gRitmo.lienzo, (ancho) => {
+      const { fin, marcas } = consultas(horas);
+      const alto = 176;
+      const x = (t: number) => 1 + ((t - AGENDADA) / (fin - AGENDADA)) * (ancho - 2);
+      gRitmo.lienzo.replaceChildren();
+      const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, class: 'svg-grafica', role: 'img', 'aria-label': T.descRitmo }, gRitmo.lienzo);
+      for (let d = 0; d * MIN_DIA < fin; d++) {
+        const a = Math.max(AGENDADA, d * MIN_DIA + 1200);
+        const b = Math.min(fin, (d + 1) * MIN_DIA + 420);
+        if (b > a) svg('rect', { class: 'ritmo-noche', x: x(a), y: 22, width: x(b) - x(a), height: 126 }, s);
+      }
+      svg('rect', { class: 'ritmo-visita', x: x(INICIO), y: 22, width: x(fin) - x(INICIO), height: 126 }, s);
+      const total = Math.floor((fin - AGENDADA) / 5) + 1;
+      const fila = (y: number, nombre: string, cuantas: number, tiempos: number[], clase: string) => {
+        svg('text', { class: 'serv-etq', x: 0, y }, s).textContent = `${nombre}: ${T.consultas(f.entero(cuantas))}`;
+        for (const t of tiempos) svg('line', { class: clase, x1: x(t), x2: x(t), y1: y + 8, y2: y + 36 }, s);
+      };
+      fila(40, T.adaptativo, marcas.length, marcas.map((q) => q.t), 'ritmo-raya');
+      fila(102, T.fijo, total, Array.from({ length: total }, (_, i) => AGENDADA + i * 5), 'ritmo-raya--fija');
+      svg('line', { class: 'eje-base', x1: 0, x2: ancho, y1: 148, y2: 148 }, s);
+      const etq = (t: number, texto: string, ancla: string) => (svg('text', { x: x(t), y: 166, 'text-anchor': ancla }, s).textContent = texto);
+      etq(AGENDADA, T.agenda, 'start');
+      // Con un trabajo corto, «inicia» y «termina» casi se tocan.
+      const juntos = x(fin) - x(INICIO) < 70;
+      etq(INICIO, T.inicia, juntos ? 'end' : 'middle');
+      if (x(fin) - x(INICIO) > 34 || !juntos) etq(fin, T.termina, 'end');
+    });
+
+    function pintarRitmo() {
+      ritmo.forzar();
+      const { fin, marcas } = consultas(horas);
+      const fijas = Math.floor((fin - AGENDADA) / 5) + 1;
+      if (gRitmo.sub) {
+        gRitmo.sub.dataset.base ??= gRitmo.sub.textContent ?? '';
+        gRitmo.sub.textContent = `${gRitmo.sub.dataset.base} ${T.resumen(f.entero(marcas.length), f.entero(fijas), f.entero(fijas / marcas.length))}`;
+      }
+      leyenda(gRitmo.leyenda, [
+        { etiqueta: T.raya, color: 'var(--series-1)', forma: 'linea' },
+        { etiqueta: T.visita, color: 'var(--accent-soft)', forma: 'caja' },
+        { etiqueta: T.noche, color: 'var(--surface-2)', forma: 'caja' },
+      ]);
+      tablaDatos(
+        gRitmo.tabla,
+        [{ titulo: T.estado }, { titulo: T.cada }, { titulo: T.hechas, num: true }],
+        T.tramos.map((n, i) => [n, T.ritmos[i], marcas.filter((q) => q.tramo === i).length]),
+        T.descRitmo,
+      );
+    }
+
+    // ---------------------------------------------------------- controles
+    const elegir = (attr: string, alElegir: (valor: string) => void) =>
+      raiz.querySelectorAll<HTMLButtonElement>(`[data-${attr}]`).forEach((b, _, todos) =>
+        b.addEventListener('click', () => {
+          todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          alElegir(b.getAttribute(`data-${attr}`)!);
+        }),
+      );
+    elegir('caso', (v) => {
+      detener();
+      caso = CASOS[Number(v)];
+      mover(0);
+    });
+    elegir('espera', (v) => {
+      espera = Number(v);
+      pintarReglas();
+    });
+    elegir('agrupar', (v) => {
+      agrupar = v === '1';
+      pintarReglas();
+    });
+    elegir('dura', (v) => {
+      horas = Number(v);
+      pintarRitmo();
+    });
+
+    pintarRecorrido();
+    pintarReglas();
+    pintarRitmo();
+  }
+</script>

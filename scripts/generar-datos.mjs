@@ -1229,6 +1229,64 @@ function generarSpc() {
   };
 }
 
+// =========================================================== colposcopia
+
+// Esquema dibujado, no una imagen clínica: vasos y textura sorteados sobre un
+// círculo, más el pequeño movimiento de mano entre una toma y otra.
+
+function generarColposcopia() {
+  const az = crearAzar(SEMILLA + 801);
+  const vasos = Array.from({ length: 22 }, () => {
+    const a = az.entre(0, Math.PI * 2);
+    const r0 = az.entre(62, 95);
+    const largo = az.entre(40, 92);
+    const giro = az.entre(-0.35, 0.35);
+    const p = (r, t) => [Math.round(360 + r * Math.cos(t)), Math.round(240 + r * Math.sin(t))];
+    return [p(r0, a), p(r0 + largo / 2, a + giro), p(r0 + largo, a + giro / 3)];
+  });
+  const textura = Array.from({ length: 70 }, () => {
+    const a = az.entre(0, Math.PI * 2);
+    const r = 195 * Math.sqrt(az.entre(0.08, 1));
+    return [Math.round(360 + r * Math.cos(a)), Math.round(240 + r * Math.sin(a)), r2(az.entre(4, 17)), r2(az.entre(0.03, 0.1))];
+  });
+  const tomas = Array.from({ length: 8 }, () => [az.entero(-16, 16), az.entero(-10, 10), r2(az.entre(-4, 4))]);
+  return { vasos, textura, tomas };
+}
+
+// ============================================================== servicio
+
+// Dos semanas de avisos de doce sucursales inventadas. Cada episodio es una
+// falla que empieza, insiste y termina; las reglas de la demo deciden cuáles
+// merecen un ticket. Ni las tiendas ni los umbrales son los reales.
+
+const SERVICIO_TIPOS = [
+  { id: 'enlace', es: 'Enlace inestable', en: 'Unstable link', porDia: 7, dur: [2, 50], cada: 9, larga: 0.07 },
+  { id: 'corriente', es: 'Corte de corriente', en: 'Power outage', porDia: 2.2, dur: [4, 110], cada: 30, larga: 0.16 },
+  { id: 'bateria', es: 'Batería baja', en: 'Low battery', porDia: 1.2, dur: [20, 260], cada: 60, larga: 0.4 },
+  { id: 'sensor', es: 'Cable o sensor', en: 'Wiring or sensor', porDia: 1.6, dur: [3, 90], cada: 25, larga: 0.25 },
+];
+
+function generarServicio() {
+  const az = crearAzar(SEMILLA + 901);
+  const dias = Array.from({ length: 14 }, (_, i) => sumarDias(CORTE, i - 13));
+  const episodios = [];
+  dias.forEach((_, d) => {
+    SERVICIO_TIPOS.forEach((tipo, k) => {
+      const cuantos = az.poisson(tipo.porDia);
+      for (let i = 0; i < cuantos; i++) {
+        const larga = az.r() < tipo.larga;
+        const dura = Math.round(larga ? az.entre(400, 1500) : az.entre(...tipo.dur));
+        const avisos = Math.min(14, 1 + Math.floor(dura / (tipo.cada * (larga ? 4 : 1))));
+        // Unas pocas sucursales concentran las fallas, como pasa siempre.
+        const sucursal = az.r() < 0.5 ? az.entero(1, 3) : az.entero(4, 12);
+        episodios.push([d * 1440 + az.entero(0, 1439), sucursal, k, dura, avisos]);
+      }
+    });
+  });
+  episodios.sort((a, b) => a[0] - b[0]);
+  return { dias, tipos: SERVICIO_TIPOS.map(({ id, es, en }) => ({ id, es, en })), episodios };
+}
+
 // ============================================================== escritura
 
 mkdirSync(SALIDA, { recursive: true });
@@ -1241,6 +1299,8 @@ const salidas = {
   infra: generarInfra(),
   calidad: generarCalidad(),
   spc: generarSpc(),
+  colposcopia: generarColposcopia(),
+  servicio: generarServicio(),
 };
 for (const [nombre, datos] of Object.entries(salidas)) {
   const texto = JSON.stringify(datos);

@@ -1,0 +1,989 @@
+---
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = {
+  es: {
+    pasos: 'Pasos del estudio',
+    capturar: '1 | Capturar',
+    anotar: '2 | Anotar',
+    reporte: '3 | Reporte',
+    nota: 'Paciente inventada | esquema dibujado, no es una imagen clínica',
+    fase: 'Fase',
+    boton: 'Capturar imagen',
+    herramienta: 'Al tocar la imagen',
+    ponerMarca: 'Poner marca',
+    moverGuia: 'Mover la guía',
+    giro: 'Giro de la guía',
+    tamano: 'Tamaño de la guía',
+    verGuia: 'Mostrar la guía',
+    marcas: 'Marcas del estudio',
+    marcasSub: 'El número es del estudio, no de la foto. Quitar una no renumera a las demás.',
+    galeria: 'Galería del estudio',
+    galeriaSub: 'Elige una imagen para anotarla. Con la casilla decides cuáles van en el reporte, hasta cuatro.',
+    texto: 'Texto del médico',
+    corto: 'Corto',
+    largo: 'Largo',
+    muyLargo: 'Muy largo',
+    teclado: 'Con el teclado: flechas para mover la mira y Enter para tocar la imagen.',
+  },
+  en: {
+    pasos: 'Exam steps',
+    capturar: '1 | Capture',
+    anotar: '2 | Annotate',
+    reporte: '3 | Report',
+    nota: 'Invented patient | drawn diagram, not a clinical image',
+    fase: 'Phase',
+    boton: 'Capture image',
+    herramienta: 'Clicking the image will',
+    ponerMarca: 'Place a mark',
+    moverGuia: 'Move the guide',
+    giro: 'Guide rotation',
+    tamano: 'Guide size',
+    verGuia: 'Show the guide',
+    marcas: 'Exam marks',
+    marcasSub: 'The number belongs to the exam, not to the photo. Removing one does not renumber the rest.',
+    galeria: 'Exam gallery',
+    galeriaSub: 'Pick an image to annotate it. The checkbox decides which ones go in the report, up to four.',
+    texto: 'Physician’s text',
+    corto: 'Short',
+    largo: 'Long',
+    muyLargo: 'Very long',
+    teclado: 'By keyboard: arrow keys move the crosshair and Enter clicks the image.',
+  },
+}[lang];
+const fases = {
+  es: ['Sin preparación', 'Filtro verde', 'Ácido acético', 'Lugol'],
+  en: ['No preparation', 'Green filter', 'Acetic acid', 'Lugol’s iodine'],
+}[lang];
+---
+
+<div class="demo demo-colpo" data-demo-colpo data-lang={lang} data-paso="anotar">
+  <div class="demo__barra">
+    <div class="segmentado" role="group" aria-label={t.pasos}>
+      <button type="button" aria-pressed="false" data-paso="capturar">{t.capturar}</button>
+      <button type="button" aria-pressed="true" data-paso="anotar">{t.anotar}</button>
+      <button type="button" aria-pressed="false" data-paso="reporte">{t.reporte}</button>
+    </div>
+    <span class="demo__nota">{t.nota}</span>
+  </div>
+
+  <div class="colpo-mesa" data-mesa>
+    <div class="grafica colpo-visor">
+      <div class="colpo-visor__cinta">
+        <span data-cinta></span>
+        <span class="colpo-huella" data-huella></span>
+      </div>
+      <div class="colpo-lienzo" data-lienzo></div>
+      <p class="grafica__nota" data-ayuda>{t.teclado}</p>
+    </div>
+
+    <div class="grafica colpo-panel" data-panel="capturar" hidden>
+      <div>
+        <p class="grafica__titulo">{t.fase}</p>
+        <div class="colpo-fases">
+          {fases.map((f, i) => (
+            <button type="button" class="accion" aria-pressed={i === 3 ? 'true' : 'false'} data-fase={i}>{f}</button>
+          ))}
+        </div>
+      </div>
+      <button type="button" class="accion accion--principal" data-capturar>{t.boton}</button>
+      <p class="grafica__nota" data-aviso-captura aria-live="polite"></p>
+    </div>
+
+    <div class="grafica colpo-panel" data-panel="anotar">
+      <div>
+        <p class="grafica__sub">{t.herramienta}</p>
+        <div class="segmentado colpo-herr">
+          <button type="button" aria-pressed="true" data-herr="marca">{t.ponerMarca}</button>
+          <button type="button" aria-pressed="false" data-herr="guia">{t.moverGuia}</button>
+        </div>
+      </div>
+      <label class="colpo-rango">
+        <span>{t.giro} <output data-valor-giro></output></span>
+        <input type="range" min="-90" max="90" step="5" data-giro />
+      </label>
+      <label class="colpo-rango">
+        <span>{t.tamano} <output data-valor-radio></output></span>
+        <input type="range" min="12" max="32" step="1" data-radio />
+      </label>
+      <label class="colpo-casilla"><input type="checkbox" checked data-ver-guia /> {t.verGuia}</label>
+      <div>
+        <p class="grafica__titulo">{t.marcas}</p>
+        <p class="grafica__sub">{t.marcasSub}</p>
+        <ul class="colpo-marcas" data-marcas aria-live="polite"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grafica" data-panel="reporte" hidden>
+    <div class="filtros colpo-texto">
+      <span class="filtros__etq">{t.texto}</span>
+      <div class="segmentado">
+        <button type="button" aria-pressed="true" data-texto="0">{t.corto}</button>
+        <button type="button" aria-pressed="false" data-texto="1">{t.largo}</button>
+        <button type="button" aria-pressed="false" data-texto="2">{t.muyLargo}</button>
+      </div>
+      <span class="filtros__rango" data-ajuste aria-live="polite"></span>
+    </div>
+    <div class="colpo-hojas" data-hojas></div>
+  </div>
+
+  <div class="grafica">
+    <p class="grafica__titulo">{t.galeria}</p>
+    <p class="grafica__sub">{t.galeriaSub}</p>
+    <ul class="colpo-galeria" data-galeria></ul>
+  </div>
+</div>
+
+<style is:global>
+  .colpo-mesa {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .colpo-visor__cinta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .colpo-huella {
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 400;
+  }
+
+  .colpo-lienzo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: #150808;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+
+  .colpo-lienzo svg:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  [data-paso='capturar'] .colpo-lienzo svg {
+    cursor: default;
+  }
+
+  /* Encima de la imagen los colores son fijos: la foto no cambia con el tema. */
+  .colpo-guia {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75));
+  }
+
+  .colpo-guia-hora {
+    fill: #ffffff;
+    font: 600 17px var(--font-sans);
+    text-anchor: middle;
+    dominant-baseline: central;
+    paint-order: stroke;
+    stroke: rgba(0, 0, 0, 0.7);
+    stroke-width: 4px;
+  }
+
+  .colpo-marca circle {
+    fill: #085041;
+    stroke: #ffffff;
+    stroke-width: 2.5;
+  }
+
+  .colpo-marca text {
+    fill: #ffffff;
+    font: 700 17px var(--font-sans);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .colpo-mira {
+    stroke: #ffffff;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 2px #000);
+  }
+
+  .colpo-panel {
+    display: grid;
+    gap: 14px;
+  }
+
+  .colpo-fases {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .colpo-fases .accion[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 650;
+  }
+
+  .colpo-herr {
+    margin-top: 6px;
+  }
+
+  .colpo-rango {
+    display: grid;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+
+  .colpo-rango span {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-2);
+  }
+
+  .colpo-rango output {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .colpo-rango input {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .colpo-casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .colpo-casilla input {
+    accent-color: var(--accent);
+  }
+
+  .colpo-marcas {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 0.85rem;
+    list-style: none;
+  }
+
+  .colpo-marcas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .colpo-marcas b {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.78rem;
+  }
+
+  .colpo-marcas span {
+    flex: 1;
+  }
+
+  .colpo-marcas .accion {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .colpo-galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 10px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colpo-mini {
+    display: block;
+    width: 100%;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .colpo-mini[aria-pressed='true'] {
+    border-color: var(--accent);
+  }
+
+  .colpo-mini svg {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  .colpo-texto {
+    margin-bottom: 14px;
+  }
+
+  .colpo-hojas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  /* La hoja es papel: blanca en los dos temas y a escala real. Una hoja carta
+     mide 612 puntos de ancho, así que 1 pt = 100cqw / 612. */
+  .colpo-hoja-marco {
+    flex: 0 1 600px;
+    min-width: 0;
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .colpo-hoja {
+    --pt: calc(100cqw / 612);
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 8.5 / 11;
+    padding: calc(28 * var(--pt)) calc(43 * var(--pt));
+    border: 1px solid #cfccc2;
+    background: #ffffff;
+    box-shadow: var(--shadow);
+    color: #1f1f1d;
+    font-size: calc(9 * var(--pt));
+    line-height: 1.35;
+  }
+
+  .colpo-hoja__cabeza {
+    display: flex;
+    justify-content: space-between;
+    gap: calc(12 * var(--pt));
+    padding-bottom: calc(8 * var(--pt));
+    border-bottom: 1px solid #999999;
+  }
+
+  .colpo-hoja__cabeza strong {
+    display: block;
+    font-size: calc(13 * var(--pt));
+  }
+
+  .colpo-hoja__cabeza div:last-child {
+    text-align: right;
+  }
+
+  .colpo-hoja__fotos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(8 * var(--pt));
+    width: 78%;
+    margin: calc(10 * var(--pt)) auto calc(6 * var(--pt));
+  }
+
+  .colpo-hoja__fotos figure {
+    margin: 0;
+  }
+
+  .colpo-hoja__fotos svg {
+    display: block;
+    width: 100%;
+  }
+
+  .colpo-hoja__fotos figcaption,
+  .colpo-hoja__leyenda {
+    font-size: calc(8 * var(--pt));
+    text-align: center;
+  }
+
+  .colpo-hoja__texto {
+    flex: 1;
+    min-height: 0;
+    margin-top: calc(8 * var(--pt));
+    overflow: hidden;
+  }
+
+  .colpo-hoja__texto p {
+    margin: 0 0 0.55em;
+  }
+
+  .colpo-hoja__firma {
+    width: 40%;
+    margin: calc(26 * var(--pt)) auto 0;
+    padding-top: calc(3 * var(--pt));
+    border-top: 1px solid #555555;
+    text-align: center;
+  }
+
+  .colpo-hoja__pie {
+    display: flex;
+    justify-content: space-between;
+    margin-top: calc(10 * var(--pt));
+    padding-top: calc(4 * var(--pt));
+    border-top: 1px solid #999999;
+    color: #444444;
+    font-size: calc(8.5 * var(--pt));
+  }
+
+  @media (max-width: 860px) {
+    .colpo-mesa {
+      grid-template-columns: 1fr;
+    }
+
+    .colpo-galeria {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  import datos from '../../data/demo/colposcopia.json';
+  import { html, svg, type Idioma } from '../../lib/graficas';
+
+  const ANCHO = 720;
+  const ALTO = 480;
+  const MAX_IMAGENES = datos.tomas.length;
+
+  const TEXTOS = {
+    es: {
+      fases: ['Sin preparación', 'Filtro verde', 'Ácido acético', 'Lugol'],
+      enVivo: 'En vivo',
+      imagen: 'Imagen',
+      huella: 'huella del original',
+      igual: 'sin cambios',
+      distinta: 'cambió',
+      quitar: 'Quitar',
+      ponerAqui: 'Poner en esta',
+      toca: 'Toca la imagen para colocar la marca',
+      ausente: 'no está en esta imagen',
+      sinMarcas: 'Todavía no hay marcas. Toca la imagen para poner la primera.',
+      orificio: 'en el orificio',
+      hora: (h: number) => (h === 1 ? 'a la 1' : `a las ${h}`),
+      sinGuia: 'sin guía, sin hora',
+      enReporte: 'En el reporte',
+      capturada: (n: number, f: string) => `Imagen ${n} capturada: ${f}.`,
+      llena: 'La demo guarda hasta ocho imágenes. En Cajal no hay ese límite.',
+      quitarN: (n: number) => `Quitar la marca ${n}`,
+      visor: 'Imagen del estudio. Flechas para mover la mira, Enter para tocar.',
+      ajuste: (pt: number, hojas: number) => `Letra de ${pt} pt | ${hojas === 1 ? 'una página' : `${hojas} páginas`}`,
+      consultorio: 'Consultorio de ejemplo',
+      medico: 'Médico de ejemplo | Ginecología',
+      paciente: 'Paciente de ejemplo',
+      edad: '34 años, 2 meses, 11 días',
+      fecha: '31/08/2026 | 10:20',
+      firma: 'Firma y cédula',
+      direccion: 'Dirección del consultorio',
+      telefono: 'Teléfono',
+      pagina: (n: number, m: number) => `Página ${n} de ${m}`,
+      sinImagenes: 'Elige en la galería las imágenes del reporte.',
+      parrafos: [
+        'Colposcopía: texto de ejemplo. En este espacio el médico describe con sus palabras lo que observó en cada fase del estudio.',
+        'IDX: texto de ejemplo. La impresión diagnóstica la escribe el médico; el programa no la sugiere.',
+        'Plan: texto de ejemplo. Indicaciones y fecha de la siguiente visita.',
+      ],
+      relleno:
+        'Texto de ejemplo para alargar el reporte. El médico puede extenderse lo que necesite: el programa acomoda la letra y, si hace falta, abre otra página, pero nunca recorta lo escrito ni lo encima con la firma.',
+    },
+    en: {
+      fases: ['No preparation', 'Green filter', 'Acetic acid', 'Lugol’s iodine'],
+      enVivo: 'Live',
+      imagen: 'Image',
+      huella: 'original’s fingerprint',
+      igual: 'unchanged',
+      distinta: 'changed',
+      quitar: 'Remove',
+      ponerAqui: 'Place on this one',
+      toca: 'Click the image to place the mark',
+      ausente: 'not on this image',
+      sinMarcas: 'No marks yet. Click the image to place the first one.',
+      orificio: 'at the os',
+      hora: (h: number) => `at ${h} o’clock`,
+      sinGuia: 'no guide, no clock position',
+      enReporte: 'In the report',
+      capturada: (n: number, f: string) => `Image ${n} captured: ${f}.`,
+      llena: 'The demo keeps up to eight images. Cajal has no such limit.',
+      quitarN: (n: number) => `Remove mark ${n}`,
+      visor: 'Exam image. Arrow keys move the crosshair, Enter clicks.',
+      ajuste: (pt: number, hojas: number) => `${pt} pt type | ${hojas === 1 ? 'one page' : `${hojas} pages`}`,
+      consultorio: 'Sample practice',
+      medico: 'Sample physician | Gynecology',
+      paciente: 'Sample patient',
+      edad: '34 years, 2 months, 11 days',
+      fecha: '08/31/2026 | 10:20',
+      firma: 'Signature and license',
+      direccion: 'Practice address',
+      telefono: 'Phone',
+      pagina: (n: number, m: number) => `Page ${n} of ${m}`,
+      sinImagenes: 'Pick the report’s images in the gallery.',
+      parrafos: [
+        'Colposcopy: sample text. In this space the physician describes, in their own words, what was observed in each phase of the exam.',
+        'Impression: sample text. The diagnostic impression is written by the physician; the software does not suggest it.',
+        'Plan: sample text. Instructions and date of the next visit.',
+      ],
+      relleno:
+        'Sample text to lengthen the report. The physician can write as much as needed: the software adjusts the type and, if necessary, opens another page, but it never cuts off what was written or runs it into the signature.',
+    },
+  };
+
+  // Tejido claro, tejido oscuro, vasos, orificio y zona que reacciona.
+  const COLORES = [
+    { claro: '#dd918b', oscuro: '#7f3338', vaso: '#8e2f35', vasoOp: 0.5, orificio: '#4a1519', zona: '#e5a59b', zonaOp: 0.25 },
+    { claro: '#8dbb98', oscuro: '#1f4a32', vaso: '#0c2a1a', vasoOp: 0.85, orificio: '#0a1f14', zona: '#a5cdae', zonaOp: 0.25 },
+    { claro: '#dfa59d', oscuro: '#8a4547', vaso: '#94474a', vasoOp: 0.28, orificio: '#4f1c20', zona: '#f6ebe4', zonaOp: 0.72 },
+    { claro: '#8a4a1f', oscuro: '#371606', vaso: '#2c1004', vasoOp: 0.35, orificio: '#1f0b03', zona: '#d8a24c', zonaOp: 0.75 },
+  ];
+
+  type Punto = { x: number; y: number };
+  type Guia = Punto & { radio: number; giro: number };
+  type Imagen = { id: number; fase: number; toma: number; huella: string; enReporte: boolean; marcas: Map<number, Punto>; guia: Guia; verGuia: boolean };
+
+  let consecutivo = 0;
+
+  /** Dibuja el original. Las anotaciones van en otra capa: nunca entran aquí. */
+  function pintarOriginal(padre: Element, fase: number, toma: number, prefijo = `colpo${consecutivo++}`) {
+    const c = COLORES[fase];
+    const [dx, dy, giro] = datos.tomas[toma % datos.tomas.length];
+    const defs = svg('defs', {}, padre);
+    const grad = svg('radialGradient', { id: `${prefijo}-t`, cx: '46%', cy: '42%', r: '62%' }, defs);
+    svg('stop', { offset: '0%', 'stop-color': c.claro }, grad);
+    svg('stop', { offset: '100%', 'stop-color': c.oscuro }, grad);
+    const sombra = svg('radialGradient', { id: `${prefijo}-v`, cx: '50%', cy: '50%', r: '62%' }, defs);
+    svg('stop', { offset: '58%', 'stop-color': '#000000', 'stop-opacity': 0 }, sombra);
+    svg('stop', { offset: '100%', 'stop-color': '#000000', 'stop-opacity': 0.82 }, sombra);
+    const difuso = svg('filter', { id: `${prefijo}-d`, x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
+    svg('feGaussianBlur', { stdDeviation: 7 }, difuso);
+
+    const g = svg('g', {}, padre);
+    svg('rect', { width: ANCHO, height: ALTO, fill: c.oscuro }, g);
+    const m = svg('g', { transform: `translate(${dx} ${dy}) rotate(${giro} 360 240)` }, g);
+    svg('circle', { cx: 360, cy: 240, r: 205, fill: `url(#${prefijo}-t)` }, m);
+    for (const [x, y, r, op] of datos.textura) svg('circle', { cx: x, cy: y, r, fill: '#ffffff', opacity: op }, m);
+    svg('path', { d: 'M400 118 C 452 104, 505 150, 494 204 C 484 250, 436 236, 418 206 C 402 180, 372 130, 400 118 Z', fill: c.zona, opacity: c.zonaOp, filter: `url(#${prefijo}-d)` }, m);
+    for (const [a, b, d] of datos.vasos) {
+      svg('path', { d: `M${a[0]} ${a[1]} Q${b[0]} ${b[1]} ${d[0]} ${d[1]}`, fill: 'none', stroke: c.vaso, 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: c.vasoOp }, m);
+    }
+    svg('ellipse', { cx: 360, cy: 240, rx: 42, ry: 25, fill: c.orificio, filter: `url(#${prefijo}-d)` }, m);
+    svg('ellipse', { cx: 360, cy: 240, rx: 31, ry: 14, fill: c.orificio }, m);
+    svg('ellipse', { cx: 300, cy: 150, rx: 26, ry: 10, fill: '#ffffff', opacity: 0.28, transform: 'rotate(-32 300 150)', filter: `url(#${prefijo}-d)` }, m);
+    svg('rect', { width: ANCHO, height: ALTO, fill: `url(#${prefijo}-v)` }, g);
+    return g;
+  }
+
+  /** SHA-256 de lo que forma el original, sin sus anotaciones. */
+  async function huellaDe(nodo: Element): Promise<string> {
+    if (!globalThis.crypto?.subtle) return '';
+    const bytes = new TextEncoder().encode(new XMLSerializer().serializeToString(nodo));
+    const suma = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(suma)].slice(0, 5).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function originalSuelto(fase: number, toma: number) {
+    const s = svg('svg', { viewBox: `0 0 ${ANCHO} ${ALTO}` });
+    pintarOriginal(s, fase, toma, 'original');
+    return s;
+  }
+
+  /**
+   * La hora del reloj de una marca, igual que en Cajal: se mide en píxeles
+   * reales, para que una imagen que no es cuadrada no deforme el círculo, y
+   * las horas giran con la guía. Cada una cubre 30 grados.
+   */
+  function horaDelReloj(guia: Guia, p: Punto): number | 'orificio' {
+    const x = (p.x - guia.x) * ANCHO;
+    const y = (p.y - guia.y) * ALTO;
+    const a = (guia.giro * Math.PI) / 180;
+    const u = x * Math.cos(a) + y * Math.sin(a);
+    const v = -x * Math.sin(a) + y * Math.cos(a);
+    const ancho = guia.radio * 0.225 * ANCHO;
+    const alto = guia.radio * 0.15 * ANCHO;
+    if ((u / ancho) ** 2 + (v / alto) ** 2 <= 1) return 'orificio';
+    const vuelta = (Math.atan2(u, -v) + Math.PI * 2) % (Math.PI * 2);
+    return Math.round((vuelta / (Math.PI * 2)) * 12) % 12 || 12;
+  }
+
+  function pintarAnotaciones(padre: Element, im: Imagen) {
+    const capa = svg('g', {}, padre);
+    if (im.verGuia) {
+      const { x, y, radio, giro } = im.guia;
+      const R = radio * ANCHO;
+      const g = svg('g', { transform: `translate(${x * ANCHO} ${y * ALTO}) rotate(${giro})` }, capa);
+      svg('circle', { r: R, class: 'colpo-guia' }, g);
+      svg('ellipse', { rx: R * 0.225, ry: R * 0.15, class: 'colpo-guia' }, g);
+      svg('path', { d: `M0 ${-R}V${-R * 0.15}M0 ${R * 0.15}V${R}M${-R} 0H${-R * 0.225}M${R * 0.225} 0H${R}`, class: 'colpo-guia' }, g);
+      for (const h of [12, 3, 6, 9]) {
+        const a = (h / 12) * Math.PI * 2;
+        const tx = Math.sin(a) * (R + 17);
+        const ty = -Math.cos(a) * (R + 17);
+        svg('text', { x: tx, y: ty, class: 'colpo-guia-hora', transform: `rotate(${-giro} ${tx} ${ty})` }, g).textContent = String(h);
+      }
+    }
+    for (const [n, p] of im.marcas) {
+      const g = svg('g', { class: 'colpo-marca', transform: `translate(${p.x * ANCHO} ${p.y * ALTO})` }, capa);
+      svg('circle', { r: 15 }, g);
+      svg('text', {}, g).textContent = String(n);
+    }
+    return capa;
+  }
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-demo-colpo]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const lang: Idioma = raiz.dataset.lang === 'en' ? 'en' : 'es';
+    const T = TEXTOS[lang];
+    const $ = <E extends HTMLElement = HTMLElement>(sel: string) => raiz.querySelector<E>(sel)!;
+    const lienzo = $('[data-lienzo]');
+    const cinta = $('[data-cinta]');
+    const huellaEl = $('[data-huella]');
+    const listaMarcas = $('[data-marcas]');
+    const galeria = $('[data-galeria]');
+    const hojas = $('[data-hojas]');
+    const giro = $<HTMLInputElement>('[data-giro]');
+    const radio = $<HTMLInputElement>('[data-radio]');
+    const verGuia = $<HTMLInputElement>('[data-ver-guia]');
+
+    let paso: 'capturar' | 'anotar' | 'reporte' = 'anotar';
+    let faseViva = 3;
+    let herramienta: 'marca' | 'guia' = 'marca';
+    let porColocar: number | null = null;
+    let largo = 0;
+    const mira: Punto = { x: 0.5, y: 0.5 };
+    let conMira = false;
+    const imagenes: Imagen[] = [];
+
+    function agregar(fase: number): Imagen {
+      const toma = imagenes.length;
+      const [dx, dy, g] = datos.tomas[toma];
+      const im: Imagen = {
+        id: toma + 1,
+        fase,
+        toma,
+        huella: '',
+        enReporte: imagenes.filter((i) => i.enReporte).length < 4,
+        marcas: new Map(),
+        guia: { x: (360 + dx) / ANCHO, y: (240 + dy) / ALTO, radio: 0.2, giro: Math.round(g / 5) * 5 },
+        verGuia: false,
+      };
+      imagenes.push(im);
+      huellaDe(originalSuelto(fase, toma)).then((h) => {
+        im.huella = h;
+        pintarHuella();
+      });
+      return im;
+    }
+
+    agregar(0);
+    agregar(1);
+    let actual = agregar(2);
+    actual.verGuia = true;
+    actual.marcas.set(1, { x: 0.63, y: 0.36 });
+    actual.marcas.set(2, { x: 0.41, y: 0.69 });
+
+    const numeros = () => [...new Set(imagenes.flatMap((i) => [...i.marcas.keys()]))].sort((a, b) => a - b);
+    // El número siguiente sale del mayor que ha existido: quitar una marca no
+    // recicla su número mientras haya otra más alta.
+    const siguienteNumero = () => Math.max(0, ...numeros()) + 1;
+    const horaTexto = (im: Imagen, p: Punto) => {
+      if (!im.verGuia) return T.sinGuia;
+      const h = horaDelReloj(im.guia, p);
+      return h === 'orificio' ? T.orificio : T.hora(h);
+    };
+
+    async function pintarHuella() {
+      if (paso === 'capturar' || !actual.huella) {
+        huellaEl.textContent = '';
+        return;
+      }
+      const im = actual;
+      const ahora = await huellaDe(originalSuelto(im.fase, im.toma));
+      if (im !== actual || paso === 'capturar') return;
+      huellaEl.textContent = `${T.huella} ${ahora} | ${ahora === im.huella ? T.igual : T.distinta}`;
+    }
+
+    function tocar(p: Punto) {
+      if (paso !== 'anotar') return;
+      const q = { x: Math.min(0.98, Math.max(0.02, p.x)), y: Math.min(0.97, Math.max(0.03, p.y)) };
+      if (herramienta === 'guia') {
+        actual.guia = { ...actual.guia, ...q };
+        actual.verGuia = true;
+      } else {
+        actual.marcas.set(porColocar ?? siguienteNumero(), q);
+        porColocar = null;
+      }
+      pintar();
+    }
+
+    function pintarVisor() {
+      const teniaFoco = lienzo.contains(document.activeElement);
+      lienzo.replaceChildren();
+      const vivo = paso === 'capturar';
+      const s = svg('svg', { viewBox: `0 0 ${ANCHO} ${ALTO}`, role: 'img', 'aria-label': vivo ? `${T.enVivo}: ${T.fases[faseViva]}` : T.visor }, lienzo);
+      pintarOriginal(s, vivo ? faseViva : actual.fase, vivo ? imagenes.length : actual.toma);
+      cinta.textContent = vivo ? `${T.enVivo} | ${T.fases[faseViva]}` : `${T.imagen} ${actual.id} | ${T.fases[actual.fase]}`;
+      if (vivo) return;
+      pintarAnotaciones(s, actual);
+      if (conMira) {
+        const x = mira.x * ANCHO;
+        const y = mira.y * ALTO;
+        svg('path', { class: 'colpo-mira', d: `M${x - 14} ${y}h28M${x} ${y - 14}v28` }, s);
+      }
+      s.setAttribute('role', 'application');
+      s.setAttribute('tabindex', '0');
+      s.addEventListener('click', (e) => {
+        const caja = s.getBoundingClientRect();
+        conMira = false;
+        tocar({ x: (e.clientX - caja.left) / caja.width, y: (e.clientY - caja.top) / caja.height });
+      });
+      s.addEventListener('keydown', (e) => {
+        const mover: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        const d = mover[e.key];
+        if (d) {
+          e.preventDefault();
+          conMira = true;
+          mira.x = Math.min(0.98, Math.max(0.02, mira.x + d[0] * 0.02));
+          mira.y = Math.min(0.97, Math.max(0.03, mira.y + d[1] * 0.03));
+          pintarVisor();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          // La mira se quita para no tapar el número recién puesto.
+          conMira = false;
+          tocar({ ...mira });
+        }
+      });
+      if (teniaFoco) s.focus({ preventScroll: true });
+    }
+
+    function pintarPanel() {
+      giro.value = String(actual.guia.giro);
+      radio.value = String(Math.round(actual.guia.radio * 100));
+      verGuia.checked = actual.verGuia;
+      $('[data-valor-giro]').textContent = `${actual.guia.giro}°`;
+      $('[data-valor-radio]').textContent = `${Math.round(actual.guia.radio * 100)} %`;
+      listaMarcas.replaceChildren();
+      const todas = numeros();
+      if (!todas.length) html('li', 'grafica__sub', T.sinMarcas, listaMarcas);
+      for (const n of todas) {
+        const li = html('li', '', undefined, listaMarcas);
+        html('b', '', String(n), li);
+        const p = actual.marcas.get(n);
+        html('span', '', p ? horaTexto(actual, p) : porColocar === n ? T.toca : T.ausente, li);
+        const b = html('button', 'accion', p ? T.quitar : T.ponerAqui, li) as HTMLButtonElement;
+        b.type = 'button';
+        b.setAttribute('aria-label', p ? T.quitarN(n) : `${T.ponerAqui}: ${n}`);
+        b.addEventListener('click', () => {
+          if (p) actual.marcas.delete(n);
+          else {
+            porColocar = n;
+            herramienta = 'marca';
+          }
+          pintar();
+        });
+      }
+      raiz.querySelectorAll<HTMLButtonElement>('[data-herr]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.herr === herramienta)));
+    }
+
+    function pintarGaleria() {
+      galeria.replaceChildren();
+      for (const im of imagenes) {
+        const li = html('li', '', undefined, galeria);
+        const b = html('button', 'colpo-mini', undefined, li) as HTMLButtonElement;
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(im === actual));
+        b.setAttribute('aria-label', `${T.imagen} ${im.id}: ${T.fases[im.fase]}`);
+        const s = svg('svg', { viewBox: `0 0 ${ANCHO} ${ALTO}`, 'aria-hidden': 'true' }, b);
+        pintarOriginal(s, im.fase, im.toma);
+        pintarAnotaciones(s, im);
+        b.addEventListener('click', () => {
+          actual = im;
+          porColocar = null;
+          if (paso === 'capturar') cambiarPaso('anotar');
+          else pintar();
+        });
+        const etq = html('label', 'colpo-casilla', undefined, li);
+        const c = html('input', '', undefined, etq) as HTMLInputElement;
+        c.type = 'checkbox';
+        c.checked = im.enReporte;
+        c.disabled = !im.enReporte && imagenes.filter((i) => i.enReporte).length >= 4;
+        c.setAttribute('aria-label', `${T.enReporte}: ${T.imagen} ${im.id}`);
+        c.addEventListener('change', () => {
+          im.enReporte = c.checked;
+          pintar();
+        });
+        etq.append(T.enReporte);
+        html('span', 'grafica__sub', T.fases[im.fase], li);
+      }
+    }
+
+    // ------------------------------------------------------- el reporte
+    function hoja(encabezadoCompleto: boolean) {
+      const marco = html('div', 'colpo-hoja-marco', undefined, hojas);
+      const h = html('div', 'colpo-hoja', undefined, marco);
+      const cabeza = html('div', 'colpo-hoja__cabeza', undefined, h);
+      const izq = html('div', '', undefined, cabeza);
+      const der = html('div', '', undefined, cabeza);
+      if (encabezadoCompleto) {
+        html('strong', '', T.consultorio, izq);
+        izq.append(T.medico);
+        html('strong', '', T.paciente, der);
+        der.append(`${T.edad} | ${T.fecha}`);
+      } else {
+        izq.append(T.paciente);
+        der.append(T.fecha);
+      }
+      return h;
+    }
+
+    function cerrarHoja(h: HTMLElement, numero: string, conFirma: boolean) {
+      if (conFirma) html('div', 'colpo-hoja__firma', T.firma, h);
+      const pie = html('div', 'colpo-hoja__pie', undefined, h);
+      html('span', '', T.direccion, pie);
+      if (numero) html('span', '', numero, pie);
+      html('span', '', T.telefono, pie);
+    }
+
+    function pintarReporte() {
+      if (paso !== 'reporte') return;
+      hojas.replaceChildren();
+      const elegidas = imagenes.filter((i) => i.enReporte);
+      const parrafos = [T.parrafos[0], ...Array.from({ length: [0, 9, 14][largo] }, () => T.relleno), T.parrafos[1], T.parrafos[2]];
+
+      const h = hoja(true);
+      if (elegidas.length) {
+        const fotos = html('div', 'colpo-hoja__fotos', undefined, h);
+        for (const im of elegidas) {
+          const f = html('figure', '', undefined, fotos);
+          const s = svg('svg', { viewBox: `0 0 ${ANCHO} ${ALTO}`, role: 'img', 'aria-label': T.fases[im.fase] }, f);
+          pintarOriginal(s, im.fase, im.toma);
+          pintarAnotaciones(s, im);
+          html('figcaption', '', T.fases[im.fase], f);
+        }
+      } else html('p', 'colpo-hoja__leyenda', T.sinImagenes, h);
+      const leyenda = numeros()
+        .map((n) => {
+          const im = elegidas.find((i) => i.marcas.has(n) && i.verGuia) ?? elegidas.find((i) => i.marcas.has(n));
+          return im ? `${n}: ${horaTexto(im, im.marcas.get(n)!)}` : '';
+        })
+        .filter(Boolean)
+        .join('  |  ');
+      if (leyenda) html('p', 'colpo-hoja__leyenda', leyenda, h);
+      const texto = html('div', 'colpo-hoja__texto', undefined, h);
+      const nodos = parrafos.map((p) => html('p', '', p, texto));
+      cerrarHoja(h, '', true);
+
+      // Se mide de verdad, como en Cajal: baja de 10 a 8 pt hasta que quepa.
+      const cabe = () => texto.scrollHeight <= texto.clientHeight + 1;
+      let pt = 10;
+      for (; pt >= 8; pt -= 0.5) {
+        texto.style.fontSize = `calc(${pt} * var(--pt))`;
+        if (cabe()) break;
+      }
+      let paginas = 1;
+      if (pt < 8) {
+        // Ni con 8 cabe: vuelve a 10 y el texto sigue en otra hoja, con la
+        // firma una sola vez, al final.
+        pt = 10;
+        paginas = 2;
+        texto.style.fontSize = 'calc(10 * var(--pt))';
+        h.querySelector('.colpo-hoja__firma')?.remove();
+        h.querySelector('.colpo-hoja__pie')?.remove();
+        cerrarHoja(h, T.pagina(1, 2), false);
+        const sobrantes: HTMLElement[] = [];
+        while (!cabe() && nodos.length > 1) {
+          const ultimo = nodos.pop()!;
+          ultimo.remove();
+          sobrantes.unshift(ultimo);
+        }
+        const h2 = hoja(false);
+        const texto2 = html('div', 'colpo-hoja__texto', undefined, h2);
+        texto2.style.fontSize = 'calc(10 * var(--pt))';
+        texto2.append(...sobrantes);
+        cerrarHoja(h2, T.pagina(2, 2), true);
+      }
+      $('[data-ajuste]').textContent = T.ajuste(pt, paginas);
+    }
+
+    function pintar() {
+      pintarVisor();
+      pintarPanel();
+      pintarGaleria();
+      pintarReporte();
+      pintarHuella();
+    }
+
+    function cambiarPaso(nuevo: typeof paso) {
+      paso = nuevo;
+      raiz.dataset.paso = nuevo;
+      raiz.querySelectorAll<HTMLButtonElement>('.demo__barra [data-paso]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.paso === nuevo)));
+      raiz.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== nuevo));
+      $('[data-mesa]').hidden = nuevo === 'reporte';
+      $('[data-ayuda]').hidden = nuevo !== 'anotar';
+      pintar();
+    }
+
+    raiz.querySelectorAll<HTMLButtonElement>('.demo__barra [data-paso]').forEach((b) => b.addEventListener('click', () => cambiarPaso(b.dataset.paso as typeof paso)));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-fase]').forEach((b, _, todos) =>
+      b.addEventListener('click', () => {
+        faseViva = Number(b.dataset.fase);
+        todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        pintarVisor();
+      }),
+    );
+    $('[data-capturar]').addEventListener('click', () => {
+      const aviso = $('[data-aviso-captura]');
+      if (imagenes.length >= MAX_IMAGENES) {
+        aviso.textContent = T.llena;
+        return;
+      }
+      actual = agregar(faseViva);
+      aviso.textContent = T.capturada(actual.id, T.fases[faseViva]);
+      pintar();
+    });
+    raiz.querySelectorAll<HTMLButtonElement>('[data-herr]').forEach((b) =>
+      b.addEventListener('click', () => {
+        herramienta = b.dataset.herr as typeof herramienta;
+        porColocar = null;
+        pintarPanel();
+      }),
+    );
+    giro.addEventListener('input', () => {
+      actual.guia.giro = Number(giro.value);
+      actual.verGuia = true;
+      pintar();
+    });
+    radio.addEventListener('input', () => {
+      actual.guia.radio = Number(radio.value) / 100;
+      actual.verGuia = true;
+      pintar();
+    });
+    verGuia.addEventListener('change', () => {
+      actual.verGuia = verGuia.checked;
+      pintar();
+    });
+    raiz.querySelectorAll<HTMLButtonElement>('[data-texto]').forEach((b, _, todos) =>
+      b.addEventListener('click', () => {
+        largo = Number(b.dataset.texto);
+        todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        pintarReporte();
+      }),
+    );
+
+    pintar();
+  }
+</script>

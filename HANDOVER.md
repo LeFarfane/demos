@@ -11,7 +11,7 @@ Este archivo es el **porqué** y el **estado**. Para el día a día —comandos,
 
 ## 1. Qué es y para quién
 
-Es el sitio de casos y demos de FarfanLab: enseña con demos que se pueden usar lo que el sitio principal, `farfanlab.uk`, describe, y sirve para conseguir clientes de proyectos a la medida. Ya no es un portafolio para buscar empleo (decisión del dueño, 2026-12-14): lleva el logotipo y el sistema de diseño de FarfanLab, habla en primera persona del plural y lo que es personal del fundador se atribuye a «Eduardo Farfán, fundador de FarfanLab». Bilingüe: español en `/`, inglés en `/en/`. Hoy son siete casos; estos cuatro son los originales, cada uno con una demo que el visitante puede usar:
+Es el sitio de casos y demos de FarfanLab: enseña con demos que se pueden usar lo que el sitio principal, `farfanlab.uk`, describe, y sirve para conseguir clientes de proyectos a la medida. Ya no es un portafolio para buscar empleo (decisión del dueño, 2026-12-14): lleva el logotipo y el sistema de diseño de FarfanLab, habla en primera persona del plural y lo que es personal del fundador se atribuye a «Eduardo Farfán, fundador de FarfanLab». Bilingüe: español en `/`, inglés en `/en/`. Hoy son nueve casos; estos cuatro son los originales, cada uno con una demo que el visitante puede usar:
 
 | Caso | Qué demuestra | Demo |
 |---|---|---|
@@ -29,6 +29,7 @@ La audiencia son dueños de negocios, chicos y grandes, que llegan desde `farfan
 - Todos los números, catálogos, marcas, nombres de pacientes y teléfonos salen de `scripts/generar-datos.mjs`, con semilla fija.
 - Los negocios **no se nombran**: se dice "una farmacia independiente" y "un centro de especialidades". El nombre real del cliente de la clínica no debe aparecer en ningún archivo de este repositorio, ni siquiera en una ruta de ejemplo o un comentario.
 - Los repositorios de esos dos proyectos son privados y **no se enlazan**. La dirección del sistema de la clínica en producción tampoco se menciona.
+- El cliente del pipeline de servicio se describe solo como «proveedor de seguridad de Grupo Walmart» (decisión del dueño, 2026-12-25). Su nombre no aparece en archivos, commits ni ramas.
 - Sí se nombra la tecnología del cliente (SICAR como punto de venta, WhatsApp Cloud API), porque no identifica al negocio.
 
 Antes de publicar cambios de contenido, corre una revisión desde la raíz del proyecto. Sustituye los marcadores por los términos reales —el nombre del negocio de la clínica, el nombre en clave de su repositorio, y las marcas de medicamentos y los totales de venta que aparecen en la documentación de la farmacia— y **no los dejes escritos aquí**:
@@ -46,7 +47,7 @@ No debe arrojar nada. La última vez que se corrió, el 18 de septiembre de 2026
 - Sin errores de consola en ninguna demo.
 - Sin desbordamiento horizontal a 375 px de ancho.
 - Tema claro y oscuro, en español e inglés.
-- En la dirección publicada responden `/`, `/en/`, las siete páginas de proyecto en ambos idiomas, y una ruta inexistente devuelve 404.
+- En la dirección publicada responden `/`, `/en/`, las nueve páginas de proyecto en ambos idiomas, y una ruta inexistente devuelve 404.
 
 **Resuelto el 2026-10-10 — dominio `demos.farfanlab.uk`:** el registro DNS que faltaba ya quedó y el dominio responde 200 servido por Cloudflare. Antecedente: la sesión de `wrangler login` no incluye permisos de DNS, así que Cloudflare había registrado el dominio sin crear el DNS; se resuelve desde el panel (Workers & Pages → `portafolio` → Settings → Domains & Routes → Add → Custom domain).
 
@@ -98,12 +99,14 @@ Cosas que conviene saber antes de tocar:
 
 ## 6. Los datos simulados
 
-`scripts/generar-datos.mjs` produce ocho archivos en `src/data/demo/`. Es determinista: correrlo dos veces da archivos idénticos. Cada demo tiene su propia semilla, así que ajustar una no mueve las cifras de las otras.
+`scripts/generar-datos.mjs` produce diez archivos en `src/data/demo/`. Es determinista: correrlo dos veces da archivos idénticos. Cada demo tiene su propia semilla, así que ajustar una no mueve las cifras de las otras.
 
 - **farmacia.json** — dos años de tickets con estacionalidad respiratoria, efecto quincena y doble pico diario; más una foto de inventario con lotes por caducar. Categorías, precios y márgenes inventados.
 - **agenda.json** — un día de ocho médicos, con un "guion" por cita: a qué hora llega el paciente, cuándo entra, cuándo sale y cuándo paga. La demo mueve el reloj y deriva el estado de esos sellos, igual que el sistema real.
 - **mirna.json** — tres conjuntos de expresión diferencial con la forma de una salida de DESeq2, más un grupo concordante para el meta-análisis.
 - **transcripcion.json** — el diálogo inventado de una llamada, con tiempos.
+- **colposcopia.json** — vasos, textura y encuadres de un esquema dibujado. No hay ninguna imagen clínica, ni real ni derivada de una real.
+- **servicio.json** — dos semanas de avisos de doce sucursales inventadas. Los umbrales de la demo son ilustrativos: los reales del cliente, su sistema de monitoreo y sus números de tienda no se publican, porque describen alarmas en servicio.
 
 **Invariante que hay que respetar:** el caso de la farmacia afirma que "una categoría puede vender más y dejar la mitad". Los datos deben sostenerlo: la patente debe quedarse con más venta y los genéricos con más utilidad. Se logra con los pesos de `CATEGORIAS`. Si cambias esos pesos, verifica que la afirmación siga siendo cierta o corrige el texto del caso.
 
