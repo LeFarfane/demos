@@ -1,0 +1,443 @@
+/* =====================================================================
+   Portada: el banco de pruebas. Una banda oscura con el fondo de rayitas,
+   el tablero que se arma con ellas, las lecturas al pie y la franja de
+   estado. El dibujo vivo es de src/scripts/portada.ts; aquí va la maqueta:
+   dónde cae cada panel (el lienzo los mide y dibuja dentro) y cómo se ve
+   todo quieto, sin JavaScript.
+   ===================================================================== */
+.portada {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(36px, 6vw, 80px) clamp(28px, 4vw, 44px);
+}
+
+/* Dos lienzos: las rayitas van detrás del texto; la mira de la sonda, encima de todo. */
+.portada__lienzo,
+.portada__sonda {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.portada__lienzo {
+  z-index: 0;
+}
+.portada__sonda {
+  z-index: 3;
+}
+
+.portada__rejilla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+.portada__titulo {
+  margin-top: 0.9rem;
+  font-size: clamp(2.5rem, 6.2vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.portada__rol {
+  margin-top: 0.9rem;
+  color: var(--accent);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-weight: 560;
+}
+
+.portada__lead {
+  max-width: 54ch;
+  margin-top: 1.4rem;
+  color: var(--ink-2);
+  font-size: clamp(1.02rem, 1.5vw, 1.16rem);
+}
+.portada__lead--seguimiento {
+  margin-top: 0.7rem;
+}
+
+.portada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+/* El texto entra por renglones al cargar. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes portada-entra {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .portada__texto > * {
+    animation: portada-entra 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .portada__texto > :nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .portada__texto > :nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .portada__texto > :nth-child(4) {
+    animation-delay: 0.21s;
+  }
+  .portada__texto > :nth-child(5) {
+    animation-delay: 0.28s;
+  }
+  .portada__texto > :nth-child(6) {
+    animation-delay: 0.35s;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   El tablero. Es un marco: la barra, los rótulos y la nota tapan el fondo;
+   los paneles son ventanas por donde se ven pasar las rayitas, que ahí se
+   encienden con la forma de cada gráfica.
+   --------------------------------------------------------------------- */
+.banco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  grid-template-areas:
+    'barra barra'
+    'linea linea'
+    'barras noches'
+    'nota nota';
+  margin: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  font-family: var(--font-etiqueta);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.banco__barra {
+  grid-area: barra;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px 9px 14px;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--banda-fondo);
+}
+
+.banco__nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+  color: var(--ink);
+}
+
+.banco__semilla output {
+  color: var(--verde);
+  font-variant-numeric: tabular-nums;
+}
+
+.banco__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.banco__boton svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.banco__boton:hover {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+.banco__boton:hover svg,
+.banco__boton:active svg {
+  transform: rotate(180deg);
+}
+/* Sin JavaScript no hay con qué rehacer el tablero: el botón no se ofrece. */
+html:not(.con-js) .banco__boton {
+  display: none;
+}
+
+.banco__area {
+  min-width: 0;
+}
+.banco__area--linea {
+  grid-area: linea;
+  border-bottom: 1px solid var(--hairline);
+}
+.banco__area--barras {
+  grid-area: barras;
+  border-right: 1px solid var(--hairline);
+}
+.banco__area--noches {
+  grid-area: noches;
+}
+
+.banco__rotulo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 9px 14px 7px;
+  background: var(--banda-fondo);
+}
+.banco__rotulo strong {
+  color: var(--ink);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.banco__panel {
+  height: clamp(118px, 13vw, 164px);
+  margin: 6px 14px 14px;
+}
+.banco__area--barras .banco__panel,
+.banco__area--noches .banco__panel {
+  height: clamp(78px, 8.4vw, 104px);
+}
+
+.banco__nota {
+  grid-area: nota;
+  padding: 9px 14px;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+  background: var(--banda-fondo);
+  font-size: 0.66rem;
+  line-height: 1.6;
+}
+@media (hover: none) {
+  .banco__nota-sonda {
+    display: none;
+  }
+}
+
+/* El tablero quieto, para quien entra sin JavaScript. */
+.banco__fijo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html.con-js .banco__fijo {
+  display: none;
+}
+.fijo-area {
+  fill: var(--verde);
+  opacity: 0.4;
+}
+.fijo-trazo {
+  fill: none;
+  stroke: var(--pieza);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.fijo-bloque {
+  fill: var(--verde);
+}
+.fijo-bloque--pieza,
+.fijo-noche--tarde {
+  fill: var(--pieza);
+}
+.fijo-noche--fallo {
+  fill: none;
+  stroke: #e8866f;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------------------------------------------------------------------
+   Lecturas: los datos de la casa, como lecturas de instrumento.
+   --------------------------------------------------------------------- */
+.lecturas {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 2.1fr 1.7fr 1fr 1fr;
+  gap: 0 clamp(18px, 3vw, 40px);
+  margin: clamp(30px, 5vw, 60px) 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.lectura dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--verde);
+  font-family: var(--font-etiqueta);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lectura dt::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+.lectura dd {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.portada .aviso-simulado {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--banda-fondo));
+}
+
+/* ---------------------------------------------------------------------
+   Franja de estado.
+   --------------------------------------------------------------------- */
+@keyframes franja-pasa {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.franja {
+  overflow: hidden;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-etiqueta);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.franja__pista {
+  display: flex;
+  width: max-content;
+  animation: franja-pasa 64s linear infinite;
+}
+.franja:hover .franja__pista {
+  animation-play-state: paused;
+}
+
+.franja__grupo {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.franja__grupo li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 13px clamp(18px, 2.6vw, 34px);
+  white-space: nowrap;
+}
+.franja__grupo strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+.franja__bloque {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--verde);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .franja__pista {
+    width: auto;
+    animation: none;
+  }
+  .franja__grupo {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    padding-block: 6px;
+  }
+  .franja__grupo li {
+    padding-block: 6px;
+  }
+  .franja__grupo[aria-hidden] {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Pantallas angostas: una columna. El tablero sube arriba del título, más
+   bajo, y las lecturas se acomodan de dos en dos.
+   --------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .portada {
+    padding-top: 22px;
+  }
+  .portada__rejilla {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .banco {
+    order: -1;
+  }
+  .banco__panel {
+    height: 92px;
+    margin: 4px 12px 12px;
+  }
+  .banco__area--barras .banco__panel,
+  .banco__area--noches .banco__panel {
+    height: 58px;
+  }
+  .banco__nota {
+    display: none;
+  }
+  .banco__area--barras,
+  .banco__area--noches {
+    border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+  }
+  .lecturas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px clamp(18px, 4vw, 32px);
+  }
+  .lectura--ancha {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .banco {
+    font-size: 0.64rem;
+  }
+  .banco__barra {
+    gap: 8px;
+    padding-left: 12px;
+  }
+  .banco__boton span {
+    display: none;
+  }
+  .banco__rotulo {
+    padding-inline: 12px;
+  }
+  .banco__area--barras .banco__rotulo span:last-child,
+  .banco__area--noches .banco__rotulo span:last-child {
+    width: 100%;
+  }
+}

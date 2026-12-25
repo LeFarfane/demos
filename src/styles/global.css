@@ -714,25 +714,6 @@ button {
   }
 }
 
-.pie {
-  margin-top: 24px;
-  padding-block: 28px;
-  border-top: 1px solid var(--hairline);
-}
-
-.pie__fila {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.pie a {
-  color: var(--ink-2);
-}
-
 /* =====================================================================
    Inicio
    ===================================================================== */
@@ -778,33 +759,6 @@ button {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 2rem;
-}
-
-.ficha {
-  padding: 22px;
-}
-
-.ficha dl {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-}
-
-.ficha dt {
-  color: var(--muted);
-  font-family: var(--font-etiqueta);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.ficha dd {
-  margin: 2px 0 0;
-  font-size: 0.95rem;
-}
-
-.ficha .aviso-simulado {
-  margin-top: 18px;
 }
 
 @media (max-width: 900px) {
@@ -857,7 +811,6 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   transition:
     border-color 0.15s,
     box-shadow 0.15s,
@@ -877,6 +830,8 @@ button {
 .proyecto-tarjeta__glifo {
   padding: 18px 22px;
   border-bottom: 1px solid var(--hairline);
+  /* La tarjeta ya no recorta (su nodo de la línea de datos sale del borde): el glifo redondea lo suyo. */
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
   background: var(--surface-2);
 }
 

@@ -1,0 +1,67 @@
+---
+/**
+ * Franja de estado: la telemetría del sitio en un renglón que pasa despacio.
+ * Los números se cuentan de src/data/proyectos.ts, no se escriben a mano: si
+ * un proyecto cambia de estado, la franja cambia sola. Con movimiento
+ * reducido se queda quieta y se acomoda en varios renglones.
+ */
+import type { Idioma } from '../i18n/ui';
+import { proyectos } from '../data/proyectos';
+
+interface Props {
+  lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+const deClientes = proyectos.filter((p) => p.tono === 'produccion' && p.tipo.es.startsWith('Cliente')).length;
+const enPiloto = proyectos.filter((p) => p.tono === 'piloto').length;
+const cifra = (etiqueta: string) => proyectos.flatMap((p) => p.cifras).find((c) => c.etiqueta.es === etiqueta)?.valor;
+
+const t = {
+  es: {
+    titulo: 'Estado actual',
+    datos: [
+      [String(deClientes), 'sistemas de clientes en producción'],
+      [String(enPiloto), 'sistemas en piloto'],
+      [cifra('pruebas automáticas'), 'pruebas automáticas'],
+      [cifra('pruebas de datos'), 'pruebas de datos'],
+      [String(proyectos.length), 'demos interactivas'],
+      ['0', 'datos reales en este sitio'],
+    ],
+  },
+  en: {
+    titulo: 'Current status',
+    datos: [
+      [String(deClientes), 'client systems in production'],
+      [String(enPiloto), 'systems in pilot'],
+      [cifra('pruebas automáticas'), 'automated tests'],
+      [cifra('pruebas de datos'), 'data tests'],
+      [String(proyectos.length), 'interactive demos'],
+      ['0', 'real records on this site'],
+    ],
+  },
+}[lang];
+
+const datos = t.datos.filter((d): d is [string, string] => Boolean(d[0]));
+// La pista lleva cuatro copias seguidas y avanza justo una: así la vuelta no se nota.
+const copias = [0, 1, 2, 3];
+---
+
+<div class="franja banda-oscura" data-banda-oscura>
+  <h2 class="visualmente-oculto">{t.titulo}</h2>
+  <div class="franja__pista">
+    {
+      copias.map((copia) => (
+        <ul class="franja__grupo" aria-hidden={copia > 0 ? 'true' : undefined}>
+          {datos.map(([valor, texto], i) => (
+            <li>
+              <span class:list={[i === 0 ? 'late' : 'franja__bloque']} aria-hidden="true" />
+              <strong>{valor}</strong> {texto}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>

@@ -2,7 +2,7 @@
 
 **Proyecto:** sitio de casos y demos de FarfanLab, con demos interactivas. Nació como portafolio personal de Eduardo Farfán, el fundador; desde el 14 de diciembre de 2026 va a nombre de FarfanLab.
 **Ubicación:** `D:\AAA\6_trabajo\Portafolio`
-**Fecha de este documento:** 18 de septiembre de 2026; actualizado el 10 de octubre y el 14 de diciembre de 2026.
+**Fecha de este documento:** 18 de septiembre de 2026; actualizado el 10 de octubre, el 14 y el 25 de diciembre de 2026.
 **Estado:** publicado y funcionando en `https://demos.farfanlab.uk` (verificado el 2026-10-10, responde 200 servido por Cloudflare). Respaldo: `https://portafolio.portafolio-eduardo-farfan.workers.dev`.
 
 Este archivo es el **porqué** y el **estado**. Para el día a día —comandos, dónde se edita cada cosa— usa `README.md`.
@@ -70,23 +70,35 @@ npm run deploy     # build + wrangler deploy
 
 ## 5. Arquitectura del sitio
 
-Astro 7, salida estática, **sin framework de interfaz y sin librería de gráficas**. Todo el JavaScript del cliente son módulos pequeños dentro de cada demo.
+Astro 7, salida estática, **sin framework de interfaz y sin librería de gráficas**. El JavaScript del cliente son módulos pequeños: uno dentro de cada demo y uno por cada parte que se mueve, en `src/scripts/`.
 
 ```
 scripts/generar-datos.mjs   genera los JSON de las demos
 src/
   casos/{es,en}/*.md        el texto largo de cada caso, uno por idioma
-  components/               encabezado, pie, tarjetas, página de caso, diagrama de flujo
+  components/               encabezado, portada, franja de estado, tarjetas y miniaturas,
+                            página de caso, línea de arranque, diagrama de flujo,
+                            figuras de cubos, cierre
   components/demos/         una demo por proyecto + TarjetaGrafica.astro
   data/perfil.ts            marca, contacto, trayectoria; formación y herramientas del fundador
   data/proyectos.ts         tarjetas, cifras, stack, pasos del diagrama, slugs por idioma
   data/demo/*.json          datos generados (se versionan)
   i18n/                     idiomas y construcción de rutas
   lib/graficas.ts           líneas, barras, mapa de calor, dispersión, tooltip, tabla
+  lib/tablero.ts            los datos del tablero de la portada, a partir de una semilla
+  lib/miniaturas.ts         la geometría de las nueve miniaturas, desde data/demo/*.json
+  lib/arranque.ts           semilla y conteo de registros que anuncia cada caso
+  lib/azar.ts, pantalla.ts  azar con semilla y utilidades (movimiento reducido, scroll)
+  scripts/                  base, portada, proyectos, caso, enfoque, trayectoria
   layouts/Base.astro        <head>, tema claro/oscuro, hreflang
   pages/                    /  |  /proyectos/[slug]  |  /en/  |  /en/projects/[slug]
   styles/global.css         tokens de color, tipografía y espaciado
   styles/demos.css          piezas compartidas por las demos
+  styles/movimiento.css     banda oscura, encabezado, entradas y cierre en cortina
+  styles/portada.css        portada, tablero y franja de estado
+  styles/piezas.css         miniaturas y línea de datos entre tarjetas
+  styles/caso.css           cabecera de caso, arranque, diagrama y transición entre páginas
+  styles/enfoque.css        cubos del flujo de trabajo y gráfica de la trayectoria
 ```
 
 Cosas que conviene saber antes de tocar:
@@ -95,11 +107,13 @@ Cosas que conviene saber antes de tocar:
 - **Tema.** Los colores son variables CSS definidas tres veces: claro, oscuro por preferencia del sistema y oscuro por el botón. Las gráficas usan esas variables, así que cambiar de tema no obliga a redibujar.
 - **Paleta de gráficas.** Azul y naranja para series, azul y rojo para polos divergentes. Están validadas para daltonismo y contraste; si las cambias, vuelve a validarlas.
 - **Accesibilidad.** Cada gráfica tiene vista de tabla, leyenda cuando hay dos o más series, y navegación por teclado. El tooltip nunca es la única forma de leer un dato.
-- **Estilos de las demos.** Los elementos se crean desde JavaScript, así que sus estilos son globales (`demos.css` o `<style is:global>`), no estilos de componente.
+- **Estilos de las demos.** Los elementos se crean desde JavaScript, así que sus estilos son globales (`demos.css` o `<style is:global>`), no estilos de componente. Por lo mismo, **los nombres de clase y los atributos `data-` del sitio no deben repetir los de una demo**: la agenda usa `.tablero` y `data-cuenta`, y por eso el tablero de la portada se llama `.banco` y las cifras que suben, `data-sube`.
+- **Banco de pruebas (2026-12-25).** Es el concepto visual del sitio: la portada es un tablero dibujado en un lienzo con datos generados de una semilla visible, cada tarjeta lleva una miniatura hecha con los datos de su demo, una línea punteada une las tarjetas al bajar, cada caso abre con su línea de arranque, el flujo de trabajo se explica con cubos y la trayectoria es una gráfica de ramas. La regla es una sola: **el estado de reposo es el completo.** El script en `<head>` pone `con-js` en `<html>`; cada módulo agrega después la clase que hace entrar su pieza. Sin JavaScript o con movimiento reducido, todo se ve terminado y quieto.
+- **Transición entre páginas.** `caso.css` activa las transiciones de vista entre documentos y la miniatura de la tarjeta lleva el mismo `view-transition-name` que la de la cabecera del caso. Es una mejora progresiva: donde el navegador no la tiene, la página cambia como siempre.
 
 ## 6. Los datos simulados
 
-`scripts/generar-datos.mjs` produce diez archivos en `src/data/demo/`. Es determinista: correrlo dos veces da archivos idénticos. Cada demo tiene su propia semilla, así que ajustar una no mueve las cifras de las otras.
+`scripts/generar-datos.mjs` produce once archivos en `src/data/demo/`; el último, `semillas.json`, es la semilla de cada demo, que el sitio enseña en la cabecera de su caso. Es determinista: correrlo dos veces da archivos idénticos. Cada demo tiene su propia semilla, así que ajustar una no mueve las cifras de las otras.
 
 - **farmacia.json** — dos años de tickets con estacionalidad respiratoria, efecto quincena y doble pico diario; más una foto de inventario con lotes por caducar. Categorías, precios y márgenes inventados.
 - **agenda.json** — un día de ocho médicos, con un "guion" por cita: a qué hora llega el paciente, cuándo entra, cuándo sale y cuándo paga. La demo mueve el reloj y deriva el estado de esos sellos, igual que el sistema real.
@@ -134,6 +148,8 @@ Además, la salida de ese comando trae un mensaje dirigido "a los agentes" pidie
 | Clientes anónimos | Nadie dio permiso para nombrarlos. Si algún día lo dan, se cambia en `data/proyectos.ts`. |
 | Sin librería de gráficas | El sitio pesa poco, no hay dependencias que envejezcan y el control del detalle visual es total. |
 | El teléfono no aparece | Correo y GitHub bastan; el teléfono en una página pública invita spam. |
+| El movimiento se dibuja con los datos simulados | Una animación decorativa no dice nada; una que sale de la semilla enseña cómo trabajamos y, de paso, que nada es de un cliente. |
+| Movimiento sin librerías | Lienzo, SVG y CSS alcanzan; el sitio sigue sin dependencias que envejezcan. |
 | Workers en vez de Pages | No fue una decisión: Cloudflare fusionó Pages en Workers y la herramienta redirige hacia allá. El costo y el resultado son los mismos. |
 
 ## 9. Contexto de los otros proyectos
@@ -154,4 +170,4 @@ npm run datos && npm run build     # deben terminar sin errores
 npx wrangler deploy                # publica
 ```
 
-Después, revisa en el navegador: portada en los dos idiomas, las demos (filtros de la farmacia y sus pruebas, reloj de la agenda, calendario de noches, umbrales del volcán, votación del mapa postal, reproducción del transcriptor, carta de control), el cambio de tema y el ancho de 375 px. Y vuelve a correr la revisión de privacidad de §2.
+Después, revisa en el navegador: portada en los dos idiomas (la sonda al pasar el cursor y el botón «Otra semilla»), las miniaturas de las tarjetas, la entrada a un caso, lo mismo con «reducir movimiento» activado, las demos (filtros de la farmacia y sus pruebas, reloj de la agenda, calendario de noches, umbrales del volcán, votación del mapa postal, reproducción del transcriptor, carta de control), el cambio de tema y el ancho de 375 px. Y vuelve a correr la revisión de privacidad de §2.

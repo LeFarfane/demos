@@ -32,6 +32,9 @@ personal de Eduardo Farfán, el fundador; cambió el 2026-12-14).
 - Paleta, tipografías (Space Grotesk en títulos, Space Mono en etiquetas) y
   componentes son los de farfanlab.uk. Un cambio de diseño en un sitio se
   refleja en el otro.
+- Sobre esa base, este sitio tiene su propio concepto visual, el **banco de
+  pruebas**: todo lo que se mueve está dibujado con los datos simulados y lo
+  dice. Ver «Movimiento» más abajo.
 - Como separador se usa la barra vertical «|», nunca el punto medio.
 
 ## Arrancar
@@ -64,6 +67,11 @@ cifras de las demás.
 | Tarjetas de proyecto, cifras, stack, diagrama de flujo | `src/data/proyectos.ts` |
 | Texto largo de cada caso | `src/casos/es/*.md` y `src/casos/en/*.md` |
 | Textos de la página de inicio | `src/components/Inicio.astro` |
+| Portada: textos, tablero y franja de estado | `src/components/Portada.astro`, `src/components/FranjaEstado.astro` |
+| Dibujo de la portada (rayas, sonda, semilla) | `src/scripts/portada.ts` y `src/lib/tablero.ts` |
+| Miniatura de cada tarjeta | `src/lib/miniaturas.ts` (geometría) y `src/styles/piezas.css` (animación) |
+| Figuras de cubos del flujo de trabajo | `src/components/FiguraCubos.astro` |
+| Línea de «Banco de pruebas» de cada caso | `src/lib/arranque.ts` |
 | Colores, tipografía, espaciado | `src/styles/global.css` (tokens al inicio) |
 | Demos | `src/components/demos/` |
 
@@ -77,15 +85,21 @@ FarfanLab no se usan.
 scripts/generar-datos.mjs   datos simulados de todas las demos
 src/
   casos/{es,en}/            caso largo de cada proyecto, en Markdown
-  components/               encabezado, tarjetas, página de caso, flujo
+  components/               encabezado, portada, tarjetas y sus miniaturas,
+                            página de caso, flujo, figuras de cubos, cierre
   components/demos/         farmacia (+ pruebas), agenda, infraestructura,
                             miRNA, código postal, transcriptor, control de proceso,
                             colposcopía, servicio en campo
   data/                     perfil, proyectos y JSON generados
   i18n/                     idiomas y rutas
   lib/graficas.ts           primitivas de gráficas (líneas, barras, calor, dispersión)
+  lib/                      además: tablero de la portada, miniaturas, azar con
+                            semilla y utilidades de pantalla
   pages/                    /  |  /proyectos/…  |  /en/  |  /en/projects/…
-  styles/                   tokens y estilos globales
+  scripts/                  movimiento de cada parte: base, portada, proyectos,
+                            caso, enfoque y trayectoria
+  styles/                   tokens y estilos globales; un archivo por parte
+                            del banco de pruebas
 wrangler.jsonc              configuración del Worker (publica dist/)
 ```
 
@@ -93,6 +107,20 @@ Las gráficas usan la paleta validada para daltonismo (serie azul/naranja y
 polos divergentes azul/rojo), un solo eje, leyenda cuando hay dos series o más
 y una vista de tabla en cada una. El sitio respeta el tema claro/oscuro del
 sistema y tiene su propio botón.
+
+## Movimiento
+
+El sitio se mueve bastante y sigue tres reglas, que conviene respetar al
+agregar algo:
+
+1. **El estado de reposo es el completo.** Sin JavaScript, o con «reducir
+   movimiento» activado en el sistema, cada pieza se ve terminada y quieta. El
+   script solo agrega la clase que la hace entrar.
+2. **Lo que se mueve son datos simulados.** El tablero de la portada sale de
+   `src/lib/tablero.ts` con la semilla que se ve en pantalla, y las miniaturas
+   de `src/data/demo/*.json`. Nada es decorativo ni imita datos de un cliente.
+3. **Sin dependencias.** Lienzo, SVG, CSS y las transiciones de vista del
+   navegador; donde el navegador no las tiene, la página cambia sin animación.
 
 ## Publicar
 
@@ -150,3 +178,4 @@ SITE_URL=https://otra.farfanlab.uk npm run build
 - [ ] Confirmar que puedes nombrar la tecnología de los clientes (SICAR, WhatsApp
       Cloud API) aunque no se nombre a los negocios.
 - [ ] Revisar en el celular: todas las demos funcionan a 400 px de ancho.
+- [ ] Revisar con «reducir movimiento» activado: todo se ve completo y quieto.

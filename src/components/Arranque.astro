@@ -1,0 +1,63 @@
+---
+/**
+ * Secuencia de arranque de una demo: tres renglones que se escriben y se
+ * palomean en menos de un segundo, y se quedan como línea de estado. Dicen lo
+ * que importa antes de tocar nada: los datos son simulados, salieron de esta
+ * semilla y son tantos. La demo no espera a la secuencia: sin JavaScript o con
+ * movimiento reducido, los tres renglones ya están escritos.
+ */
+import type { IdProyecto } from '../data/proyectos';
+import { LOCALE, type Idioma } from '../i18n/ui';
+import { arranques } from '../lib/arranque';
+
+interface Props {
+  id: IdProyecto;
+  lang: Idioma;
+}
+
+const { id, lang } = Astro.props;
+const a = arranques[id];
+const cuenta = new Intl.NumberFormat(LOCALE[lang]).format(a.cuenta);
+
+const t = {
+  es: { banco: 'Banco de pruebas', simulados: 'datos simulados', semilla: 'semilla', guion: 'guion fijo, sin sorteo', listo: 'Listo' },
+  en: { banco: 'Test bench', simulados: 'synthetic data', semilla: 'seed', guion: 'fixed script, nothing drawn', listo: 'Ready' },
+}[lang];
+
+const renglones: [string, string][] = [
+  ['', t.simulados],
+  a.semilla === null ? ['', t.guion] : [`${t.semilla} `, String(a.semilla)],
+  [`${cuenta} `, a.registros[lang]],
+];
+---
+
+<div class="arranque" data-arranque>
+  <span class="arranque__titulo">{t.banco}</span>
+  <ol class="arranque__renglones">
+    {
+      renglones.map(([antes, despues], i) => (
+        <li style={`--i:${i};--letras:${(antes + despues).length}`}>
+          <svg class="arranque__marca" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.4 5 8.8 9.6 3.6" />
+          </svg>
+          <span class="arranque__texto">
+            {i === 1 && a.semilla !== null ? (
+              <>
+                {antes}
+                <strong>{despues}</strong>
+              </>
+            ) : i === 2 ? (
+              <>
+                <strong>{antes}</strong>
+                {despues}
+              </>
+            ) : (
+              antes + despues
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <span class="arranque__listo"><span class="late" aria-hidden="true"></span>{t.listo}</span>
+</div>

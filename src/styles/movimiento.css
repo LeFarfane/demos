@@ -1,0 +1,462 @@
+/* =====================================================================
+   Movimiento base, compartido con farfanlab.uk: bandas oscuras, el
+   encabezado que mira qué hay debajo, las entradas al bajar y el pie de
+   cortina. Todo lo que aquí se mueve lo enciende src/scripts/base.ts con
+   una clase; sin JavaScript o con movimiento reducido, cada pieza se ve
+   completa y quieta.
+   ===================================================================== */
+
+/* Bandas oscuras: oscuras en los dos temas, con los colores de la marca
+   para fondo oscuro. En tema oscuro bajan un tono más, para que sigan
+   leyéndose como banda sobre la página. */
+:root {
+  --banda-fondo: #2c2c2a;
+  --banda-superficie: #353532;
+  --banda-borde: #4a4945;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --banda-fondo: #1f1f1d;
+    --banda-superficie: #2a2a28;
+    --banda-borde: #403f3b;
+  }
+}
+
+:root[data-theme='dark'] {
+  --banda-fondo: #1f1f1d;
+  --banda-superficie: #2a2a28;
+  --banda-borde: #403f3b;
+}
+
+.banda-oscura,
+.encabezado--oscuro {
+  color-scheme: dark;
+  --bg: var(--banda-fondo);
+  --banda: var(--banda-fondo);
+  --surface: var(--banda-superficie);
+  --surface-2: #252523;
+  --surface-3: #1f1f1d;
+  --ink: #f1efe8;
+  --ink-2: #c9c6bc;
+  --muted: #aeaba2;
+  --axis-ink: #a3a199;
+  --hairline: var(--banda-borde);
+  --axis: #5f5e58;
+  --verde: #5dcaa5;
+  --pieza: #e1f5ee;
+  --accent: #5dcaa5;
+  --accent-hover: #7fd8b9;
+  --accent-ink: #1b1b1a;
+  --accent-soft: #2f4a40;
+  --focus: #9fe1cb;
+}
+
+.banda-oscura {
+  background: var(--banda-fondo);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------
+   Encabezado. Mientras pasa sobre una banda oscura ([data-banda-oscura])
+   base.ts le pone .encabezado--oscuro, para que no quede una barra clara
+   encima de una escena oscura. Y marca en el menú la sección que se lee.
+   --------------------------------------------------------------------- */
+.encabezado {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.encabezado--oscuro .marca .logo--claro {
+  display: none;
+}
+
+.encabezado--oscuro .marca .logo--oscuro {
+  display: block;
+}
+
+.encabezado--oscuro .accion-icono {
+  background: transparent;
+}
+
+/* La sección que se está viendo: un bloque de la marca debajo de su nombre. */
+.nav a {
+  position: relative;
+}
+
+.nav a[aria-current]:not(.nav__externo)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 1.5px;
+  background: var(--verde);
+}
+
+.nav li:last-child a[aria-current]::after {
+  display: none;
+}
+
+.menu-movil a[aria-current] {
+  box-shadow: inset 3px 0 0 var(--verde);
+}
+
+/* ---------------------------------------------------------------------
+   Aparecer al bajar. base.ts pone .aparece a lo que al cargar queda más
+   abajo de la pantalla y .aparece--visto la primera vez que entra: sube
+   un poco y se aclara, en orden (--orden). Al terminar quita las clases.
+   --------------------------------------------------------------------- */
+.aparece {
+  opacity: 0;
+  transform: translateY(var(--aparece-dist, 18px));
+}
+
+.aparece.aparece--visto {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease calc(var(--orden, 0) * 70ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--orden, 0) * 70ms);
+}
+
+/* En celular todo va en una columna: cada elemento entra solo y más rápido. */
+@media (max-width: 700px) {
+  .aparece {
+    --aparece-dist: 12px;
+  }
+  .aparece.aparece--visto {
+    transition-duration: 0.4s, 0.45s;
+    transition-delay: 0s, 0s;
+  }
+}
+
+/* El punto que late: la luz de un sistema encendido. */
+@keyframes latido {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--latido-color, var(--verde)) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.late {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--latido-color, var(--verde));
+  animation: latido 2.2s ease-out infinite;
+}
+
+/* ---------------------------------------------------------------------
+   Pie de cortina, el mismo cierre de farfanlab.uk. Banda oscura en los
+   dos temas. Arriba, el lema y los enlaces; abajo, una caja de borde fino
+   abierta por abajo, con el símbolo a la izquierda y el nombre a la
+   derecha, en un solo renglón (regla de la marca).
+
+   Con base.ts (.cierre--vivo) el despliegue va atado al scroll. Si el pie
+   cabe debajo del encabezado va en cortina (.cierre--cortina): se queda
+   quieto al fondo de la ventana, detrás de la página, y la página se
+   levanta y lo destapa. base.ts deja dos avances de 0 a 1:
+     --entrada  mientras se destapa la parte de arriba (lema y enlaces)
+     --avance   casi todo el destape
+   y cada etapa usa su tramo:
+     avance 0.00–0.20  el borde de la caja se dibuja
+     avance 0.18–0.68  los bloques de la F caen, de abajo hacia arriba
+     avance 0.30–0.80  el nombre baja letra por letra
+     avance 0.78–0.92  la pieza a la medida cae al último
+     avance 0.90–0.98  aparece la fila de abajo
+   En cada etapa --l va de 0 a 1 dentro de su tramo y --e es lo mismo
+   frenando al final. El lema no va atado al scroll: se escribe solo.
+   --------------------------------------------------------------------- */
+.cierre {
+  padding-top: clamp(40px, 6vw, 64px);
+  --avance: 1;
+  --entrada: 1;
+}
+
+.cierre__arriba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 28px clamp(28px, 6vw, 80px);
+  align-items: start;
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
+
+.cierre__lema {
+  font-family: var(--font-titulos);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.cierre__lema-fin {
+  display: block;
+  color: var(--verde);
+}
+
+.cierre__nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.cierre__nav ul {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cierre__nav a,
+.cierre__nota {
+  color: var(--ink-2);
+  font-family: var(--font-etiqueta);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.cierre__nav a:hover {
+  color: var(--verde);
+}
+
+.cierre__nav a.cierre__correo {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.cierre__nota {
+  color: var(--muted);
+}
+
+.cierre__caja {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(96px, 24%, 300px) minmax(0, 1fr);
+}
+
+/* El borde de la caja y la división entre celdas son seudoelementos, para poder dibujarlos. */
+.cierre__caja::before,
+.cierre__caja::after,
+.cierre__simbolo::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.cierre__caja::before {
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--hairline);
+  transform-origin: left;
+}
+
+.cierre__caja::after {
+  inset: 0;
+  border-inline: 1px solid var(--hairline);
+  transform-origin: top;
+}
+
+.cierre__simbolo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* Espacio libre alrededor del símbolo: más de un bloque (regla de la marca). */
+  padding: clamp(18px, 3vw, 36px);
+}
+
+.cierre__simbolo::after {
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: var(--hairline);
+  transform-origin: top;
+}
+
+.cierre__simbolo svg {
+  width: clamp(56px, 9vw, 124px);
+  height: auto;
+  overflow: visible;
+}
+
+.cierre__bloque {
+  fill: var(--verde);
+}
+
+.cierre__bloque--pieza {
+  fill: var(--pieza);
+}
+
+.cierre__derecha {
+  display: grid;
+  align-content: end;
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 28px) clamp(14px, 2.6vw, 32px) 0;
+}
+
+.cierre__nombre {
+  overflow: hidden;
+  font-family: var(--font-titulos);
+  font-size: clamp(2.6rem, 11.5vw, 9.6rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.cierre__lab {
+  color: var(--verde);
+}
+
+.cierre__fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: clamp(10px, 1.6vw, 18px);
+  color: var(--muted);
+  font-family: var(--font-etiqueta);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cierre__fila strong {
+  color: var(--verde);
+  font-weight: 400;
+}
+
+@media (max-width: 860px) {
+  .cierre__arriba {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cierre__nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cierre__nav ul:last-child {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cierre__nota {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Letras: base.ts parte el lema y el nombre en span.cierre__letra (con --i),
+   agrupadas por palabra para que no se corten al final del renglón. */
+.cierre__palabra {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.cierre__letra {
+  display: inline-block;
+}
+
+/* La cortina. El pie se pega al fondo de la ventana desde cualquier punto de
+   la página; la página (main) va encima y necesita su propio fondo. */
+.con-cortina main {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  /* la orilla de la cortina, solo abajo */
+  box-shadow: 0 18px 28px -18px rgba(0, 0, 0, 0.45);
+}
+
+.cierre--cortina {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
+
+/* El lema, letra por letra: cada una nace en verde y se aclara. */
+@keyframes cierre-letra {
+  0% {
+    opacity: 0;
+    color: var(--verde);
+  }
+  40% {
+    opacity: 1;
+    color: var(--verde);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.cierre--vivo .cierre__lema .cierre__letra {
+  opacity: 0;
+}
+
+.cierre--vivo.cierre--lema .cierre__lema .cierre__letra {
+  opacity: 1;
+  animation: cierre-letra 0.5s ease both;
+  animation-delay: calc(var(--i) * 26ms);
+}
+
+/* El despliegue, etapa por etapa (los tramos están arriba). */
+.cierre--vivo .cierre__nav li {
+  --l: clamp(0, (var(--entrada) - var(--turno, 0) * 0.07) / 0.3, 1);
+  opacity: var(--l);
+  transform: translateY(calc((1 - var(--l)) * 10px));
+}
+
+/* con teclado, siempre visible */
+.cierre--vivo .cierre__nav li:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+.cierre--vivo .cierre__caja::before {
+  --l: clamp(0, var(--avance) / 0.12, 1);
+  transform: scaleX(var(--l));
+}
+
+.cierre--vivo .cierre__caja::after,
+.cierre--vivo .cierre__simbolo::after {
+  --l: clamp(0, (var(--avance) - 0.08) / 0.12, 1);
+  transform: scaleY(var(--l));
+}
+
+/* Los bloques de la F. En un SVG, «px» son unidades del viewBox: -95 deja
+   cada bloque arriba, fuera de la caja. Caen de abajo hacia arriba. */
+.cierre--vivo .cierre__bloque {
+  --l: clamp(0, (var(--avance) - 0.18 - var(--i) * 0.05) / 0.15, 1);
+  --e: calc(1 - (1 - var(--l)) * (1 - var(--l)) * (1 - var(--l)));
+  opacity: clamp(0, var(--l) * 5, 1);
+  transform: translateY(calc((1 - var(--e)) * -95px));
+}
+
+/* la pieza a la medida, al último */
+.cierre--vivo .cierre__bloque--pieza {
+  --l: clamp(0, (var(--avance) - 0.78) / 0.14, 1);
+}
+
+/* El nombre baja letra por letra desde detrás del borde. */
+.cierre--vivo .cierre__nombre .cierre__letra {
+  --l: clamp(0, (var(--avance) - 0.3 - var(--i) * 0.035) / 0.22, 1);
+  --e: calc(1 - (1 - var(--l)) * (1 - var(--l)) * (1 - var(--l)));
+  transform: translateY(calc((1 - var(--e)) * -112%));
+}
+
+.cierre--vivo .cierre__fila {
+  --l: clamp(0, (var(--avance) - 0.9) / 0.08, 1);
+  opacity: var(--l);
+}

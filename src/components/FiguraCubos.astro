@@ -1,0 +1,102 @@
+---
+/**
+ * Figuras de cubos del flujo de trabajo: los mismos bloques de la marca, en
+ * isométrico y hechos con CSS (sin imágenes ni librerías). Cada principio
+ * tiene la suya y cada una cuenta su idea al armarse:
+ *
+ *   cliente     la pieza a la medida cae en el único hueco
+ *   bitacora    los registros se apilan uno por uno
+ *   privacidad  la réplica aparece al lado; el original no se mueve
+ *   simple      las piezas que sobran se van y queda lo necesario
+ *   verificar   lo construido sube hasta emparejar con lo esperado, y cuadra
+ *   fases       tres escalones, cada uno completo antes del siguiente
+ *
+ * Quieta, la figura está armada. src/scripts/enfoque.ts la desarma con
+ * .figura--espera y la deja armarse al entrar en pantalla o al pasar el
+ * cursor. Cada cubo lleva su turno en --t.
+ */
+export type TipoFigura = 'cliente' | 'bitacora' | 'privacidad' | 'simple' | 'verificar' | 'fases';
+
+interface Props {
+  tipo: TipoFigura;
+}
+
+/** verde: la marca | pieza: lo hecho a la medida | neutro: lo que ya existía | fijo: no se mueve | sobra: se va */
+type Cubo = { x: number; y: number; z: number; t: number; clase?: string };
+
+const { tipo } = Astro.props;
+
+const rango = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+const figuras: Record<TipoFigura, Cubo[]> = {
+  // Una plataforma de 3 × 3 a la que le falta la esquina de enfrente.
+  cliente: [
+    ...rango(9)
+      .map((i) => ({ x: i % 3, y: Math.floor(i / 3), z: 0 }))
+      .filter((c) => !(c.x === 2 && c.y === 2))
+      .map((c) => ({ ...c, t: c.x + c.y })),
+    { x: 2, y: 2, z: 0, t: 8, clase: 'cubo--pieza cubo--alto' },
+  ],
+  // Cuatro registros, uno sobre otro; el de arriba es el más reciente.
+  bitacora: rango(4).map((z) => ({ x: 0, y: 0, z, t: z * 2.6, clase: z === 3 ? 'cubo--pieza' : undefined })),
+  // El original (2 × 2 × 2) y, a su derecha y sin tocarlo, su réplica. Moverse igual en x que en
+  // −y es moverse en horizontal sobre la pantalla: las dos quedan a la misma altura.
+  privacidad: [
+    ...rango(8).map((i) => ({ x: i % 2, y: 3 + (Math.floor(i / 2) % 2), z: Math.floor(i / 4), t: 0, clase: 'cubo--neutro cubo--fijo' })),
+    ...rango(8).map((i) => ({ x: 3 + (i % 2), y: Math.floor(i / 2) % 2, z: Math.floor(i / 4), t: 1 + i * 1.1 })),
+  ],
+  // Tres cubos bastan; los otros seis estorban.
+  simple: [
+    ...rango(3).map((x) => ({ x, y: 0, z: 0, t: 0, clase: 'cubo--fijo' })),
+    ...[
+      [0, 0, 1],
+      [1, 0, 1],
+      [2, 0, 1],
+      [1, 0, 2],
+      [0, 1, 0],
+      [2, 1, 0],
+    ].map(([x, y, z], i) => ({ x, y, z, t: (5 - i) * 1.5, clase: 'cubo--neutro cubo--sobra' })),
+  ],
+  // Lo esperado (fijo) y lo construido, que sube hasta emparejar; encima, la regla que lo comprueba.
+  verificar: [
+    ...rango(3).map((z) => ({ x: 0, y: 0, z, t: 0, clase: 'cubo--neutro cubo--fijo' })),
+    ...rango(3).map((z) => ({ x: 2, y: 0, z, t: 1 + z * 2.4 })),
+    ...rango(3).map((x) => ({ x, y: 0, z: 3, t: 9.5 + x * 0.6, clase: 'cubo--pieza cubo--regla' })),
+  ],
+  // Tres escalones de dos cubos de ancho. Suben hacia atrás, para que se vean los tres.
+  fases: rango(3).flatMap((fase) =>
+    rango(fase + 1).flatMap((z) =>
+      rango(2).map((x) => ({
+        x,
+        y: 2 - fase,
+        z,
+        t: fase * 3.6 + z * 0.9 + x * 0.3,
+        clase: fase === 2 && z === 2 ? 'cubo--pieza' : undefined,
+      })),
+    ),
+  ),
+};
+
+// De atrás hacia adelante: si el navegador no ordenara las caras por profundidad, el orden del
+// documento ya las deja bien.
+const cubos = [...figuras[tipo]].sort((a, b) => a.z - b.z || a.x + a.y - (b.x + b.y));
+
+// El modelo se centra en su caja: la escena gira alrededor de ese centro.
+const centro = (eje: 'x' | 'y' | 'z') => (Math.min(...cubos.map((c) => c[eje])) + Math.max(...cubos.map((c) => c[eje])) + 1) / 2;
+---
+
+<div class="cubos" data-cubos={tipo} aria-hidden="true">
+  <div class="cubos__escena">
+    <div class="cubos__modelo" style={`--cx:${centro('x')};--cy:${centro('y')};--cz:${centro('z')}`}>
+      {
+        cubos.map((c) => (
+          <span class:list={['cubo', c.clase]} style={`--x:${c.x};--y:${c.y};--z:${c.z};--t:${c.t}`}>
+            <i class="cubo__cara cubo__cara--arriba" />
+            <i class="cubo__cara cubo__cara--frente" />
+            <i class="cubo__cara cubo__cara--lado" />
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>

@@ -33,6 +33,8 @@ export const perfil = {
  */
 export type Hito = {
   periodo: Bilingue;
+  /** El proyecto sigue en marcha: en la línea de tiempo su carril llega hasta «hoy». */
+  vigente?: boolean;
   proyecto: Bilingue;
   contexto: Bilingue;
   puntos: Bilingue<string[]>;
@@ -41,6 +43,7 @@ export type Hito = {
 export const trayectoria: Hito[] = [
   {
     periodo: { es: 'Dic 2026 — actual', en: 'Dec 2026 — present' },
+    vigente: true,
     proyecto: {
       es: 'Pipeline de servicio en campo: del aviso a la factura',
       en: 'Field service pipeline: from alert to invoice',
@@ -68,6 +71,7 @@ export const trayectoria: Hito[] = [
   },
   {
     periodo: { es: 'Oct 2026 — actual', en: 'Oct 2026 — present' },
+    vigente: true,
     proyecto: {
       es: 'Cajal: captura y reporte de colposcopía',
       en: 'Cajal: colposcopy capture and reporting',
@@ -92,6 +96,7 @@ export const trayectoria: Hito[] = [
   },
   {
     periodo: { es: '2026 — actual', en: '2026 — present' },
+    vigente: true,
     proyecto: {
       es: 'Plataforma de datos para una farmacia independiente',
       en: 'Data platform for an independent pharmacy',
@@ -116,6 +121,7 @@ export const trayectoria: Hito[] = [
   },
   {
     periodo: { es: '2026 — actual', en: '2026 — present' },
+    vigente: true,
     proyecto: {
       es: 'Agenda de consultorios para un centro de especialidades',
       en: 'Scheduling system for a specialty medical center',
@@ -189,6 +195,7 @@ export const trayectoria: Hito[] = [
   },
   {
     periodo: { es: '2025 — en desarrollo', en: '2025 — in development' },
+    vigente: true,
     proyecto: {
       es: 'Transcripción en tiempo real para intérpretes',
       en: 'Real-time transcription for interpreters',

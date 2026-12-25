@@ -19,6 +19,19 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = path.join(RAIZ, 'src', 'data', 'demo');
 const SEMILLA = 20260918;
+// La semilla de cada demo. Se escriben también en semillas.json: el sitio las
+// enseña en la secuencia de arranque de cada demo.
+const SEMILLAS = {
+  farmacia: SEMILLA + 1,
+  agenda: SEMILLA + 2,
+  mirna: SEMILLA + 3,
+  codigopostal: SEMILLA + 401,
+  infra: SEMILLA + 501,
+  calidad: SEMILLA + 601,
+  spc: SEMILLA + 701,
+  colposcopia: SEMILLA + 801,
+  servicio: SEMILLA + 901,
+};
 
 // =================================================================== azar
 
@@ -655,7 +668,7 @@ function calor(a) {
 }
 
 function generarFarmacia() {
-  const az = crearAzar(SEMILLA + 1);
+  const az = crearAzar(SEMILLAS.farmacia);
   const productos = construirCatalogo(az);
 
   // Un muestreador por mes: la estacionalidad cambia qué se vende, no solo cuánto.
@@ -774,7 +787,7 @@ function generarFarmacia() {
 
   return {
     meta: {
-      semilla: SEMILLA + 1,
+      semilla: SEMILLAS.farmacia,
       desde: INICIO,
       corte: CORTE,
       productos: productos.length,
@@ -881,7 +894,7 @@ const NOMBRES = [
 const INICIALES = 'ABCDEFGHLMNOPRSTVZ'.split('');
 
 function generarAgenda() {
-  const az = crearAzar(SEMILLA + 2);
+  const az = crearAzar(SEMILLAS.agenda);
   const nombres = az.barajar(NOMBRES);
   let turnoNombre = 0;
   const paciente = () => `${nombres[turnoNombre++ % nombres.length]} ${az.elegir(INICIALES)}.`;
@@ -933,7 +946,7 @@ function generarAgenda() {
   ];
 
   return {
-    semilla: SEMILLA + 2,
+    semilla: SEMILLAS.agenda,
     apertura: 480,
     cierre: 1200,
     consultorios: Array.from({ length: 6 }, (_, i) => `Consultorio ${i + 1}`),
@@ -999,7 +1012,7 @@ function benjaminiHochberg(p) {
 }
 
 function generarMirna() {
-  const az = crearAzar(SEMILLA + 3);
+  const az = crearAzar(SEMILLAS.mirna);
   const universo = new Set(MIRNAS_CONOCIDOS.map((m) => `hsa-${m}`));
   while (universo.size < 420) universo.add(`hsa-miR-${az.entero(100, 1300)}-${az.r() < 0.5 ? '5p' : '3p'}`);
   const ids = [...universo];
@@ -1050,7 +1063,7 @@ function generarMirna() {
   }
   concordancia.sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
 
-  return { semilla: SEMILLA + 3, conjuntos, concordancia: concordancia.slice(0, 12) };
+  return { semilla: SEMILLAS.mirna, conjuntos, concordancia: concordancia.slice(0, 12) };
 }
 
 // ========================================================= transcripción
@@ -1093,7 +1106,7 @@ const CP_ZONAS = [
 ];
 
 function generarCodigoPostal() {
-  const az = crearAzar(SEMILLA + 401);
+  const az = crearAzar(SEMILLAS.codigopostal);
   const orden = (x, y) => CP_ZONAS.map((z, i) => ({ i, d: Math.hypot(z.x - x, z.y - y) })).sort((a, b) => a.d - b.d);
   const puntos = [];
   for (let n = 0; n < 540; n++) {
@@ -1139,7 +1152,7 @@ const INFRA_CAUSAS = {
 };
 
 function generarInfra() {
-  const az = crearAzar(SEMILLA + 501);
+  const az = crearAzar(SEMILLAS.infra);
   const fechas = [];
   for (let f = CORTE; fechas.length < 90; f = sumarDias(f, -1)) if (diaSemana(f) < 5) fechas.push(f);
   fechas.reverse();
@@ -1183,7 +1196,7 @@ const CAL_PRODUCTOS = [
 ];
 
 function generarCalidad() {
-  const az = crearAzar(SEMILLA + 601);
+  const az = crearAzar(SEMILLAS.calidad);
   const tickets = [];
   for (let i = 0; i < 6; i++) {
     const elegidos = az.barajar(CAL_PRODUCTOS).slice(0, az.entero(2, 4));
@@ -1218,7 +1231,7 @@ function generarCalidad() {
 // números se mueven sin dejar de ser los mismos datos de siempre.
 
 function generarSpc() {
-  const az = crearAzar(SEMILLA + 701);
+  const az = crearAzar(SEMILLAS.spc);
   const subgrupos = [];
   for (let i = 0; i < 30; i++) subgrupos.push(Array.from({ length: 5 }, () => r2(az.normal(0, 1))));
   return {
@@ -1235,7 +1248,7 @@ function generarSpc() {
 // círculo, más el pequeño movimiento de mano entre una toma y otra.
 
 function generarColposcopia() {
-  const az = crearAzar(SEMILLA + 801);
+  const az = crearAzar(SEMILLAS.colposcopia);
   const vasos = Array.from({ length: 22 }, () => {
     const a = az.entre(0, Math.PI * 2);
     const r0 = az.entre(62, 95);
@@ -1267,7 +1280,7 @@ const SERVICIO_TIPOS = [
 ];
 
 function generarServicio() {
-  const az = crearAzar(SEMILLA + 901);
+  const az = crearAzar(SEMILLAS.servicio);
   const dias = Array.from({ length: 14 }, (_, i) => sumarDias(CORTE, i - 13));
   const episodios = [];
   dias.forEach((_, d) => {
@@ -1301,6 +1314,7 @@ const salidas = {
   spc: generarSpc(),
   colposcopia: generarColposcopia(),
   servicio: generarServicio(),
+  semillas: SEMILLAS,
 };
 for (const [nombre, datos] of Object.entries(salidas)) {
   const texto = JSON.stringify(datos);

@@ -1,0 +1,264 @@
+/* =====================================================================
+   Piezas vivas de la página de caso: la miniatura de la cabecera (la misma
+   de la tarjeta, que viaja de una página a la otra), la secuencia de
+   arranque de la demo y el diagrama de pasos. Lo enciende
+   src/scripts/caso.ts; sin JavaScript todo se ve completo.
+   ===================================================================== */
+
+/* ----- Apertura de proyecto -----
+   Al abrir un caso desde su tarjeta, el navegador hace la transición entre
+   las dos páginas: la miniatura de la tarjeta crece hasta la cabecera del
+   caso en vez de saltar. Es la transición nativa entre documentos; donde no
+   existe, la página abre como siempre. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+}
+/* El encabezado no participa: se queda en su lugar mientras cambia lo demás. */
+.encabezado {
+  view-transition-name: encabezado;
+}
+
+/* ----- Cabecera del caso, con su miniatura ----- */
+.caso-cabecera__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.caso-mini {
+  margin: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.caso-mini__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+  font-family: var(--font-etiqueta);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.caso-mini__barra strong {
+  color: var(--accent);
+  font-weight: 400;
+}
+.caso-mini__lienzo {
+  padding: 18px 20px;
+}
+.caso-mini__lienzo .miniatura {
+  height: clamp(128px, 14vw, 168px);
+}
+
+@media (max-width: 860px) {
+  .caso-cabecera__rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .caso-mini__lienzo .miniatura {
+    height: 124px;
+  }
+}
+
+/* ----- Secuencia de arranque ----- */
+.arranque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  padding: 10px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-etiqueta);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.arranque__titulo {
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.arranque__renglones {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arranque__renglones li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.arranque__renglones strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+.arranque__marca {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+  background: var(--verde);
+}
+.arranque__marca path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arranque__texto {
+  white-space: nowrap;
+}
+.arranque__listo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@keyframes arranque-escribe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes arranque-palomea {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes arranque-listo {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Antes de correr, espera en blanco: así no se ve escrita, borrada y vuelta a escribir. */
+  .arranque--espera .arranque__renglones li,
+  .arranque--espera .arranque__listo {
+    visibility: hidden;
+  }
+  .arranque--corre .arranque__texto {
+    animation: arranque-escribe 0.2s steps(var(--letras, 12), end) calc(var(--i) * 0.26s) both;
+  }
+  .arranque--corre .arranque__marca {
+    animation: arranque-palomea 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc(var(--i) * 0.26s + 0.16s) both;
+  }
+  .arranque--corre .arranque__listo {
+    animation: arranque-listo 0.2s ease 0.86s both;
+  }
+}
+
+/* ----- Diagrama de pasos -----
+   Los pasos van sobre una línea punteada que marcha de izquierda a derecha.
+   Cada paso tiene su nodo sobre la línea; al entrar en pantalla se encienden
+   en orden. */
+.flujo__pasos {
+  --flujo-hueco: 12px;
+  gap: 22px var(--flujo-hueco);
+  /* El tramo del último paso de cada renglón no sale de la figura: se corta en su borde. */
+  overflow-x: clip;
+}
+
+.flujo__paso {
+  position: relative;
+  margin-top: 14px;
+  border-top-width: 1px;
+  border-top-color: var(--hairline);
+  transition:
+    border-color 0.4s ease,
+    opacity 0.4s ease;
+  transition-delay: calc(var(--i, 0) * 0.16s);
+}
+/* El nodo. */
+.flujo__paso::before {
+  content: '';
+  position: absolute;
+  top: -19px;
+  left: 14px;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: var(--verde);
+  transition: inherit;
+  transition-property: background-color, box-shadow;
+}
+/* El tramo de línea hasta el nodo siguiente. */
+.flujo__paso::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 14px;
+  width: calc(100% + var(--flujo-hueco));
+  height: 2px;
+  color: var(--verde);
+  background-image: linear-gradient(to right, currentColor 55%, transparent 55%);
+  background-size: 9px 2px;
+  transition: inherit;
+  transition-property: color;
+}
+.flujo__paso:last-child::after {
+  display: none;
+}
+
+@keyframes flujo-marcha {
+  to {
+    background-position-x: 9px;
+  }
+}
+
+/* Con JavaScript: apagado hasta que se ve, y entonces se enciende paso por paso. */
+.flujo--viva:not(.flujo--visto) .flujo__paso {
+  opacity: 0.5;
+}
+.flujo--viva:not(.flujo--visto) .flujo__paso::before {
+  background: var(--axis);
+}
+.flujo--viva:not(.flujo--visto) .flujo__paso::after {
+  color: var(--axis);
+}
+.flujo--visto .flujo__paso {
+  border-color: color-mix(in srgb, var(--verde) 45%, var(--hairline));
+}
+.flujo--visto .flujo__paso::before {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--verde) 18%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flujo--visto .flujo__paso::after {
+    animation: flujo-marcha 0.7s linear infinite;
+  }
+}
+
+@media print {
+  .arranque {
+    display: none;
+  }
+}

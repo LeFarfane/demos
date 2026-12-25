@@ -1,0 +1,358 @@
+/* =====================================================================
+   Flujo de trabajo y Trayectoria.
+
+   1. Las figuras de cubos: los bloques de la marca en isométrico, con CSS
+      3D. La escena gira el plano (rotateX y rotateZ) y cada cubo se coloca
+      con --x, --y, --z en unidades de --u; solo se dibujan las tres caras
+      que se ven. Quieta, cada figura está armada; src/scripts/enfoque.ts
+      la desarma (.figura--espera) y la deja armarse cubo por cubo (--t).
+   2. La línea de tiempo: un grafo de carriles, como el de un repositorio.
+      Cada proyecto nace en su nodo y, si sigue vigente, su carril sube
+      hasta «hoy». src/scripts/trayectoria.ts deja en cada renglón --p (0
+      a 1): hasta dónde va encendida la línea conforme se lee.
+   ===================================================================== */
+
+/* ----- Figuras de cubos ----- */
+.cubos {
+  --u: 27px;
+  --c-arriba: #9fe1cb;
+  --c-frente: #5dcaa5;
+  --c-lado: #1d9e75;
+  display: grid;
+  place-items: center;
+  height: 176px;
+}
+
+.cubos__escena {
+  width: 0;
+  height: 0;
+  transform: rotateX(54.7deg) rotateZ(45deg);
+  transform-style: preserve-3d;
+}
+
+.cubos__modelo {
+  transform: translate3d(calc(var(--cx) * var(--u) * -1), calc(var(--cy) * var(--u) * -1), calc(var(--cz) * var(--u) * -1));
+  transform-style: preserve-3d;
+}
+
+.cubo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--u);
+  height: var(--u);
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc(var(--z) * var(--u)));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.62s cubic-bezier(0.2, 0.8, 0.25, 1),
+    opacity 0.32s ease;
+  transition-delay: calc(var(--t) * 85ms);
+}
+
+.cubo__cara {
+  position: absolute;
+  inset: 0;
+  border: 0.5px solid rgb(0 0 0 / 0.22);
+}
+.cubo__cara--arriba {
+  background: var(--c-arriba);
+  transform: translateZ(var(--u));
+}
+.cubo__cara--frente {
+  background: var(--c-frente);
+  transform: rotateX(-90deg);
+  transform-origin: 50% 100%;
+}
+.cubo__cara--lado {
+  background: var(--c-lado);
+  transform: rotateY(90deg);
+  transform-origin: 100% 50%;
+}
+
+/* La pieza a la medida y lo que ya existía. */
+.cubo--pieza {
+  --c-arriba: #ffffff;
+  --c-frente: #e1f5ee;
+  --c-lado: #b5e8d5;
+}
+.cubo--neutro {
+  --c-arriba: #7d7c75;
+  --c-frente: #62615b;
+  --c-lado: #4b4a45;
+}
+
+/* Desarmada: cada cubo espera arriba de su lugar, invisible. Lo fijo no se mueve. */
+.figura--espera .cubo:not(.cubo--fijo, .cubo--sobra) {
+  opacity: 0;
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc((var(--z) + var(--cae, 2.4)) * var(--u)));
+}
+.cubo--alto {
+  --cae: 4.2;
+}
+/* Lo que sobra va al revés: está mientras la figura espera y se va al armarse. */
+.cubo--sobra {
+  opacity: 0;
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc((var(--z) + 2.8) * var(--u)));
+}
+.figura--espera .cubo--sobra {
+  opacity: 1;
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc(var(--z) * var(--u)));
+}
+/* Para volver al inicio de golpe, antes de repetir. */
+.figura--sin-transicion .cubo {
+  transition: none;
+}
+
+/* ----- Los seis principios, en banda oscura ----- */
+.principio {
+  position: relative;
+  transition: background-color 0.3s ease;
+}
+.principio .cubos {
+  margin: -6px 0 6px;
+}
+.principio:hover {
+  background: color-mix(in srgb, var(--surface) 86%, var(--verde));
+}
+
+/* ----- Línea de tiempo: el grafo ----- */
+.trayecto {
+  --carril: 16px;
+  --nodo-y: 6px;
+  --ancho-grafo: calc(var(--carril) * var(--carriles, 5) + 8px);
+}
+
+.lt__hoy,
+.linea-tiempo > li {
+  display: grid;
+  grid-template-columns: var(--ancho-grafo) minmax(0, 1fr);
+  gap: 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.lt__carriles {
+  position: relative;
+}
+
+.lt__carril {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--j) * var(--carril));
+  width: 10px;
+}
+/* El carril: una línea punteada tenue y, encima, lo que ya se encendió. */
+.lt__carril--pasa::before,
+.lt__carril--pasa::after,
+.lt__carril--nace::before,
+.lt__carril--nace::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 4px;
+  width: 2px;
+  background-image: linear-gradient(to bottom, currentColor 55%, transparent 55%);
+  background-size: 2px 10px;
+}
+.lt__carril--pasa::before {
+  bottom: 0;
+  color: var(--axis);
+}
+.lt__carril--pasa::after {
+  height: calc(var(--p, 1) * 100%);
+  color: var(--verde);
+}
+/* Donde el proyecto nace, el carril solo llega del nodo hacia arriba. */
+.lt__carril--nace::before {
+  height: var(--nodo-y);
+  color: var(--axis);
+}
+.lt__carril--nace::after {
+  height: min(calc(var(--p, 1) * 100%), var(--nodo-y));
+  color: var(--verde);
+}
+
+.lt__nodo {
+  position: absolute;
+  top: var(--nodo-y);
+  left: 0;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: var(--verde);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.6s ease;
+}
+/* Concluido: el nodo queda hueco. */
+.lt__carril--cierra .lt__nodo {
+  border: 2px solid var(--verde);
+  background: var(--banda);
+}
+
+/* Del nodo al texto. */
+.lt__rama {
+  position: absolute;
+  top: calc(var(--nodo-y) + 4px);
+  right: -12px;
+  left: calc(var(--j) * var(--carril) + 14px);
+  height: 2px;
+  color: var(--verde);
+  background-image: linear-gradient(to right, currentColor 55%, transparent 55%);
+  background-size: 7px 2px;
+  transition: color 0.3s ease;
+}
+
+.lt__contenido {
+  padding-bottom: 30px;
+  transition: opacity 0.4s ease;
+}
+.linea-tiempo > li:last-child .lt__contenido {
+  padding-bottom: 0;
+}
+
+.trayecto .lt__periodo {
+  padding-top: 0;
+  margin-bottom: 4px;
+  line-height: 22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lt--vigente .lt__periodo {
+  color: var(--accent);
+}
+
+/* «Hoy»: donde terminan los carriles de lo que sigue vigente. */
+.lt__hoy {
+  height: 40px;
+  color: var(--muted);
+  font-family: var(--font-etiqueta);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lt__hoy p {
+  line-height: 14px;
+}
+.lt__hoy strong {
+  color: var(--accent);
+  font-weight: 400;
+}
+.lt__carril--hoy {
+  --latido-color: var(--verde);
+}
+.lt__carril--hoy .late {
+  position: absolute;
+  top: 2px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+}
+.lt__carril--hoy::before,
+.lt__carril--hoy::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background-image: linear-gradient(to bottom, currentColor 55%, transparent 55%);
+  background-size: 2px 10px;
+}
+.lt__carril--hoy::before {
+  color: var(--axis);
+}
+.lt__carril--hoy::after {
+  bottom: auto;
+  height: calc(var(--p, 1) * (100% - 12px));
+  color: var(--verde);
+}
+
+/* Con la línea viva, lo que aún no se alcanza espera apagado. */
+.trayecto--viva li:not(.lt--llego) .lt__nodo {
+  background: var(--axis);
+  border-color: var(--axis);
+}
+.trayecto--viva li:not(.lt--llego) .lt__carril--cierra .lt__nodo {
+  background: var(--banda);
+}
+.trayecto--viva li:not(.lt--llego) .lt__rama {
+  color: var(--axis);
+}
+.trayecto--viva li:not(.lt--llego) .lt__contenido {
+  opacity: 0.45;
+}
+.trayecto--viva li.lt--llego .lt__nodo {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--verde) 20%, transparent);
+}
+
+/* La columna lateral. Los datos cortos se quedan arriba; las herramientas (su último bloque)
+   acompañan la lectura de la línea, pegadas bajo el encabezado, cuando caben en pantalla
+   (.bloque-lateral--fijo lo pone trayectoria.ts). Para que tengan por dónde viajar, su renglón
+   de la rejilla ocupa todo el alto que sobra. */
+@media (min-width: 901px) {
+  .dos-columnas > .bloque-lateral {
+    grid-template-rows: repeat(4, auto) minmax(0, 1fr);
+  }
+  .dos-columnas > .bloque-lateral > div:last-child {
+    align-self: start;
+  }
+  .bloque-lateral--fijo > div:last-child {
+    position: sticky;
+    top: 92px;
+  }
+}
+/* Con espacio, los cuatro datos cortos van de dos en dos. */
+@media (min-width: 1100px) {
+  .dos-columnas > .bloque-lateral {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .dos-columnas > .bloque-lateral > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .trayecto {
+    --carril: 9px;
+    --ancho-grafo: calc(var(--carril) * var(--carriles, 5) + 4px);
+  }
+  .lt__hoy,
+  .linea-tiempo > li {
+    grid-template-columns: var(--ancho-grafo) minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .lt__carril {
+    width: 8px;
+  }
+  .lt__carril::before,
+  .lt__carril::after {
+    left: 3px;
+  }
+  .lt__nodo {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .lt__rama {
+    top: calc(var(--nodo-y) + 3px);
+    right: -8px;
+    left: calc(var(--j) * var(--carril) + 11px);
+  }
+  .lt__carril--hoy .late {
+    left: 1px;
+    width: 6px;
+    height: 6px;
+  }
+}
+
+@media print {
+  .lt__contenido {
+    opacity: 1 !important;
+  }
+}

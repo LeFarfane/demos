@@ -3,8 +3,13 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/demos.css';
+import '../styles/movimiento.css';
+import '../styles/portada.css';
+import '../styles/piezas.css';
+import '../styles/caso.css';
+import '../styles/enfoque.css';
 import Encabezado from '../components/Encabezado.astro';
-import Pie from '../components/Pie.astro';
+import Cierre from '../components/Cierre.astro';
 import { otroIdioma, type Idioma } from '../i18n/ui';
 import { url } from '../i18n/rutas';
 import { perfil } from '../data/perfil';
@@ -15,9 +20,11 @@ interface Props {
   alternativo: string;
   titulo?: string;
   descripcion?: string;
+  /** La página abre con una banda oscura: el encabezado nace oscuro, sin parpadeo. */
+  abreOscura?: boolean;
 }
 
-const { lang, alternativo, titulo, descripcion } = Astro.props;
+const { lang, alternativo, titulo, descripcion, abreOscura = false } = Astro.props;
 
 const porOmision = {
   es: {
@@ -72,6 +79,7 @@ const imagen = new URL(url('/marca/og-1200x630.png'), Astro.site);
     <link rel="icon" type="image/svg+xml" href={url('/marca/farfanlab-simbolo-claro.svg')} />
     <link rel="apple-touch-icon" href={url('/marca/favicon-512.png')} />
     <script is:inline>
+      document.documentElement.classList.add('con-js');
       try {
         var tema = localStorage.getItem('tema');
         if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema;
@@ -81,9 +89,17 @@ const imagen = new URL(url('/marca/og-1200x630.png'), Astro.site);
   <body>
     <a class="saltar" href="#contenido">{porOmision.saltar}</a>
     <Encabezado lang={lang} alternativo={alternativo} />
+    {
+      abreOscura && (
+        <script is:inline>document.querySelector('.encabezado')?.classList.add('encabezado--oscuro');</script>
+      )
+    }
     <main id="contenido">
       <slot />
     </main>
-    <Pie lang={lang} alternativo={alternativo} />
+    <Cierre lang={lang} alternativo={alternativo} />
+    <script>
+      import '../scripts/base.ts';
+    </script>
   </body>
 </html>

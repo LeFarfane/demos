@@ -1,0 +1,626 @@
+/* =====================================================================
+   Piezas vivas de la sección de proyectos: las miniaturas de las tarjetas
+   y la línea de datos que las une.
+
+   Miniaturas. Quieta, cada una está completa (así se ve sin JavaScript y
+   con movimiento reducido). Con .mini--corre, que pone
+   src/scripts/proyectos.ts, cada pieza se anima desde su estado inicial
+   hasta el natural, con el retraso que trae en --d. Todas las animaciones
+   son «desde»: al terminar, lo que queda es el dibujo completo.
+   ===================================================================== */
+.miniatura {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ----- Trazos y rellenos comunes ----- */
+.m-rejilla {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+.m-base,
+.m-umbral,
+.m-central {
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+.m-umbral--punteado {
+  stroke-dasharray: 2 3;
+}
+.m-area {
+  fill: var(--series-1);
+  opacity: 0.1;
+}
+.m-linea {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.m-linea--fina {
+  stroke-width: 1.4;
+}
+.m-s1 {
+  stroke: var(--series-1);
+}
+.m-s2 {
+  stroke: var(--series-2);
+}
+.m-punto {
+  fill: var(--series-1);
+  stroke: var(--surface-2);
+  stroke-width: 1.6;
+}
+.m-punto--s2 {
+  fill: var(--series-2);
+}
+.m-texto {
+  fill: var(--axis);
+}
+.m-texto--activo {
+  fill: var(--ink-2);
+}
+
+/* Lo que se traza lleva pathLength="1": el guion mide todo el camino. */
+.m-traza {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+
+/* Lo que escala lo hace sobre su propia caja. */
+.m-brota,
+.m-crece,
+.m-escribe,
+.m-audio,
+.m-anillo,
+.m-onda,
+.m-dot {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.m-crece {
+  transform-origin: 50% 100%;
+}
+.m-escribe {
+  transform-origin: 0 50%;
+}
+
+/* ----- Agenda ----- */
+.m-col {
+  fill: var(--surface);
+  stroke: var(--hairline);
+}
+.m-cita {
+  --m-antes: var(--est-futura-bg);
+}
+.m-cita--futura {
+  fill: var(--est-futura-bg);
+  stroke: var(--est-futura);
+  stroke-width: 0.8;
+}
+.m-cita--confirmada {
+  fill: var(--est-confirmada-bg);
+  stroke: var(--est-confirmada);
+  stroke-width: 0.8;
+}
+.m-cita--tarde {
+  fill: var(--est-tarde);
+}
+.m-cita--sala {
+  fill: var(--est-sala);
+}
+.m-cita--consulta {
+  fill: var(--est-consulta);
+}
+.m-cita--atendida {
+  fill: var(--est-atendida);
+}
+.m-cita--noasistio {
+  fill: var(--est-noasistio-bg);
+  stroke: var(--est-noasistio);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 1.5;
+}
+.m-cita--cancelada {
+  fill: var(--est-cancelada);
+  opacity: 0.45;
+}
+.m-ahora line {
+  stroke: var(--critical);
+  stroke-width: 1.4;
+}
+.m-ahora circle {
+  fill: var(--critical);
+}
+
+/* ----- Colposcopia ----- */
+.m-toma {
+  fill: var(--surface);
+  stroke: var(--hairline);
+}
+.m-toma--activa {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.m-toma-lente {
+  fill: var(--series-2);
+  opacity: 0.3;
+}
+.m-lente {
+  fill: color-mix(in srgb, var(--series-2) 12%, var(--surface));
+  stroke: var(--axis);
+  stroke-width: 1.4;
+}
+.m-vaso {
+  fill: none;
+  stroke: var(--series-2);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.m-orificio {
+  fill: var(--surface);
+  stroke: var(--series-2);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.m-contorno {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.m-marca {
+  fill: var(--accent);
+}
+.m-marca-n {
+  fill: var(--accent-ink);
+  font-family: var(--font-etiqueta);
+  font-size: 8px;
+}
+.m-guia {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+
+/* ----- Servicio ----- */
+.m-enlace {
+  stroke: var(--axis);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+.m-paso {
+  --m-antes: var(--surface);
+  fill: var(--series-1);
+  stroke: var(--series-1);
+  stroke-width: 1.4;
+}
+.m-paso--fin {
+  fill: var(--verde);
+  stroke: var(--verde);
+}
+.m-paso-n {
+  fill: #ffffff;
+  font-family: var(--font-etiqueta);
+  font-size: 7px;
+}
+.m-pulso {
+  fill: var(--series-2);
+  opacity: 0;
+}
+.m-anillo {
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 1.4;
+  opacity: 0;
+}
+.m-anillo--critico {
+  stroke: var(--critical);
+}
+.m-barra {
+  fill: var(--series-1);
+  opacity: 0.55;
+}
+
+/* ----- Infraestructura ----- */
+.m-noche {
+  fill: var(--seq-2);
+}
+.m-noche--tarde {
+  fill: var(--warning);
+}
+.m-noche--fallo {
+  fill: var(--critical);
+}
+.m-etapa {
+  fill: var(--axis);
+}
+.m-etapa:nth-of-type(odd) {
+  fill: var(--ink-2);
+}
+
+/* ----- miRNA ----- */
+.m-dot {
+  --m-antes: var(--deemph);
+  fill: var(--deemph);
+  stroke: var(--surface-2);
+  stroke-width: 0.6;
+}
+.m-dot--sube {
+  fill: var(--div-pos);
+}
+.m-dot--baja {
+  fill: var(--div-neg);
+}
+
+/* ----- Código postal ----- */
+.m-cp {
+  fill: none;
+  stroke: var(--axis-ink);
+  stroke-width: 0.8;
+}
+.m-cp--corregido {
+  --m-antes: var(--critical);
+  fill: var(--series-1);
+  stroke: var(--surface-2);
+  stroke-width: 0.6;
+}
+.m-zona {
+  fill: var(--ink);
+}
+.m-etq {
+  fill: var(--ink-2);
+  font-family: var(--font-etiqueta);
+  font-size: 6.5px;
+  paint-order: stroke;
+  stroke: var(--surface-2);
+  stroke-width: 2.5px;
+}
+.m-onda {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.2;
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ----- Transcriptor ----- */
+.m-audio {
+  fill: var(--series-1);
+  opacity: 0.75;
+}
+.m-hora {
+  fill: var(--accent);
+  font-family: var(--font-etiqueta);
+  font-size: 6.5px;
+}
+.m-cursor {
+  fill: var(--accent);
+}
+
+/* ----- SPC ----- */
+.m-limite {
+  stroke: var(--critical);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.m-punto-spc {
+  fill: var(--series-1);
+}
+.m-punto-spc--fuera {
+  fill: var(--critical);
+}
+
+/* ---------------------------------------------------------------------
+   El movimiento. Solo con .mini--corre, y nunca con movimiento reducido.
+   --------------------------------------------------------------------- */
+@keyframes m-traza {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes m-entra {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-brota {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes m-crece {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes m-escribe {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes m-tine {
+  from {
+    fill: var(--m-antes);
+  }
+}
+@keyframes m-cae {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+@keyframes m-baja {
+  from {
+    transform: translateY(calc(var(--recorrido) * -1));
+  }
+}
+@keyframes m-viaja {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  90% {
+    opacity: 1;
+    transform: translateX(var(--recorrido));
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--recorrido));
+  }
+}
+@keyframes m-anillo {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes m-onda {
+  from {
+    opacity: 0.7;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes m-audio {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(0.25);
+  }
+}
+@keyframes m-parpadea {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes m-marcha {
+  to {
+    stroke-dashoffset: -6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mini--corre .m-traza {
+    animation: m-traza var(--t, 1.3s) cubic-bezier(0.45, 0, 0.2, 1) var(--d, 0s) both;
+  }
+  .mini--corre .m-entra {
+    animation: m-entra 0.4s ease var(--d, 0s) both;
+  }
+  .mini--corre .m-brota {
+    animation: m-brota 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--d, 0s) both;
+  }
+  .mini--corre .m-crece {
+    animation: m-crece 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) both;
+  }
+  .mini--corre .m-escribe {
+    animation: m-escribe var(--t, 0.5s) steps(var(--pasos, 6), end) var(--d, 0s) both;
+  }
+  .mini--corre .m-tine {
+    animation: m-tine 0.3s ease var(--d, 0s) both;
+  }
+  .mini--corre .m-ahora {
+    animation: m-baja var(--t, 1.7s) linear both;
+  }
+  .mini--corre .m-pulso {
+    animation: m-viaja 1.85s linear 0.2s both;
+  }
+  .mini--corre .m-enlace {
+    animation: m-marcha 0.45s linear 5;
+  }
+  .mini--corre .m-anillo {
+    animation: m-anillo 0.9s ease-out var(--d, 0s) 2;
+  }
+  .mini--corre .m-onda {
+    animation: m-onda var(--t, 1.5s) linear both;
+  }
+  .mini--corre .m-dot {
+    animation: m-cae 0.5s cubic-bezier(0.3, 0, 0.4, 1) var(--d, 0s) both;
+  }
+  /* Los que pasan los umbrales caen grises y toman color al final. */
+  .mini--corre .m-dot--sube,
+  .mini--corre .m-dot--baja {
+    animation:
+      m-cae 0.5s cubic-bezier(0.3, 0, 0.4, 1) var(--d, 0s) both,
+      m-tine 0.45s ease 1.45s both;
+  }
+  .mini--corre .m-audio {
+    animation: m-audio 0.7s ease-in-out var(--d, 0s) both;
+  }
+  .mini--corre .m-cursor {
+    animation:
+      m-entra 0.01s linear 1.9s both,
+      m-parpadea 0.5s steps(1, end) 2s 4;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   La tarjeta le da a la miniatura un poco más de aire que al glifo de
+   antes: ahora hay algo que ver.
+   --------------------------------------------------------------------- */
+.proyecto-tarjeta__glifo .miniatura {
+  height: 132px;
+}
+@media (max-width: 480px) {
+  .proyecto-tarjeta__glifo .miniatura {
+    height: 112px;
+  }
+}
+
+/* Las cifras de la tarjeta cuentan desde cero: con dígitos del mismo ancho no brincan. */
+.mini-cifras strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------
+   La línea de datos. Baja por el hueco entre las dos columnas de tarjetas
+   (en celular, por el margen izquierdo). Cada tarjeta tiene un nodo sobre
+   la línea y un ramal hasta su borde. src/scripts/proyectos.ts deja en
+   --avance (0 a 1) hasta dónde va encendida y marca cada tarjeta con
+   .conectada cuando la línea llega a su nodo. Sin JavaScript, --avance
+   vale 1 y todo está encendido.
+   --------------------------------------------------------------------- */
+.rejilla-proyectos {
+  --linea-hueco: 48px;
+  position: relative;
+  column-gap: var(--linea-hueco);
+  row-gap: 24px;
+}
+
+.linea-datos,
+.linea-datos__luz {
+  position: absolute;
+  width: 2px;
+  background-image: linear-gradient(to bottom, currentColor 55%, transparent 55%);
+  background-size: 2px 11px;
+}
+.linea-datos {
+  top: -22px;
+  bottom: -22px;
+  left: calc(50% - 1px);
+  color: var(--axis);
+}
+.linea-datos__luz {
+  top: 0;
+  left: 0;
+  height: calc(var(--avance, 1) * 100%);
+  color: var(--verde);
+}
+/* La punta de la línea: un bloque de la marca, que late mientras baja. */
+.rejilla-proyectos--viva .linea-datos__luz::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--verde);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--verde) 22%, transparent);
+}
+
+/* El nodo de cada tarjeta y su ramal. */
+.proyecto-tarjeta::before,
+.proyecto-tarjeta::after {
+  content: '';
+  position: absolute;
+  top: 78px;
+  pointer-events: none;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.6s ease;
+}
+.proyecto-tarjeta::before {
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 2.5px;
+  background: var(--verde);
+  box-shadow: 0 0 0 0 transparent;
+}
+.proyecto-tarjeta::after {
+  width: calc(var(--linea-hueco) / 2 - 1px);
+  height: 2px;
+  margin-top: -1px;
+  color: var(--verde);
+  background-image: linear-gradient(to right, currentColor 55%, transparent 55%);
+  background-size: 7px 2px;
+}
+.proyecto-tarjeta:nth-of-type(odd)::before {
+  right: calc(var(--linea-hueco) / -2 - 6px);
+}
+.proyecto-tarjeta:nth-of-type(odd)::after {
+  left: 100%;
+}
+.proyecto-tarjeta:nth-of-type(even)::before {
+  left: calc(var(--linea-hueco) / -2 - 6px);
+}
+.proyecto-tarjeta:nth-of-type(even)::after {
+  right: 100%;
+}
+
+/* Con la línea viva, lo que aún no se conecta espera apagado. */
+.rejilla-proyectos--viva .proyecto-tarjeta:not(.conectada)::before {
+  background: var(--axis);
+}
+.rejilla-proyectos--viva .proyecto-tarjeta:not(.conectada)::after {
+  color: var(--axis);
+}
+.rejilla-proyectos--viva .proyecto-tarjeta.conectada::before {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--verde) 20%, transparent);
+}
+.rejilla-proyectos--viva .miniatura {
+  transition:
+    opacity 0.5s ease,
+    filter 0.5s ease;
+}
+.rejilla-proyectos--viva .proyecto-tarjeta:not(.conectada) .miniatura {
+  opacity: 0.32;
+  filter: grayscale(1);
+}
+
+@media (max-width: 860px) {
+  .rejilla-proyectos {
+    --linea-hueco: 0px;
+    row-gap: 20px;
+  }
+  .linea-datos {
+    left: calc(var(--gutter) / -2 - 1px);
+  }
+  .proyecto-tarjeta:nth-of-type(n)::before {
+    right: auto;
+    left: calc(var(--gutter) / -2 - 4px);
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+  }
+  .proyecto-tarjeta:nth-of-type(n)::after {
+    right: 100%;
+    left: auto;
+    width: calc(var(--gutter) / 2 - 3px);
+  }
+}
+
+@media print {
+  .linea-datos,
+  .proyecto-tarjeta::before,
+  .proyecto-tarjeta::after {
+    display: none;
+  }
+}

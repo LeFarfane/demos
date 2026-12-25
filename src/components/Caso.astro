@@ -4,6 +4,9 @@ import { proyectos, stackDe, type Proyecto } from '../data/proyectos';
 import { inicio, rutaProyecto } from '../i18n/rutas';
 import AvisoSimulado from './AvisoSimulado.astro';
 import Flujo from './Flujo.astro';
+import Miniatura from './Miniatura.astro';
+import Arranque from './Arranque.astro';
+import { arranques } from '../lib/arranque';
 import DemoFarmacia from './demos/DemoFarmacia.astro';
 import DemoAgenda from './demos/DemoAgenda.astro';
 import DemoMirna from './demos/DemoMirna.astro';
@@ -41,6 +44,7 @@ const demos = {
 const Demo = demos[p.id];
 
 const i = proyectos.indexOf(p);
+const semilla = arranques[p.id].semilla;
 const anterior = proyectos[i - 1];
 const siguiente = proyectos[i + 1];
 
@@ -52,6 +56,8 @@ const t = {
     anio: 'Año',
     stack: 'Stack',
     demo: 'Demo interactiva',
+    semilla: 'Semilla',
+    guion: 'Guion fijo',
     cifras: 'En números',
     codigo: 'Código',
     verRepo: 'Ver el repositorio en GitHub →',
@@ -67,6 +73,8 @@ const t = {
     anio: 'Year',
     stack: 'Stack',
     demo: 'Interactive demo',
+    semilla: 'Seed',
+    guion: 'Fixed script',
     cifras: 'By the numbers',
     codigo: 'Code',
     verRepo: 'View the repository on GitHub →',
@@ -83,9 +91,22 @@ const t = {
     <nav class="migas" aria-label={t.volver}>
       <a href={`${inicio(lang)}#proyectos`}>{t.volver}</a>
     </nav>
-    <p class="ceja">{p.tipo[lang]}</p>
-    <h1 class="caso-titulo">{p.titulo[lang]}</h1>
-    <p class="caso-resumen">{p.resumen[lang]}</p>
+    <div class="caso-cabecera__rejilla">
+      <div>
+        <p class="ceja">{p.tipo[lang]}</p>
+        <h1 class="caso-titulo">{p.titulo[lang]}</h1>
+        <p class="caso-resumen">{p.resumen[lang]}</p>
+      </div>
+      <figure class="caso-mini" data-caso-mini>
+        <figcaption class="caso-mini__barra">
+          <span>Demo {String(i + 1).padStart(2, '0')}</span>
+          <span>{semilla === null ? t.guion : <>{t.semilla} <strong>{semilla}</strong></>}</span>
+        </figcaption>
+        <div class="caso-mini__lienzo" style={`view-transition-name: mini-${p.id}`}>
+          <Miniatura id={p.id} />
+        </div>
+      </figure>
+    </div>
     <dl class="caso-meta">
       <div>
         <dt>{t.rol}</dt>
@@ -107,6 +128,7 @@ const t = {
   </header>
 
   <section class="contenedor caso-demo" aria-label={t.demo}>
+    <Arranque id={p.id} lang={lang} />
     <AvisoSimulado lang={lang} variante="demo" />
     <Demo lang={lang} />
   </section>
@@ -128,7 +150,7 @@ const t = {
           {
             p.cifras.map((c) => (
               <li>
-                <strong>{c.valor}</strong>
+                <strong data-sube>{c.valor}</strong>
                 <span>{c.etiqueta[lang]}</span>
               </li>
             ))
@@ -175,3 +197,7 @@ const t = {
     }
   </nav>
 </article>
+
+<script>
+  import '../scripts/caso.ts';
+</script>

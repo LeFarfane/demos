@@ -2,7 +2,7 @@
 import type { Idioma } from '../i18n/ui';
 import { stackDe, type Proyecto } from '../data/proyectos';
 import { rutaProyecto } from '../i18n/rutas';
-import Glifo from './Glifo.astro';
+import Miniatura from './Miniatura.astro';
 
 interface Props {
   proyecto: Proyecto;
@@ -15,9 +15,9 @@ const verCaso = lang === 'es' ? 'Ver caso y demo →' : 'Case study & demo →';
 const stack = stackDe(p, lang);
 ---
 
-<article class="tarjeta proyecto-tarjeta">
-  <div class="proyecto-tarjeta__glifo">
-    <Glifo id={p.id} />
+<article class="tarjeta proyecto-tarjeta" data-aparece={(indice - 1) % 2}>
+  <div class="proyecto-tarjeta__glifo" style={`view-transition-name: mini-${p.id}`}>
+    <Miniatura id={p.id} />
   </div>
   <div class="proyecto-tarjeta__cuerpo">
     <p class="ceja">{String(indice).padStart(2, '0')} | {p.tipo[lang]}</p>
@@ -27,7 +27,7 @@ const stack = stackDe(p, lang);
       {
         p.cifras.map((c) => (
           <li>
-            <strong>{c.valor}</strong>
+            <strong data-sube>{c.valor}</strong>
             <span>{c.etiqueta[lang]}</span>
           </li>
         ))

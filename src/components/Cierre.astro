@@ -1,0 +1,110 @@
+---
+/**
+ * Pie de cortina: el mismo cierre de farfanlab.uk, para que los dos sitios
+ * terminen igual. El despliegue por scroll lo hace src/scripts/base.ts; aquí
+ * solo va el contenido, que sin JavaScript se ve completo y quieto.
+ */
+import type { Idioma } from '../i18n/ui';
+import { inicio } from '../i18n/rutas';
+import { perfil } from '../data/perfil';
+
+interface Props {
+  lang: Idioma;
+  alternativo: string;
+}
+
+const { lang, alternativo } = Astro.props;
+const raiz = inicio(lang);
+const t = {
+  es: {
+    lema: ['Tecnología a la medida', 'para tu negocio'],
+    nav: 'Enlaces del pie',
+    secciones: [
+      ['#proyectos', 'Proyectos'],
+      ['#enfoque', 'Flujo de trabajo'],
+      ['#experiencia', 'Trayectoria'],
+    ],
+    contacto: 'Contacto',
+    principal: 'Sitio principal de FarfanLab',
+    idioma: 'English version',
+    simulado: 'Todas las demos usan datos simulados',
+    lugar: 'Querétaro, MX',
+  },
+  en: {
+    lema: ['Technology built to fit', 'your business'],
+    nav: 'Footer links',
+    secciones: [
+      ['#proyectos', 'Projects'],
+      ['#enfoque', 'How we work'],
+      ['#experiencia', 'Track record'],
+    ],
+    contacto: 'Contact',
+    principal: 'FarfanLab main site',
+    idioma: 'Versión en español',
+    simulado: 'Every demo runs on synthetic data',
+    lugar: 'Querétaro, MX',
+  },
+}[lang];
+
+// Los 8 bloques del símbolo (viewBox 64x64). El último es la pieza a la medida.
+// --i es el turno de caída: de abajo hacia arriba.
+const bloques = [
+  [11, 48.5, 0],
+  [11, 33.5, 1],
+  [26, 33.5, 2],
+  [11, 18.5, 3],
+  [11, 3.5, 4],
+  [26, 3.5, 5],
+  [41, 3.5, 6],
+];
+---
+
+<footer class="cierre banda-oscura" data-cierre data-banda-oscura>
+  <div class="contenedor cierre__arriba">
+    <p class="cierre__lema" data-letras>
+      {t.lema[0]} <span class="cierre__lema-fin">{t.lema[1]}</span>
+    </p>
+    <nav class="cierre__nav" aria-label={t.nav}>
+      <ul>
+        {
+          t.secciones.map(([ancla, texto]) => (
+            <li>
+              <a href={`${raiz}${ancla}`}>{texto}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul>
+        <li><a href={`${raiz}#contacto`}>{t.contacto}</a></li>
+        <li>
+          <a href={perfil.sitio} aria-label={t.principal}>farfanlab.uk <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <a href={perfil.github} rel="me">GitHub <span aria-hidden="true">↗</span></a>
+        </li>
+      </ul>
+      <ul>
+        <li><a class="cierre__correo" href={`mailto:${perfil.correo}`}>{perfil.correo}</a></li>
+        <li><a href={alternativo} hreflang={lang === 'es' ? 'en' : 'es'}>{t.idioma}</a></li>
+        <li class="cierre__nota">{t.simulado}</li>
+      </ul>
+    </nav>
+  </div>
+  <div class="contenedor">
+    <div class="cierre__caja">
+      <div class="cierre__simbolo">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          {bloques.map(([x, y, i]) => <rect class="cierre__bloque" style={`--i:${i}`} x={x} y={y} width="12" height="12" rx="2.5" />)}
+          <rect class="cierre__bloque cierre__bloque--pieza" x="41" y="48.5" width="12" height="12" rx="2.5"></rect>
+        </svg>
+      </div>
+      <div class="cierre__derecha">
+        <p class="cierre__nombre" data-letras>Farfan<span class="cierre__lab">Lab</span></p>
+        <p class="cierre__fila">
+          <span>© 2026 {perfil.marca} | <strong>Demos</strong></span>
+          <span>{t.lugar}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
