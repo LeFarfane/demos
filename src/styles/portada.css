@@ -1,7 +1,7 @@
 /* =====================================================================
-   Portada: el banco de pruebas. Una banda oscura con el fondo de rayitas,
-   el tablero que se arma con ellas, las lecturas al pie y la franja de
-   estado. El dibujo vivo es de src/scripts/portada.ts; aquí va la maqueta:
+   Portada: el banco de pruebas. Una banda oscura con las rayitas girando
+   en anillos, el tablero que se arma en su eje, las lecturas al pie y la
+   franja de estado. El dibujo vivo es de src/scripts/portada.ts; aquí va la maqueta:
    dónde cae cada panel (el lienzo los mide y dibuja dentro) y cómo se ve
    todo quieto, sin JavaScript.
    ===================================================================== */
@@ -98,9 +98,11 @@
 }
 
 /* ---------------------------------------------------------------------
-   El tablero. Es un marco: la barra, los rótulos y la nota tapan el fondo;
-   los paneles son ventanas por donde se ven pasar las rayitas, que ahí se
-   encienden con la forma de cada gráfica.
+   El tablero. Es un marco sobre una lámina apenas opaca: detrás se ven
+   pasar, atenuados, los anillos que giran, y en los paneles las rayitas se
+   encienden con la forma de cada gráfica. La lámina la pinta el lienzo
+   (portada.ts), debajo de las gráficas; sin JavaScript no hay nada detrás
+   y la barra, los rótulos y la nota llevan el fondo de la banda.
    --------------------------------------------------------------------- */
 .banco {
   display: grid;
@@ -231,6 +233,13 @@ html:not(.con-js) .banco__boton {
   .banco__nota-sonda {
     display: none;
   }
+}
+
+/* Con el lienzo vivo, el fondo del tablero es la lámina: las franjas no la tapan. */
+.portada--viva .banco__barra,
+.portada--viva .banco__rotulo,
+.portada--viva .banco__nota {
+  background: transparent;
 }
 
 /* El tablero quieto, para quien entra sin JavaScript. */

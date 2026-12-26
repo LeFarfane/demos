@@ -68,9 +68,9 @@ cifras de las demás.
 | Texto largo de cada caso | `src/casos/es/*.md` y `src/casos/en/*.md` |
 | Textos de la página de inicio | `src/components/Inicio.astro` |
 | Portada: textos, tablero y franja de estado | `src/components/Portada.astro`, `src/components/FranjaEstado.astro` |
-| Dibujo de la portada (rayas, sonda, semilla) | `src/scripts/portada.ts` y `src/lib/tablero.ts` |
+| Dibujo de la portada (anillos que giran, sonda, clic sostenido, semilla) | `src/scripts/portada.ts` y `src/lib/tablero.ts` |
 | Miniatura de cada tarjeta | `src/lib/miniaturas.ts` (geometría) y `src/styles/piezas.css` (animación) |
-| Figuras de cubos del flujo de trabajo | `src/components/FiguraCubos.astro` |
+| Figuras de cubos del flujo de trabajo (y el reparto de tiempos de su caída) | `src/components/FiguraCubos.astro`, `src/styles/enfoque.css` |
 | Línea de «Banco de pruebas» de cada caso | `src/lib/arranque.ts` |
 | Colores, tipografía, espaciado | `src/styles/global.css` (tokens al inicio) |
 | Demos | `src/components/demos/` |
@@ -121,6 +121,13 @@ agregar algo:
    de `src/data/demo/*.json`. Nada es decorativo ni imita datos de un cliente.
 3. **Sin dependencias.** Lienzo, SVG, CSS y las transiciones de vista del
    navegador; donde el navegador no las tiene, la página cambia sin animación.
+
+Dos piezas tienen su propia lógica. En la portada, alrededor del tablero giran
+anillos de rayas; la sonda (el cursor) convierte en valores las que toca, y
+mantener presionado extiende la medición a todo el giro hasta soltar (en
+pantalla táctil, un toque manda un solo pulso). En el flujo de trabajo, cada
+cubo cae entero: la opacidad va en sus caras y nunca en el cubo, porque ahí lo
+aplanaría y se vería caer como una hoja.
 
 ## Publicar
 

@@ -1,34 +1,50 @@
 /**
- * Fondo de la portada: el tablero que se arma.
+ * Fondo de la portada: el banco de pruebas, en el eje de un remolino de datos.
  *
- * Son las mismas rayitas de «datos» de farfanlab.uk, que fluyen despacio de
- * izquierda a derecha. Allá, donde pasan por la F se encienden; aquí se
- * encienden donde pasan por un tablero: una venta diaria, unas barras por
- * categoría y un calendario de noches. Las tres figuras se arman al cargar y
- * la pieza a la medida (la última barra, en verde claro) llega al final.
+ * Las rayitas de «datos» de farfanlab.uk aquí no corren en renglones: giran en
+ * anillos alrededor del tablero, despacio, cada anillo a su paso. En el centro
+ * está el tablero de prueba, sobre una lámina apenas opaca que deja ver los
+ * anillos pasar por detrás. Dentro de sus tres paneles las rayitas sí corren
+ * derechas y se encienden con la forma de cada gráfica: una venta diaria,
+ * unas barras por categoría y un calendario de noches. Las tres figuras se
+ * arman al cargar y la pieza a la medida (la última barra, en verde claro)
+ * llega al final.
  *
  * La sonda: allá el cursor ordena las rayitas; aquí las mide. Dentro de su
- * círculo cada rayita enseña el valor que lleva, y una lectura al lado dice
+ * círculo cada raya se vuelve el valor que lleva, y una lectura al lado dice
  * qué hay justo debajo: el día y su venta, la categoría, la noche.
+ *
+ * El clic sostenido: mientras se mantiene presionado, la medición se extiende
+ * desde el cursor hasta que todo el remolino son datos, y los anillos giran
+ * más aprisa. Al soltar, los datos vuelven a ser rayas. Un clic corto, o un
+ * toque en celular, manda una sola onda.
  *
  * La semilla: todo sale de un generador con semilla (el mismo mulberry32 de
  * scripts/generar-datos.mjs). El botón pide otra: las figuras se desarman y
  * se vuelven a armar con otros números. Nada de esto son datos de clientes.
  *
  * Las figuras no tienen posición propia: se dibujan dentro de los
- * [data-panel] que acomoda el CSS, así que el mismo código sirve en
- * escritorio y en celular. En celular no hay sonda. Con movimiento reducido
- * se dibuja un solo cuadro, armado y quieto. Sin dependencias externas.
+ * [data-panel] que acomoda el CSS, y los anillos toman como eje el centro del
+ * tablero, así que el mismo código sirve en escritorio y en celular. En
+ * celular no hay sonda. Con movimiento reducido se dibuja un solo cuadro,
+ * armado y quieto. Sin dependencias externas.
  */
 import { crearAzar, frenar, limitar, mezcla, tramo } from '../lib/azar';
 import { sinMovimiento } from '../lib/pantalla';
 import { COLUMNAS_NOCHES, FILAS_NOCHES, SEMILLA_INICIAL, generarTablero, resumenTablero, type Noche } from '../lib/tablero';
 
-const PASO = 5; // separación entre renglones
+const PASO = 5; // separación entre renglones, dentro de los paneles
 const GROSOR = 2; // grosor de cada raya
-const RADIO = 86; // radio de la sonda
-const BORDE = 20; // zona de paso en el borde de la sonda
+const RADIO = 64.5; // radio de la sonda
+const BORDE = 15; // zona de paso en el borde de la sonda
 const CADA = 3; // dentro de la sonda, uno de cada tres renglones enseña sus valores
+
+const SEMILLA_ANILLOS = 90210; // los anillos son los mismos en cada visita
+const SURTIDO = 96; // cuántos valores distintos llevan las rayas de los anillos
+const LETRAS = [9, 10.5, 12]; // letra de los valores: crece hacia afuera, como en un túnel
+const NIVELES = 32; // pasos de transparencia de las rayas de los anillos
+const FONDO_TABLERO = 'rgba(18, 18, 17, 0.56)'; // la lámina del tablero: apenas opaca
+const LETRA = '10px "Space Mono", ui-monospace, monospace'; // lecturas y valores de los paneles
 
 // Los verdes van del de marca al más claro; el último es la pieza a la medida.
 const VERDES = ['#1d9e75', '#34ad85', '#5dcaa5', '#86d9bd'];
@@ -43,6 +59,16 @@ type Renglon = { k: number; y: number; vel: number; vuelta: number; rayas: Raya[
 type Tramo = { a: number; b: number; pieza: boolean };
 type Caja = { x: number; y: number; w: number; h: number };
 
+/** Un lugar de un anillo: una raya que, medida, enseña su valor. */
+type Lugar = { largo: number; brillo: number; valor: number };
+/** Un anillo: su radio, cuántos lugares tiene, lo que mide cada uno y a qué paso gira. */
+type Anillo = { r: number; n: number; arco: number; hueco: number; giro: number; fase: number; letra: number; lugares: (Lugar | null)[] };
+/** Un valor ya dibujado aparte, listo para estamparse girado sobre su anillo. */
+type Estampa = { lienzo: HTMLCanvasElement; w: number; h: number };
+/** Un valor de un anillo que toca dibujar en este cuadro. */
+type Suelto = { x: number; y: number; cos: number; sen: number; valor: number; letra: number; a: number };
+type ValorDeRenglon = { x: number; y: number; texto: string; a: number; encendido: boolean };
+
 type Textos = {
   categorias: string[];
   dia: string;
@@ -50,6 +76,8 @@ type Textos = {
   estados: Record<Noche, string>;
   zonas: { linea: string; barras: string; noches: string; flujo: string };
   registros: string;
+  pulsa: string;
+  suelta: string;
   idioma: string;
 };
 
@@ -78,20 +106,35 @@ function iniciar(seccion: HTMLElement) {
   let datos = generarTablero(SEMILLA_INICIAL);
   let cajas: Record<'linea' | 'barras' | 'noches', Caja> | null = null;
   let cajaTablero: Caja = { x: 0, y: 0, w: 0, h: 0 };
+  let esquina = 14; // radio de las esquinas del tablero
+
+  // Los anillos giran alrededor del centro del tablero.
+  let anillos: Anillo[] = [];
+  let centro = { x: -1, y: -1 };
+  let lejos = 0; // del centro a la esquina más lejana de la portada
+  let surtido: string[] = [];
+  const estampas = new Map<number, Estampa>();
+  const pistas = document.createElement('canvas'); // las órbitas punteadas, pintadas una sola vez
 
   // El armado va de 0 (nada) a 1 (todo en su lugar). Al pedir otra semilla baja y vuelve a subir.
   let armado = quieto ? 1 : 0;
   let metaArmado = 1;
   let velArmado = 1 / 2400; // por milisegundo
   let pendienteSemilla: number | null = null;
+  // Los anillos aparecen una sola vez, del centro hacia afuera.
+  let entrada = quieto ? 1 : 0;
 
   // La sonda sigue al cursor con un poco de retraso y se enciende y apaga con suavidad.
   const sonda = { x: 0, y: 0, mx: 0, my: 0, fuerza: 0, meta: 0 };
+  // La onda del clic: crece mientras se mantiene presionado y se recoge al soltar.
+  const onda = { x: 0, y: 0, radio: 0, tope: 0, sostenida: false, hasta: 0, sigue: false };
+  let impulso = 0; // 0 a 1: cuánto más aprisa giran los anillos mientras dura la onda
 
   let visible = true;
   let cuadro = 0;
   let antes = 0;
   let reloj = 0;
+  let giro = 0; // el reloj de los anillos: corre más aprisa con el impulso
 
   /* --------------------------------------------------------------- medidas */
 
@@ -107,20 +150,32 @@ function iniciar(seccion: HTMLElement) {
     const h = Math.round(base.height);
     cajas = { linea: cajaDe(paneles.linea, base), barras: cajaDe(paneles.barras, base), noches: cajaDe(paneles.noches, base) };
     cajaTablero = cajaDe(tablero, base);
+    if (tablero) esquina = parseFloat(getComputedStyle(tablero).borderTopLeftRadius) || 14;
+    const hayTablero = cajaTablero.w > 10;
+    const cx = hayTablero ? cajaTablero.x + cajaTablero.w / 2 : w * 0.72;
+    const cy = hayTablero ? cajaTablero.y + cajaTablero.h / 2 : h * 0.45;
     // En celular la barra del navegador se esconde al deslizar y avisa de un cambio de tamaño
     // aunque la portada mida lo mismo: ahí no se vuelve a empezar.
-    if (!forzar && w === ancho && h === alto) return;
-    ancho = w;
-    alto = h;
-    escala = Math.min(2, window.devicePixelRatio || 1);
-    for (const c of [lienzo!, capa!]) {
-      c.width = Math.round(w * escala);
-      c.height = Math.round(h * escala);
+    const cambio = forzar || w !== ancho || h !== alto;
+    const movido = Math.abs(cx - centro.x) > 1 || Math.abs(cy - centro.y) > 1;
+    if (!cambio && !movido) return;
+    centro = { x: cx, y: cy };
+    if (cambio) {
+      ancho = w;
+      alto = h;
+      const nueva = Math.min(2, window.devicePixelRatio || 1);
+      if (nueva !== escala) estampas.clear();
+      escala = nueva;
+      for (const c of [lienzo!, capa!]) {
+        c.width = Math.round(w * escala);
+        c.height = Math.round(h * escala);
+      }
+      sembrarRenglones();
     }
-    sembrarRenglones();
+    sembrarAnillos();
   }
 
-  /** Los renglones de rayitas: cada uno a su paso y con rayas de largos distintos. */
+  /** Los renglones de rayitas de los paneles: cada uno a su paso y con rayas de largos distintos. */
   function sembrarRenglones() {
     const az = crearAzar(datos.semilla * 7 + 13);
     const angosto = ancho < 700;
@@ -138,6 +193,105 @@ function iniciar(seccion: HTMLElement) {
       // La vuelta completa mide lo que la fila: una raya que sale por un lado entra por el otro.
       renglones.push({ k, y, vel: az.entre(5, 15), vuelta: x, rayas });
     }
+  }
+
+  /**
+   * Los anillos: del eje hacia afuera, cada vez más separados y con rayas y letra más grandes,
+   * como se ve un túnel. Cada anillo se reparte en lugares del largo de un valor; unos quedan
+   * vacíos. Salen de una semilla fija: al volver a medir la portada quedan igual.
+   */
+  function sembrarAnillos() {
+    const az = crearAzar(SEMILLA_ANILLOS);
+    const { x: cx, y: cy } = centro;
+    lejos = Math.max(Math.hypot(cx, cy), Math.hypot(ancho - cx, cy), Math.hypot(cx, alto - cy), Math.hypot(ancho - cx, alto - cy));
+    anillos = [];
+    let r = 26;
+    while (r < lejos + 12) {
+      const letra = r < 150 ? 0 : r < 420 ? 1 : 2;
+      const n = Math.max(5, Math.floor((2 * Math.PI * r) / (LETRAS[letra] * 5.4)));
+      const lugares: (Lugar | null)[] = [];
+      for (let i = 0; i < n; i++) {
+        const vacio = az.r() < 0.1;
+        const lugar = { largo: az.entre(0.3, 0.86), brillo: az.r(), valor: az.entero(0, SURTIDO - 1) };
+        lugares.push(vacio ? null : lugar);
+      }
+      const hueco = 5.5 + LETRAS[letra] * 0.9;
+      // Todos giran hacia el mismo lado; los de adentro dan la vuelta más pronto.
+      anillos.push({ r, n, arco: (2 * Math.PI * r) / n, hueco, giro: 0.012 + az.entre(7, 15) / r, fase: az.entre(0, Math.PI * 2), letra, lugares });
+      r += hueco;
+    }
+    pintarPistas();
+  }
+
+  /** Las órbitas: un círculo de puntos entre anillo y anillo, más leve del lado del texto. */
+  function pintarPistas() {
+    pistas.width = lienzo!.width;
+    pistas.height = lienzo!.height;
+    const g = pistas.getContext('2d');
+    if (!g) return;
+    g.setTransform(escala, 0, 0, escala, 0, 0);
+    g.strokeStyle = `rgb(${TENUE})`;
+    g.lineWidth = 1.3;
+    g.lineCap = 'round';
+    g.setLineDash([0.1, 7]);
+    g.globalAlpha = 0.2;
+    for (const an of anillos) {
+      g.beginPath();
+      g.arc(centro.x, centro.y, an.r + an.hueco / 2, 0, Math.PI * 2);
+      g.stroke();
+    }
+    if (ancho >= 700) {
+      const hasta = ancho * 0.62;
+      const velo = g.createLinearGradient(0, 0, hasta, 0);
+      velo.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+      velo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.globalCompositeOperation = 'destination-out';
+      g.globalAlpha = 1;
+      g.fillStyle = velo;
+      g.fillRect(0, 0, hasta, alto);
+      g.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  /** Los valores que llevan las rayas de los anillos: salen de la semilla del tablero. */
+  function surtir() {
+    const az = crearAzar(datos.semilla * 3 + 5);
+    surtido = [];
+    for (let i = 0; i < SURTIDO; i++) {
+      const h = az.r();
+      const tipo = i % 5;
+      if (tipo === 0) surtido.push(`${String(8 + Math.floor(h * 12)).padStart(2, '0')}:${String(Math.floor(h * 977) % 60).padStart(2, '0')}`);
+      else if (tipo === 1) surtido.push(`$${(18 + h * 640).toFixed(2)}`);
+      else if (tipo === 2) surtido.push(`×${1 + Math.floor(h * 6)}`);
+      else if (tipo === 3) surtido.push(`T-${1000 + Math.floor(h * 8999)}`);
+      else surtido.push((h * 0.2).toFixed(3));
+    }
+    estampas.clear();
+  }
+
+  /** El valor ya dibujado en un lienzo chico: girarlo y estamparlo cuesta menos que escribirlo. */
+  function estampa(indice: number, letra: number): Estampa {
+    const clave = indice * LETRAS.length + letra;
+    let e = estampas.get(clave);
+    if (e) return e;
+    const tipo = `${LETRAS[letra]}px "Space Mono", ui-monospace, monospace`;
+    const texto = surtido[indice] ?? '';
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d')!;
+    g.font = tipo;
+    const w = Math.ceil(g.measureText(texto).width) + 4;
+    const h = Math.ceil(LETRAS[letra] * 1.5);
+    c.width = Math.ceil(w * escala);
+    c.height = Math.ceil(h * escala);
+    g.setTransform(escala, 0, 0, escala, 0, 0);
+    g.font = tipo;
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    g.fillStyle = `rgb(${TENUE})`;
+    g.fillText(texto, w / 2, h / 2 + 0.5);
+    e = { lienzo: c, w, h };
+    estampas.set(clave, e);
+    return e;
   }
 
   /* --------------------------------------------------------------- figuras */
@@ -288,8 +442,9 @@ function iniciar(seccion: HTMLElement) {
   }
 
   /**
-   * El valor que lleva una rayita. Cada una es un registro, y qué registro es depende de por
-   * dónde va pasando: un ticket del día, una venta de la categoría, un paso del respaldo.
+   * El valor que lleva una rayita de un panel. Cada una es un registro, y qué registro es
+   * depende de por dónde va pasando: un ticket del día, una venta de la categoría, un paso
+   * del respaldo.
    */
   function valorDe(zona: Zona, x: number, y: number, k: number, id: number): string {
     const h = mezcla(k * 131 + datos.semilla, id);
@@ -299,12 +454,7 @@ function iniciar(seccion: HTMLElement) {
       const n = datos.noches[nocheEn(x, y)];
       return n.estado === 'fallo' ? '--:--' : minutos(0.4 + h * (n.estado === 'tarde' ? 5.5 : 2.6));
     }
-    const tipo = Math.floor(mezcla(id + 7, k) * 5);
-    if (tipo === 0) return `${String(8 + Math.floor(h * 12)).padStart(2, '0')}:${String(Math.floor(h * 977) % 60).padStart(2, '0')}`;
-    if (tipo === 1) return `$${(18 + h * 640).toFixed(2)}`;
-    if (tipo === 2) return `×${1 + Math.floor(h * 6)}`;
-    if (tipo === 3) return `T-${1000 + Math.floor(h * 8999)}`;
-    return (h * 0.2).toFixed(3);
+    return surtido[Math.floor(h * SURTIDO)] ?? '';
   }
 
   /** La lectura de la sonda: qué hay justo debajo del cursor. */
@@ -324,7 +474,7 @@ function iniciar(seccion: HTMLElement) {
       const detalle = n.estado === 'fallo' ? textos.estados.fallo : `${textos.estados[n.estado]} ${minutos(n.minutos)}`;
       return [textos.zonas.noches, `${textos.noche} ${String(i + 1).padStart(2, '0')} | ${detalle}`];
     }
-    return [textos.zonas.flujo, `${cuenta} ${textos.registros}`];
+    return [textos.zonas.flujo, `${formato.format(cuenta)} ${textos.registros}`];
   }
 
   function escribirLecturas() {
@@ -338,6 +488,26 @@ function iniciar(seccion: HTMLElement) {
     if (vNoches) vNoches.textContent = `${bien}/${datos.noches.length}`;
   }
 
+  /* --------------------------------------------------------------- medición */
+
+  /** Cuánto mide la sonda en (x, y): 1 en su centro, 0 fuera de su círculo. */
+  function bajoSonda(x: number, y: number) {
+    if (sonda.fuerza <= 0.02) return 0;
+    const d = Math.hypot(x - sonda.x, y - sonda.y);
+    return d < RADIO ? sonda.fuerza * limitar((RADIO - d) / BORDE) : 0;
+  }
+
+  /**
+   * Cuánto ha llegado la onda a (x, y). El frente no es un círculo liso: cada raya lo siente
+   * un poco antes o un poco después (según `h`, su propio azar), así que avanza deshilachado.
+   */
+  function bajoOnda(x: number, y: number, h: number) {
+    if (onda.radio <= 0.5) return 0;
+    const frente = onda.radio * (0.72 + 0.56 * h);
+    const d = Math.hypot(x - onda.x, y - onda.y);
+    return d < frente ? limitar((frente - d) / 36) : 0;
+  }
+
   /* ----------------------------------------------------------------- dibujo */
 
   // Grupos de rayas del mismo color y transparencia: se trazan de un jalón.
@@ -348,6 +518,15 @@ function iniciar(seccion: HTMLElement) {
     g.push(x1, x2, y);
   };
   const nivel = (a: number) => Math.round(limitar(a) * 12) / 12;
+  // Las rayas de los anillos, por nivel de transparencia: x1, y1, x2, y2 (rectas) o r, a0, a1 (arcos).
+  const rectas = new Map<number, number[]>();
+  const arcos = new Map<number, number[]>();
+  const apilar = (mapa: Map<number, number[]>, a: number) => {
+    const n = Math.round(limitar(a) * NIVELES);
+    let g = mapa.get(n);
+    if (!g) mapa.set(n, (g = []));
+    return g;
+  };
 
   function dibujar() {
     ctx!.setTransform(escala, 0, 0, escala, 0, 0);
@@ -355,39 +534,159 @@ function iniciar(seccion: HTMLElement) {
     mira!.setTransform(escala, 0, 0, escala, 0, 0);
     mira!.clearRect(0, 0, ancho, alto);
     if (!cajas) return;
-    grupos.clear();
 
-    const luces = encendidos();
-    const angosto = ancho < 700;
     const conSonda = sonda.fuerza > 0.02;
-    const centroX = cajaTablero.x + cajaTablero.w / 2;
-    const centroY = cajaTablero.y + cajaTablero.h / 2;
-    const alcance = Math.max(cajaTablero.w, cajaTablero.h) * 0.95;
-    const valores: { x: number; y: number; texto: string; a: number; encendido: boolean }[] = [];
-    let enSonda = 0;
+    let medidos = dibujarAnillos();
+    fondoTablero();
+    medidos += dibujarPaneles();
+    trazarLinea();
+    marcarCaida();
+    if (conSonda) dibujarSonda(medidos);
+  }
+
+  /** Los anillos que giran y, donde alcanzan la sonda o la onda, sus valores. Regresa cuántos se midieron. */
+  function dibujarAnillos() {
+    rectas.clear();
+    arcos.clear();
+    const sueltos: Suelto[] = [];
+    const { x: cx, y: cy } = centro;
+    const angosto = ancho < 700;
+    const alcance = Math.max(cajaTablero.w, cajaTablero.h) * 0.95 || 1;
+    const abre = frenar(entrada) * (lejos + 220);
+    let medidos = 0;
+
+    for (const an of anillos) {
+      // Al cargar, los anillos aparecen del eje hacia afuera.
+      const entra = limitar((abre - an.r) / 220);
+      if (entra <= 0) break;
+      const paso = (Math.PI * 2) / an.n;
+      const ang0 = an.fase + giro * an.giro;
+      let cos = Math.cos(ang0);
+      let sen = Math.sin(ang0);
+      const cosPaso = Math.cos(paso);
+      const senPaso = Math.sin(paso);
+
+      for (let i = 0; i < an.n; i++) {
+        if (i > 0) {
+          const c = cos * cosPaso - sen * senPaso;
+          sen = sen * cosPaso + cos * senPaso;
+          cos = c;
+        }
+        const lugar = an.lugares[i];
+        if (!lugar) continue;
+        const x = cx + cos * an.r;
+        const y = cy + sen * an.r;
+        if (x < -40 || x > ancho + 40 || y < -40 || y > alto + 40) continue;
+
+        // Detrás del tablero las rayas pasan sin medirse: ahí lo que se lee son las gráficas.
+        const orden = dentroDe(cajaTablero, x, y) ? 0 : Math.max(bajoSonda(x, y), bajoOnda(x, y, lugar.brillo));
+        if (orden > 0.02) medidos++;
+
+        // Tenue, más leve hacia la izquierda (donde va el texto) y un poco más viva cerca del
+        // tablero, como un halo.
+        const cerca = 1 - limitar(Math.hypot(x - cx, (y - cy) * 1.15) / alcance);
+        const lado = angosto ? 0.62 : 0.3 + 0.7 * limitar(x / (ancho * 0.62));
+        const a = (0.09 + lugar.brillo * 0.13 + cerca * 0.12) * lado * entra;
+
+        if (orden < 0.98) {
+          const media = (lugar.largo * an.arco) / 2;
+          if (an.r > 150) {
+            // En un anillo grande una raya es casi recta: va por la tangente.
+            apilar(rectas, a * (1 - orden * 0.95)).push(x + sen * media, y - cos * media, x - sen * media, y + cos * media);
+          } else {
+            const ang = ang0 + i * paso;
+            const abertura = media / an.r;
+            apilar(arcos, a * (1 - orden * 0.95)).push(an.r, ang - abertura, ang + abertura);
+          }
+        }
+        // Los valores también se apagan del lado del texto: el título se tiene que seguir leyendo.
+        const ve = orden * (0.12 + 0.8 * lado) * entra;
+        if (ve > 0.06) sueltos.push({ x, y, cos, sen, valor: lugar.valor, letra: an.letra, a: ve });
+      }
+    }
+
+    // Las órbitas punteadas, debajo de todo.
+    if (pistas.width > 0) {
+      ctx!.globalAlpha = frenar(entrada);
+      ctx!.drawImage(pistas, 0, 0, ancho, alto);
+    }
+
+    ctx!.lineWidth = GROSOR;
+    ctx!.lineCap = 'butt';
+    ctx!.strokeStyle = `rgb(${TENUE})`;
+    for (const [n, puntos] of rectas) {
+      if (n <= 0) continue;
+      ctx!.globalAlpha = n / NIVELES;
+      ctx!.beginPath();
+      for (let i = 0; i < puntos.length; i += 4) {
+        ctx!.moveTo(puntos[i], puntos[i + 1]);
+        ctx!.lineTo(puntos[i + 2], puntos[i + 3]);
+      }
+      ctx!.stroke();
+    }
+    for (const [n, puntos] of arcos) {
+      if (n <= 0) continue;
+      ctx!.globalAlpha = n / NIVELES;
+      ctx!.beginPath();
+      for (let i = 0; i < puntos.length; i += 3) {
+        const r = puntos[i];
+        ctx!.moveTo(cx + Math.cos(puntos[i + 1]) * r, cy + Math.sin(puntos[i + 1]) * r);
+        ctx!.arc(cx, cy, r, puntos[i + 1], puntos[i + 2]);
+      }
+      ctx!.stroke();
+    }
+
+    // Los valores van sobre su anillo, girados con él: con el pie de la letra hacia afuera.
+    for (const s of sueltos) {
+      const e = estampa(s.valor, s.letra);
+      ctx!.setTransform(s.sen * escala, -s.cos * escala, s.cos * escala, s.sen * escala, s.x * escala, s.y * escala);
+      ctx!.globalAlpha = s.a;
+      ctx!.drawImage(e.lienzo, -e.w / 2, -e.h / 2, e.w, e.h);
+    }
+    ctx!.setTransform(escala, 0, 0, escala, 0, 0);
+    ctx!.globalAlpha = 1;
+    return medidos;
+  }
+
+  /** La lámina del tablero: apenas opaca, para que las gráficas se lean y el giro se siga viendo detrás. */
+  function fondoTablero() {
+    const c = cajaTablero;
+    if (c.w < 10) return;
+    ctx!.fillStyle = FONDO_TABLERO;
+    ctx!.beginPath();
+    ctx!.roundRect(c.x, c.y, c.w, c.h, esquina);
+    ctx!.fill();
+  }
+
+  /** Las tres gráficas: renglones de rayitas que se encienden con su forma. Regresa cuántas rayas se midieron. */
+  function dibujarPaneles() {
+    grupos.clear();
+    const luces = encendidos();
+    const conSonda = sonda.fuerza > 0.02;
+    const valores: ValorDeRenglon[] = [];
+    let medidos = 0;
 
     for (const fila of renglones) {
       const tramos = luces.get(fila.k);
+      if (!tramos) continue;
       const dy = fila.y - sonda.y;
       const filaEnSonda = conSonda && Math.abs(dy) < RADIO;
 
       // La figura misma: cada renglón encendido lleva una línea de base, tenue y continua, y las
-      // rayitas que pasan por encima la hacen brillar. Dentro de la sonda la base se apaga para
-      // que se lean los valores.
-      if (tramos) {
-        const cuerda = filaEnSonda ? Math.sqrt(RADIO * RADIO - dy * dy) : 0;
-        for (const t of tramos) {
-          const color = t.pieza ? PIEZA : VERDES[0];
-          const fondo = t.pieza ? 0.34 : 0.42;
-          if (cuerda > 0 && t.b > sonda.x - cuerda && t.a < sonda.x + cuerda) {
-            const a = Math.max(t.a, sonda.x - cuerda);
-            const b = Math.min(t.b, sonda.x + cuerda);
-            if (a - t.a > 0.5) juntar(`${color}|${nivel(fondo)}`, t.a, a, fila.y);
-            juntar(`${color}|${nivel(fondo * (1 - 0.85 * sonda.fuerza))}`, a, b, fila.y);
-            if (t.b - b > 0.5) juntar(`${color}|${nivel(fondo)}`, b, t.b, fila.y);
-          } else {
-            juntar(`${color}|${nivel(fondo)}`, t.a, t.b, fila.y);
-          }
+      // rayitas que pasan por encima la hacen brillar. Donde miden la sonda o la onda, la base se
+      // apaga para que se lean los valores.
+      const cuerda = filaEnSonda ? Math.sqrt(RADIO * RADIO - dy * dy) : 0;
+      for (const t of tramos) {
+        const color = t.pieza ? PIEZA : VERDES[0];
+        const fondo = (t.pieza ? 0.34 : 0.42) * (1 - 0.82 * bajoOnda((t.a + t.b) / 2, fila.y, 0.5));
+        if (cuerda > 0 && t.b > sonda.x - cuerda && t.a < sonda.x + cuerda) {
+          const a = Math.max(t.a, sonda.x - cuerda);
+          const b = Math.min(t.b, sonda.x + cuerda);
+          if (a - t.a > 0.5) juntar(`${color}|${nivel(fondo)}`, t.a, a, fila.y);
+          juntar(`${color}|${nivel(fondo * (1 - 0.85 * sonda.fuerza))}`, a, b, fila.y);
+          if (t.b - b > 0.5) juntar(`${color}|${nivel(fondo)}`, b, t.b, fila.y);
+        } else {
+          juntar(`${color}|${nivel(fondo)}`, t.a, t.b, fila.y);
         }
       }
       const filaDeValores = fila.k % CADA === 0;
@@ -400,45 +699,37 @@ function iniciar(seccion: HTMLElement) {
         if (x2 < 0 || x1 > ancho) continue;
         const cx = (x1 + x2) / 2;
 
-        // Dentro de la sonda la raya se desvanece y, en su lugar, se lee su valor.
-        let orden = 0;
-        if (filaEnSonda) {
-          const d = Math.hypot(cx - sonda.x, dy);
-          if (d < RADIO) {
-            orden = sonda.fuerza * limitar((RADIO - d) / BORDE);
-            enSonda++;
+        // Solo cuentan las rayas que pasan por una figura: las demás van en los anillos.
+        let encendida = false;
+        for (const t of tramos) {
+          if (Math.min(x2, t.b) - Math.max(x1, t.a) >= 0.5) {
+            encendida = true;
+            break;
           }
         }
+        if (!encendida) continue;
+
+        // Donde se mide, la raya se desvanece y, en su lugar, se lee su valor.
+        const orden = Math.max(filaEnSonda ? bajoSonda(cx, fila.y) : 0, bajoOnda(cx, fila.y, raya.brillo));
+        if (orden > 0.02) medidos++;
         const queda = 1 - orden * 0.92;
 
-        let encendida = false;
-        if (tramos) {
-          let resto = x1;
-          for (const t of tramos) {
-            const a = Math.max(x1, t.a);
-            const b = Math.min(x2, t.b);
-            if (b - a < 0.5) continue;
-            encendida = true;
-            const color = t.pieza ? '#ffffff' : VERDES[1 + Math.min(2, Math.floor(raya.brillo * 3))];
-            juntar(`${color}|${nivel((0.7 + raya.brillo * 0.3) * queda)}`, a, b, fila.y);
-            // Lo que queda de la raya a la izquierda del bloque sigue tenue.
-            if (a - resto > 1) juntar(`t|${nivel(0.1 * queda)}`, resto, a, fila.y);
-            resto = Math.max(resto, b);
-          }
-          if (encendida && x2 - resto > 1) juntar(`t|${nivel(0.1 * queda)}`, resto, x2, fila.y);
+        let resto = x1;
+        for (const t of tramos) {
+          const a = Math.max(x1, t.a);
+          const b = Math.min(x2, t.b);
+          if (b - a < 0.5) continue;
+          const color = t.pieza ? '#ffffff' : VERDES[1 + Math.min(2, Math.floor(raya.brillo * 3))];
+          juntar(`${color}|${nivel((0.7 + raya.brillo * 0.3) * queda)}`, a, b, fila.y);
+          // Lo que queda de la raya a la izquierda del bloque sigue tenue.
+          if (a - resto > 1) juntar(`t|${nivel(0.1 * queda)}`, resto, a, fila.y);
+          resto = Math.max(resto, b);
         }
-        if (!encendida) {
-          // Raya fuera del tablero: tenue, más leve hacia la izquierda (donde va el texto) y un
-          // poco más viva cerca del tablero, como un halo.
-          const cerca = 1 - limitar(Math.hypot(cx - centroX, (fila.y - centroY) * 1.15) / alcance);
-          const lado = angosto ? 0.75 : 0.34 + 0.66 * limitar(cx / (ancho * 0.62));
-          const a = (0.055 + raya.brillo * 0.075 + cerca * 0.1) * lado;
-          juntar(`t|${nivel(a * queda)}`, x1, x2, fila.y);
-        }
+        if (x2 - resto > 1) juntar(`t|${nivel(0.1 * queda)}`, resto, x2, fila.y);
 
         if (orden > 0.05 && filaDeValores) {
           const zona = zonaEn(cx, fila.y);
-          valores.push({ x: cx, y: fila.y, texto: valorDe(zona, cx, fila.y, fila.k, raya.id), a: orden, encendido: encendida });
+          valores.push({ x: cx, y: fila.y, texto: valorDe(zona, cx, fila.y, fila.k, raya.id), a: orden, encendido: true });
         }
       }
     }
@@ -459,9 +750,26 @@ function iniciar(seccion: HTMLElement) {
     }
     ctx!.globalAlpha = 1;
 
-    trazarLinea();
-    marcarCaida();
-    if (conSonda) dibujarSonda(valores, enSonda);
+    // Los valores de los paneles van derechos, renglón por renglón y sin encimarse.
+    ctx!.font = LETRA;
+    ctx!.textBaseline = 'middle';
+    ctx!.textAlign = 'center';
+    let filaY = -1;
+    let ocupado = -Infinity;
+    for (const v of valores) {
+      if (v.y !== filaY) {
+        filaY = v.y;
+        ocupado = -Infinity;
+      }
+      const mitad = ctx!.measureText(v.texto).width / 2;
+      if (v.x - mitad < ocupado + 7) continue;
+      ocupado = v.x + mitad;
+      ctx!.globalAlpha = v.a * (v.encendido ? 1 : 0.82);
+      ctx!.fillStyle = v.encendido ? PIEZA : `rgb(${TENUE})`;
+      ctx!.fillText(v.texto, v.x, v.y + 0.5);
+    }
+    ctx!.globalAlpha = 1;
+    return medidos;
   }
 
   /** El trazo de la venta diaria, nítido sobre las rayitas, con su punto al final. */
@@ -505,33 +813,14 @@ function iniciar(seccion: HTMLElement) {
     ctx!.globalAlpha = 1;
   }
 
-  function dibujarSonda(valores: { x: number; y: number; texto: string; a: number; encendido: boolean }[], cuenta: number) {
+  function dibujarSonda(cuenta: number) {
     const f = sonda.fuerza;
-    const letra = '10px "Space Mono", ui-monospace, monospace';
-    // Los valores van en el lienzo de las rayitas, renglón por renglón y sin encimarse.
-    ctx!.font = letra;
-    ctx!.textBaseline = 'middle';
-    ctx!.textAlign = 'center';
-    let filaY = -1;
-    let ocupado = -Infinity;
-    for (const v of valores) {
-      if (v.y !== filaY) {
-        filaY = v.y;
-        ocupado = -Infinity;
-      }
-      const mitad = ctx!.measureText(v.texto).width / 2;
-      if (v.x - mitad < ocupado + 7) continue;
-      ocupado = v.x + mitad;
-      ctx!.globalAlpha = v.a * (v.encendido ? 1 : 0.82);
-      ctx!.fillStyle = v.encendido ? PIEZA : `rgb(${TENUE})`;
-      ctx!.fillText(v.texto, v.x, v.y + 0.5);
-    }
-    ctx!.globalAlpha = 1;
+    const presionado = onda.sostenida;
 
     // El aro, con cuatro marcas, como la mira de un instrumento.
     const m = mira!;
     m.globalAlpha = 0.6 * f;
-    m.strokeStyle = VERDES[2];
+    m.strokeStyle = presionado ? PIEZA : VERDES[2];
     m.lineWidth = 1;
     m.beginPath();
     m.arc(sonda.x, sonda.y, RADIO, 0, Math.PI * 2);
@@ -547,7 +836,7 @@ function iniciar(seccion: HTMLElement) {
 
     // La lectura: zona y dato, al lado del aro. Se cambia de lado si no cabe.
     const [zona, dato] = lectura(cuenta);
-    m.font = letra;
+    m.font = LETRA;
     m.textBaseline = 'middle';
     m.textAlign = 'left';
     const anchoTexto = Math.max(m.measureText(zona).width, m.measureText(dato).width);
@@ -566,6 +855,25 @@ function iniciar(seccion: HTMLElement) {
     m.fillText(zona, bx + 9, by + 13);
     m.fillStyle = `rgb(${TENUE})`;
     m.fillText(dato, bx + 9, by + 28);
+
+    // Debajo del aro, qué hace el clic: mantener presionado y, ya presionado, soltar.
+    const aviso = presionado ? textos.suelta : textos.pulsa;
+    if (aviso) {
+      m.font = '9px "Space Mono", ui-monospace, monospace';
+      m.textAlign = 'center';
+      const mitad = m.measureText(aviso).width / 2 + 7;
+      const ax = limitar(sonda.x, mitad + 4, ancho - mitad - 4);
+      const abajo = sonda.y + RADIO + 30 < alto;
+      const ay = abajo ? sonda.y + RADIO + 16 : sonda.y - RADIO - 16;
+      m.globalAlpha = (presionado ? 0.96 : 0.82) * f;
+      m.fillStyle = presionado ? PIEZA : '#1b1b1a';
+      m.beginPath();
+      m.roundRect(ax - mitad, ay - 9, mitad * 2, 18, 4);
+      m.fill();
+      m.globalAlpha = f;
+      m.fillStyle = presionado ? '#1b1b1a' : `rgb(${TENUE})`;
+      m.fillText(aviso, ax, ay + 0.5);
+    }
     m.globalAlpha = 1;
   }
 
@@ -585,14 +893,28 @@ function iniciar(seccion: HTMLElement) {
     if (armado === 0 && pendienteSemilla !== null) {
       datos = generarTablero(pendienteSemilla);
       pendienteSemilla = null;
+      surtir();
       escribirLecturas();
       metaArmado = 1;
       velArmado = 1 / 1900;
     }
+    if (entrada < 1) entrada = Math.min(1, entrada + dt / 2600);
 
     sonda.fuerza += (sonda.meta - sonda.fuerza) * 0.14;
     sonda.x += (sonda.mx - sonda.x) * 0.2;
     sonda.y += (sonda.my - sonda.y) * 0.2;
+
+    // La onda crece mientras dura el clic (un clic corto alcanza para una onda) y luego se recoge.
+    const empuja = onda.sostenida || reloj < onda.hasta;
+    const s = dt / 1000;
+    if (empuja) onda.radio = Math.min(onda.tope, onda.radio + (150 + onda.radio * 0.9) * s);
+    else if (onda.radio > 0) onda.radio = Math.max(0, onda.radio - (300 + onda.radio * 2.2) * s);
+    if (onda.sostenida && onda.sigue) {
+      onda.x += (sonda.mx - onda.x) * 0.2;
+      onda.y += (sonda.my - onda.y) * 0.2;
+    }
+    impulso += ((empuja ? 1 : 0) - impulso) * (1 - Math.exp(-dt / 320));
+    giro += s * (1 + 2.6 * impulso);
 
     dibujar();
     pedir();
@@ -609,6 +931,7 @@ function iniciar(seccion: HTMLElement) {
     while (nueva === datos.semilla) nueva = 1000 + Math.floor(Math.random() * 9000);
     if (quieto) {
       datos = generarTablero(nueva);
+      surtir();
       escribirLecturas();
       dibujar();
       return;
@@ -623,10 +946,12 @@ function iniciar(seccion: HTMLElement) {
 
   boton?.addEventListener('click', otraSemilla);
 
+  const enControl = (e: Event) => e.target instanceof Element && e.target.closest('a, button') !== null;
+
   seccion.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || quieto) return;
     // Sobre un botón o un enlace la sonda se retira: ahí lo que importa es el control.
-    if (e.target instanceof Element && e.target.closest('a, button')) {
+    if (enControl(e)) {
       sonda.meta = 0;
       return;
     }
@@ -643,6 +968,32 @@ function iniciar(seccion: HTMLElement) {
     sonda.meta = 0;
   });
 
+  // El clic manda la onda desde donde cae. Con el mouse dura lo que dure presionado y sigue al
+  // cursor; un toque en pantalla táctil manda una sola onda y no estorba para deslizar la página.
+  seccion.addEventListener('pointerdown', (e) => {
+    if (quieto || e.button !== 0 || enControl(e)) return;
+    const base = seccion.getBoundingClientRect();
+    const x = e.clientX - base.left;
+    const y = e.clientY - base.top;
+    const tactil = e.pointerType === 'touch';
+    onda.x = x;
+    onda.y = y;
+    onda.radio = Math.max(onda.radio, tactil ? 0 : RADIO * 0.85);
+    onda.sostenida = !tactil;
+    onda.sigue = !tactil;
+    onda.hasta = reloj + (tactil ? 0.9 : 0.5);
+    // Hasta dónde hace falta crecer para alcanzar la esquina más lejana, con todo y frente deshilachado.
+    const lejosDeAqui = Math.max(Math.hypot(x, y), Math.hypot(ancho - x, y), Math.hypot(x, alto - y), Math.hypot(ancho - x, alto - y));
+    onda.tope = lejosDeAqui / 0.72 + 60;
+    pedir();
+  });
+  const soltar = () => {
+    onda.sostenida = false;
+  };
+  window.addEventListener('pointerup', soltar);
+  window.addEventListener('pointercancel', soltar);
+  window.addEventListener('blur', soltar);
+
   // La portada cambia de alto cuando cargan las fuentes o gira la pantalla.
   new ResizeObserver(() => {
     medir();
@@ -651,6 +1002,7 @@ function iniciar(seccion: HTMLElement) {
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     antes = 0;
+    if (!visible) soltar();
     pedir();
   }).observe(seccion);
   document.addEventListener('visibilitychange', () => {
@@ -658,6 +1010,7 @@ function iniciar(seccion: HTMLElement) {
     pedir();
   });
 
+  surtir();
   medir(true);
   escribirLecturas();
   seccion.classList.add('portada--viva');
@@ -665,6 +1018,7 @@ function iniciar(seccion: HTMLElement) {
   else pedir();
   // La letra de la sonda llega después: con ella se vuelve a pintar.
   document.fonts?.ready.then(() => {
+    estampas.clear();
     medir();
     if (quieto) dibujar();
   });

@@ -2,10 +2,10 @@
 /**
  * Portada: el banco de pruebas.
  *
- * Una banda oscura con el mismo fondo de rayitas de farfanlab.uk. Aquí las
- * rayitas no forman la F: se acomodan en un tablero (una venta diaria, unas
- * barras por categoría y un calendario de respaldos) hecho con números que
- * salen de una semilla a la vista. El dibujo vivo es de src/scripts/portada.ts;
+ * Una banda oscura con las rayitas de farfanlab.uk. Aquí no forman la F: giran
+ * en anillos alrededor de un tablero (una venta diaria, unas barras por
+ * categoría y un calendario de respaldos) hecho con números que salen de una
+ * semilla a la vista. El dibujo vivo es de src/scripts/portada.ts;
  * este componente deja el mismo tablero dibujado y quieto para quien entra
  * sin JavaScript, con los números de la misma semilla.
  */
@@ -41,14 +41,16 @@ const t = {
     mayor: 'mayor',
     completos: 'completos',
     nota: 'Nada aquí es real: cada número sale de la semilla.',
-    notaSonda: 'Mueve el cursor y la sonda lee cada valor.',
+    notaSonda: 'Mueve el cursor y la sonda lee cada valor; mantén presionado y todo el giro se vuelve datos.',
     textos: {
       categorias: ['Genéricos', 'Patente', 'Antibióticos', 'Curación', 'Vitaminas', 'Bebé'],
       dia: 'Día',
       noche: 'Noche',
       estados: { ok: 'a tiempo', tarde: 'lenta', fallo: 'falló' },
       zonas: { linea: 'VENTA DIARIA', barras: 'POR CATEGORÍA', noches: 'RESPALDO NOCTURNO', flujo: 'FLUJO DE DATOS' },
-      registros: 'registros bajo la sonda',
+      registros: 'registros medidos',
+      pulsa: 'MANTÉN PRESIONADO',
+      suelta: 'SUELTA',
     },
   },
   en: {
@@ -64,14 +66,16 @@ const t = {
     mayor: 'top',
     completos: 'completed',
     nota: 'Nothing here is real: every number comes from the seed.',
-    notaSonda: 'Move the cursor and the probe reads each value.',
+    notaSonda: 'Move the cursor and the probe reads each value; click and hold to turn the whole spin into data.',
     textos: {
       categorias: ['Generics', 'Brand-name', 'Antibiotics', 'First aid', 'Vitamins', 'Baby'],
       dia: 'Day',
       noche: 'Night',
       estados: { ok: 'on time', tarde: 'slow', fallo: 'failed' },
       zonas: { linea: 'DAILY SALES', barras: 'BY CATEGORY', noches: 'NIGHTLY BACKUP', flujo: 'DATA STREAM' },
-      registros: 'records under the probe',
+      registros: 'records measured',
+      pulsa: 'CLICK & HOLD',
+      suelta: 'RELEASE',
     },
   },
 }[lang];

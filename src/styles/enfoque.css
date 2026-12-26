@@ -5,7 +5,8 @@
       3D. La escena gira el plano (rotateX y rotateZ) y cada cubo se coloca
       con --x, --y, --z en unidades de --u; solo se dibujan las tres caras
       que se ven. Quieta, cada figura está armada; src/scripts/enfoque.ts
-      la desarma (.figura--espera) y la deja armarse cubo por cubo (--t).
+      la desarma (.figura--espera) y la arma (.figura--arma): cada cubo cae
+      entero, con su peso. Los tiempos los reparte FiguraCubos.astro.
    2. La línea de tiempo: un grafo de carriles, como el de un repositorio.
       Cada proyecto nace en su nodo y, si sigue vigente, su carril sube
       hasta «hoy». src/scripts/trayectoria.ts deja en cada renglón --p (0
@@ -35,24 +36,75 @@
   transform-style: preserve-3d;
 }
 
+/* Lo que se mueve de un cubo, cada cosa por separado. Están registradas (@property) para que
+   el navegador las anime de un valor a otro; donde no se puede, enfoque.ts no arma nada y las
+   figuras se quedan quietas. Se heredan, para que las caras y la sombra las lean del cubo.
+     --cubo-sube    a qué altura está sobre su lugar, en cubos
+     --cubo-alto    su alto: 1 es el cubo entero; menos, aplastado (y un poco más ancho)
+     --cubo-gira    giro sobre su eje vertical
+     --cubo-ve      opacidad de sus caras
+     --cubo-cede    cuánto cede bajo un golpe, de 0 a 1
+     --cubo-sombra  la sombra que deja donde va a caer */
+@property --cubo-sube {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --cubo-alto {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --cubo-gira {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --cubo-ve {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --cubo-cede {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --cubo-sombra {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* El cubo se para sobre su base: se aplasta y gira alrededor del centro de su piso. Al ceder,
+   baja lo que ceden juntos los --n cubos que tiene debajo, y así la pila nunca se separa. */
 .cubo {
   position: absolute;
   top: 0;
   left: 0;
   width: var(--u);
   height: var(--u);
-  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc(var(--z) * var(--u)));
+  transform: translate3d(
+      calc(var(--x) * var(--u)),
+      calc(var(--y) * var(--u)),
+      calc((var(--z) + var(--cubo-sube, 0) - var(--cubo-cede, 0) * var(--n, 0) * 0.05) * var(--u))
+    )
+    rotateZ(var(--cubo-gira, 0deg))
+    scale3d(
+      calc(1 + (1 - var(--cubo-alto, 1)) * 0.3),
+      calc(1 + (1 - var(--cubo-alto, 1)) * 0.3),
+      calc(var(--cubo-alto, 1) * (1 - var(--cubo-cede, 0) * 0.05))
+    );
   transform-style: preserve-3d;
-  transition:
-    transform 0.62s cubic-bezier(0.2, 0.8, 0.25, 1),
-    opacity 0.32s ease;
-  transition-delay: calc(var(--t) * 85ms);
 }
 
+/* La opacidad va en las caras y no en el cubo: en el cubo lo aplanaría mientras cambia, y se
+   vería caer como una hoja. */
 .cubo__cara {
   position: absolute;
   inset: 0;
   border: 0.5px solid rgb(0 0 0 / 0.22);
+  opacity: var(--cubo-ve, 1);
 }
 .cubo__cara--arriba {
   background: var(--c-arriba);
@@ -68,6 +120,21 @@
   transform: rotateY(90deg);
   transform-origin: 100% 50%;
 }
+/* La sombra de un cubo que cae. Si va al piso, es suya: se queda abajo, donde va a caer (deshace
+   su altura), y se cierra conforme se acerca. Si va a caer sobre otro cubo, la lleva ese otro
+   pintada en su cara de arriba (--encima), para que se aplaste y rebote con él. Ya en su lugar,
+   el cubo que cayó la tapa. */
+.cubo__sombra {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.42);
+  opacity: var(--cubo-sombra, 0);
+  transform: translateZ(calc(var(--cubo-sube, 0) * var(--u) * -1 / var(--cubo-alto, 1) + 0.5px));
+}
+.cubo__sombra--encima {
+  opacity: 0;
+  transform: translateZ(calc(var(--u) + 0.5px));
+}
 
 /* La pieza a la medida y lo que ya existía. */
 .cubo--pieza {
@@ -81,26 +148,176 @@
   --c-lado: #4b4a45;
 }
 
-/* Desarmada: cada cubo espera arriba de su lugar, invisible. Lo fijo no se mueve. */
-.figura--espera .cubo:not(.cubo--fijo, .cubo--sobra) {
-  opacity: 0;
-  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc((var(--z) + var(--cae, 2.4)) * var(--u)));
-}
-.cubo--alto {
-  --cae: 4.2;
-}
-/* Lo que sobra va al revés: está mientras la figura espera y se va al armarse. */
+/* Desarmada: lo que va a caer todavía no se ve. Lo fijo no se mueve. Lo que sobra va al revés:
+   está mientras la figura espera y se va al armarse. */
+.figura--espera .cubo:not(.cubo--fijo, .cubo--sobra),
 .cubo--sobra {
-  opacity: 0;
-  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc((var(--z) + 2.8) * var(--u)));
+  --cubo-ve: 0;
 }
 .figura--espera .cubo--sobra {
-  opacity: 1;
-  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), calc(var(--z) * var(--u)));
+  --cubo-ve: 1;
 }
-/* Para volver al inicio de golpe, antes de repetir. */
-.figura--sin-transicion .cubo {
-  transition: none;
+
+/* Armándose. Cada cubo espera su turno (--sale) arriba de su lugar y cae; --ecos es lo que le
+   llega después de los demás. Al terminar no queda nada puesto: la figura vuelve a su reposo. */
+.figura--arma .cubo {
+  animation:
+    cubo-cae var(--dura) var(--sale) backwards,
+    var(--ecos, none);
+}
+.figura--arma .cubo--fijo {
+  animation: var(--ecos, none);
+}
+.figura--arma .cubo--sobra {
+  animation: cubo-se-va var(--dura) var(--sale) backwards;
+}
+.figura--arma .cubo__sombra--encima {
+  animation: cubo-sombrea var(--dura) var(--sale);
+}
+
+/* La caída. La primera mitad es el vuelo: aparece entero arriba y la gravedad lo acelera (sale
+   despacio, llega rápido y algo estirado). Toca su lugar justo al 50 %, que es el instante que
+   FiguraCubos.astro usa para avisar a los demás. La segunda mitad es el peso: se aplasta contra
+   el piso, rebota apenas y se asienta. */
+@keyframes cubo-cae {
+  0% {
+    --cubo-sube: var(--cae, 2.3);
+    --cubo-alto: 1;
+    --cubo-gira: var(--giro, 0deg);
+    --cubo-ve: 0;
+    --cubo-sombra: 0;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  12% {
+    --cubo-ve: 1;
+  }
+  50% {
+    --cubo-sube: 0;
+    --cubo-alto: 1.1;
+    --cubo-gira: 0deg;
+    --cubo-sombra: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  58% {
+    --cubo-sube: 0;
+    --cubo-alto: 0.72;
+    --cubo-sombra: 1;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  72% {
+    --cubo-sube: 0.16;
+    --cubo-alto: 1.05;
+    --cubo-sombra: 0.6;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  84% {
+    --cubo-sube: 0;
+    --cubo-alto: 1;
+    --cubo-sombra: 0;
+    animation-timing-function: ease-out;
+  }
+  91% {
+    --cubo-alto: 0.93;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --cubo-sube: 0;
+    --cubo-alto: 1;
+    --cubo-gira: 0deg;
+    --cubo-ve: 1;
+    --cubo-sombra: 0;
+  }
+}
+
+/* La sombra del cubo que viene: crece mientras cae, a su mismo paso, y se va cuando ya se asentó. */
+@keyframes cubo-sombrea {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  50%,
+  72% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* El golpe: lo recibe quien aterriza y todo lo que tiene debajo, al mismo tiempo. Ceden de
+   golpe, se pasan un poco al recuperarse y vuelven. */
+@keyframes cubo-golpe {
+  0% {
+    --cubo-cede: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  16% {
+    --cubo-cede: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  52% {
+    --cubo-cede: -0.35;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --cubo-cede: 0;
+  }
+}
+
+/* El brinco de quien está junto a una pieza pesada que aterriza: sube --brinco y vuelve a caer. */
+@keyframes cubo-brinca {
+  0% {
+    --cubo-sube: 0;
+    --cubo-alto: 1;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  38% {
+    --cubo-sube: var(--brinco, 0.2);
+    --cubo-alto: 1.04;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  76% {
+    --cubo-sube: 0;
+    --cubo-alto: 1;
+    animation-timing-function: ease-out;
+  }
+  86% {
+    --cubo-alto: 0.92;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --cubo-sube: 0;
+    --cubo-alto: 1;
+  }
+}
+
+/* Lo que sobra: toma impulso (se agacha), salta girando y se desvanece arriba. */
+@keyframes cubo-se-va {
+  0% {
+    --cubo-sube: 0;
+    --cubo-alto: 1;
+    --cubo-gira: 0deg;
+    --cubo-ve: 1;
+    animation-timing-function: ease-out;
+  }
+  24% {
+    --cubo-sube: 0;
+    --cubo-alto: 0.78;
+    --cubo-gira: 0deg;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  60% {
+    --cubo-ve: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    --cubo-sube: 3;
+    --cubo-alto: 1.1;
+    --cubo-gira: var(--giro, 90deg);
+    --cubo-ve: 0;
+  }
 }
 
 /* ----- Los seis principios, en banda oscura ----- */
