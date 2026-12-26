@@ -456,6 +456,7 @@ const fases = {
 
 <script>
   import datos from '../../data/demo/colposcopia.json';
+  import { registrar } from '../../lib/consola';
   import { html, svg, type Idioma } from '../../lib/graficas';
 
   const ANCHO = 720;
@@ -464,6 +465,22 @@ const fases = {
 
   const TEXTOS = {
     es: {
+      log: {
+        paso: 'paso',
+        vista: 'vista',
+        captura: 'captura',
+        marca: 'marca',
+        guia: 'guía',
+        reporte: 'reporte',
+        pasos: { capturar: 'capturar', anotar: 'anotar', reporte: 'reporte' },
+        imagen: (n: number, f: string) => `imagen ${n} · ${f}`,
+        puesta: (n: number, h: string) => `n.º ${n} · ${h}`,
+        quitada: (n: number) => `n.º ${n} quitada`,
+        guiaMovida: 'centro de la guía movido',
+        guiaAjuste: (g: number, r: number) => `giro de ${g}° · radio de ${r} %`,
+        guiaVer: (v: boolean) => (v ? 'guía a la vista' : 'guía oculta'),
+        incluye: (n: number, si: boolean) => `imagen ${n} ${si ? 'entra al reporte' : 'fuera del reporte'}`,
+      },
       fases: ['Sin preparación', 'Filtro verde', 'Ácido acético', 'Lugol'],
       enVivo: 'En vivo',
       imagen: 'Imagen',
@@ -503,6 +520,22 @@ const fases = {
         'Texto de ejemplo para alargar el reporte. El médico puede extenderse lo que necesite: el programa acomoda la letra y, si hace falta, abre otra página, pero nunca recorta lo escrito ni lo encima con la firma.',
     },
     en: {
+      log: {
+        paso: 'step',
+        vista: 'view',
+        captura: 'capture',
+        marca: 'mark',
+        guia: 'guide',
+        reporte: 'report',
+        pasos: { capturar: 'capture', anotar: 'annotate', reporte: 'report' },
+        imagen: (n: number, f: string) => `image ${n} · ${f}`,
+        puesta: (n: number, h: string) => `no. ${n} · ${h}`,
+        quitada: (n: number) => `no. ${n} removed`,
+        guiaMovida: 'guide center moved',
+        guiaAjuste: (g: number, r: number) => `${g}° rotation · ${r}% radius`,
+        guiaVer: (v: boolean) => (v ? 'guide shown' : 'guide hidden'),
+        incluye: (n: number, si: boolean) => `image ${n} ${si ? 'goes into the report' : 'left out of the report'}`,
+      },
       fases: ['No preparation', 'Green filter', 'Acetic acid', 'Lugol’s iodine'],
       enVivo: 'Live',
       imagen: 'Image',
@@ -723,9 +756,12 @@ const fases = {
       if (herramienta === 'guia') {
         actual.guia = { ...actual.guia, ...q };
         actual.verGuia = true;
+        registrar(T.log.guia, T.log.guiaMovida);
       } else {
-        actual.marcas.set(porColocar ?? siguienteNumero(), q);
+        const n = porColocar ?? siguienteNumero();
+        actual.marcas.set(n, q);
         porColocar = null;
+        registrar(T.log.marca, T.log.puesta(n, horaTexto(actual, q)));
       }
       pintar();
     }
@@ -788,8 +824,10 @@ const fases = {
         b.type = 'button';
         b.setAttribute('aria-label', p ? T.quitarN(n) : `${T.ponerAqui}: ${n}`);
         b.addEventListener('click', () => {
-          if (p) actual.marcas.delete(n);
-          else {
+          if (p) {
+            actual.marcas.delete(n);
+            registrar(T.log.marca, T.log.quitada(n));
+          } else {
             porColocar = n;
             herramienta = 'marca';
           }
@@ -813,6 +851,7 @@ const fases = {
         b.addEventListener('click', () => {
           actual = im;
           porColocar = null;
+          registrar(T.log.vista, T.log.imagen(im.id, T.fases[im.fase]));
           if (paso === 'capturar') cambiarPaso('anotar');
           else pintar();
         });
@@ -824,6 +863,7 @@ const fases = {
         c.setAttribute('aria-label', `${T.enReporte}: ${T.imagen} ${im.id}`);
         c.addEventListener('change', () => {
           im.enReporte = c.checked;
+          registrar(T.log.reporte, T.log.incluye(im.id, c.checked));
           pintar();
         });
         etq.append(T.enReporte);
@@ -937,22 +977,31 @@ const fases = {
       pintar();
     }
 
-    raiz.querySelectorAll<HTMLButtonElement>('.demo__barra [data-paso]').forEach((b) => b.addEventListener('click', () => cambiarPaso(b.dataset.paso as typeof paso)));
+    raiz.querySelectorAll<HTMLButtonElement>('.demo__barra [data-paso]').forEach((b) =>
+      b.addEventListener('click', () => {
+        cambiarPaso(b.dataset.paso as typeof paso);
+        registrar(T.log.paso, T.log.pasos[paso]);
+        if (paso === 'reporte') registrar(T.log.reporte, $('[data-ajuste]').textContent ?? '');
+      }),
+    );
     raiz.querySelectorAll<HTMLButtonElement>('[data-fase]').forEach((b, _, todos) =>
       b.addEventListener('click', () => {
         faseViva = Number(b.dataset.fase);
         todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
         pintarVisor();
+        registrar(T.log.vista, T.fases[faseViva]);
       }),
     );
     $('[data-capturar]').addEventListener('click', () => {
       const aviso = $('[data-aviso-captura]');
       if (imagenes.length >= MAX_IMAGENES) {
         aviso.textContent = T.llena;
+        registrar(T.log.captura, T.llena, 'aviso');
         return;
       }
       actual = agregar(faseViva);
       aviso.textContent = T.capturada(actual.id, T.fases[faseViva]);
+      registrar(T.log.captura, T.log.imagen(actual.id, T.fases[faseViva]), 'ok');
       pintar();
     });
     raiz.querySelectorAll<HTMLButtonElement>('[data-herr]').forEach((b) =>
@@ -975,12 +1024,18 @@ const fases = {
     verGuia.addEventListener('change', () => {
       actual.verGuia = verGuia.checked;
       pintar();
+      registrar(T.log.guia, T.log.guiaVer(verGuia.checked));
     });
+    // Los deslizadores avisan al soltarlos, no en cada paso del camino.
+    for (const control of [giro, radio]) {
+      control.addEventListener('change', () => registrar(T.log.guia, T.log.guiaAjuste(actual.guia.giro, Math.round(actual.guia.radio * 100))));
+    }
     raiz.querySelectorAll<HTMLButtonElement>('[data-texto]').forEach((b, _, todos) =>
       b.addEventListener('click', () => {
         largo = Number(b.dataset.texto);
         todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
         pintarReporte();
+        registrar(T.log.reporte, $('[data-ajuste]').textContent ?? '');
       }),
     );
 

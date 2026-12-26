@@ -96,10 +96,16 @@ const t = {
 
 <script>
   import datos from '../../data/demo/spc.json';
+  import { registrar } from '../../lib/consola';
   import { alRedimensionar, dispersion, formateadores, html, leyenda, svg, tablaDatos, tarjeta, type Idioma } from '../../lib/graficas';
 
   const TEXTOS = {
     es: {
+      log: {
+        etq: 'proceso',
+        cambio: (c: number, v: number, cp: string, cpk: string, s: number) =>
+          `corrimiento ${c ? `+${c}` : '0'} · variación ×${v} → Cp ${cp}, Cpk ${cpk}, ${s === 1 ? '1 señal' : `${s} señales`}`,
+      },
       bajo: 'Bajo control',
       senal: 'Señal: hay que investigar',
       subgrupo: 'Subgrupo',
@@ -130,6 +136,11 @@ const t = {
       objetivo: 'Objetivo',
     },
     en: {
+      log: {
+        etq: 'process',
+        cambio: (c: number, v: number, cp: string, cpk: string, s: number) =>
+          `shift ${c ? `+${c}` : '0'} · spread ×${v} → Cp ${cp}, Cpk ${cpk}, ${s === 1 ? '1 signal' : `${s} signals`}`,
+      },
       bajo: 'In control',
       senal: 'Out-of-control signal',
       subgrupo: 'Subgroup',
@@ -351,6 +362,9 @@ const t = {
           todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
           alCambiar(b.dataset.corrimiento ?? b.dataset.variacion ?? '');
           pintar();
+          const a = analizar();
+          const senales = a.reglas.filter(Boolean).length;
+          registrar(T.log.etq, T.log.cambio(corrimiento, variacion, f.dec2(a.cp), f.dec2(a.cpk), senales), senales ? 'aviso' : 'ok');
         }),
       );
     grupo('[data-corrimiento]', (v) => (corrimiento = Number(v)));

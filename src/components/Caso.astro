@@ -6,6 +6,8 @@ import AvisoSimulado from './AvisoSimulado.astro';
 import Flujo from './Flujo.astro';
 import Miniatura from './Miniatura.astro';
 import Arranque from './Arranque.astro';
+import Fragmentos from './Fragmentos.astro';
+import Consola from './Consola.astro';
 import { arranques } from '../lib/arranque';
 import DemoFarmacia from './demos/DemoFarmacia.astro';
 import DemoAgenda from './demos/DemoAgenda.astro';
@@ -56,6 +58,7 @@ const t = {
     anio: 'Año',
     stack: 'Stack',
     demo: 'Demo interactiva',
+    fragmentos: 'El código detrás de los datos',
     semilla: 'Semilla',
     guion: 'Guion fijo',
     cifras: 'En números',
@@ -73,6 +76,7 @@ const t = {
     anio: 'Year',
     stack: 'Stack',
     demo: 'Interactive demo',
+    fragmentos: 'The code behind the data',
     semilla: 'Seed',
     guion: 'Fixed script',
     cifras: 'By the numbers',
@@ -86,7 +90,17 @@ const t = {
 }[lang];
 ---
 
-<article>
+{/* En ventanas anchas la consola va a un lado: se decide antes de pintar, para que la página no brinque. */}
+<script is:inline>
+  try {
+    if (window.matchMedia('(min-width: 1440px)').matches && sessionStorage.getItem('consola') !== 'cajon') {
+      document.documentElement.classList.add('consola-lateral');
+    }
+  } catch (e) {}
+</script>
+
+<div class="caso-plano">
+<article class="caso-plano__hoja">
   <header class="contenedor caso-cabecera">
     <nav class="migas" aria-label={t.volver}>
       <a href={`${inicio(lang)}#proyectos`}>{t.volver}</a>
@@ -140,6 +154,10 @@ const t = {
       </section>
     )
   }
+
+  <section class="contenedor caso-fragmentos" aria-label={t.fragmentos}>
+    <Fragmentos id={p.id} lang={lang} />
+  </section>
 
   <section class="contenedor caso-cuerpo">
     <div class="prosa">{Contenido && <Contenido />}</div>
@@ -197,6 +215,8 @@ const t = {
     }
   </nav>
 </article>
+<Consola id={p.id} lang={lang} />
+</div>
 
 <script>
   import '../scripts/caso.ts';

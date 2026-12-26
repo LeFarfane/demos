@@ -244,6 +244,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/servicio.json';
+  import { registrar } from '../../lib/consola';
   import { alRedimensionar, formateadores, html, leyenda, svg, tablaDatos, tarjeta, ticksDesdeCero, type Idioma } from '../../lib/graficas';
 
   // --------------------------------------------------- casos del recorrido
@@ -367,6 +368,15 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        caso: 'caso',
+        paso: 'paso',
+        reglas: 'reglas',
+        ritmo: 'ritmo',
+        regla: (e: number, a: boolean, t: string, n: string, s: string) =>
+          `espera de ${e} min · ${a ? 'agrupando' : 'sin agrupar'} → ${t} tickets, ${n} notas, ${s} avisos que se resolvieron solos`,
+        consultas: (h: number, a: string, b: string) => `trabajo de ${h} h → ${a} consultas contra ${b} con reloj fijo`,
+      },
       carriles: ['Entrada', 'Ticket', 'Agenda', 'Orden', 'Inventario', 'Factura'],
       avance: (a: number, b: number) => `Paso ${a} de ${b}`,
       pausar: '❚❚ Pausar',
@@ -410,6 +420,15 @@ const t = {
       resumen: (a: string, b: string, x: string) => `${a} consultas contra ${b} del reloj fijo: ${x} veces menos.`,
     },
     en: {
+      log: {
+        caso: 'case',
+        paso: 'step',
+        reglas: 'rules',
+        ritmo: 'pace',
+        regla: (e: number, a: boolean, t: string, n: string, s: string) =>
+          `${e} min wait · ${a ? 'grouping' : 'no grouping'} → ${t} tickets, ${n} notes, ${s} alerts that resolved on their own`,
+        consultas: (h: number, a: string, b: string) => `${h} h job → ${a} requests against ${b} on the fixed clock`,
+      },
       carriles: ['Intake', 'Ticket', 'Schedule', 'Order', 'Inventory', 'Invoice'],
       avance: (a: number, b: number) => `Step ${a} of ${b}`,
       pausar: '❚❚ Pause',
@@ -595,6 +614,8 @@ const t = {
     function mover(a: number) {
       paso = Math.max(0, Math.min(caso.pasos.length - 1, a));
       pintarRecorrido();
+      const p = caso.pasos[paso];
+      registrar(T.log.paso, `${paso + 1}/${caso.pasos.length} · ${p.hora} · ${p.titulo[lang]}`, p.ojo ? 'aviso' : '');
     }
 
     $('[data-anterior]').addEventListener('click', () => {
@@ -673,6 +694,13 @@ const t = {
       });
     });
 
+    /** Lo que deciden las reglas con los controles de ahora, a la consola de la página. */
+    function anotarReglas() {
+      const dias = aplicarReglas(espera, agrupar);
+      const total = (k: keyof Dia) => f.entero(dias.reduce((a, d) => a + d[k], 0));
+      registrar(T.log.reglas, T.log.regla(espera, agrupar, total('ticket'), total('nota'), total('solo')));
+    }
+
     function pintarReglas() {
       reglas.forzar();
       const dias = aplicarReglas(espera, agrupar);
@@ -750,29 +778,34 @@ const t = {
     }
 
     // ---------------------------------------------------------- controles
-    const elegir = (attr: string, alElegir: (valor: string) => void) =>
+    const elegir = (attr: string, alElegir: (valor: string, boton: HTMLButtonElement) => void) =>
       raiz.querySelectorAll<HTMLButtonElement>(`[data-${attr}]`).forEach((b, _, todos) =>
         b.addEventListener('click', () => {
           todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-          alElegir(b.getAttribute(`data-${attr}`)!);
+          alElegir(b.getAttribute(`data-${attr}`)!, b);
         }),
       );
-    elegir('caso', (v) => {
+    elegir('caso', (v, b) => {
       detener();
       caso = CASOS[Number(v)];
+      registrar(T.log.caso, b.textContent?.trim() ?? '');
       mover(0);
     });
     elegir('espera', (v) => {
       espera = Number(v);
       pintarReglas();
+      anotarReglas();
     });
     elegir('agrupar', (v) => {
       agrupar = v === '1';
       pintarReglas();
+      anotarReglas();
     });
     elegir('dura', (v) => {
       horas = Number(v);
       pintarRitmo();
+      const { fin, marcas } = consultas(horas);
+      registrar(T.log.ritmo, T.log.consultas(horas, f.entero(marcas.length), f.entero(Math.floor((fin - AGENDADA) / 5) + 1)));
     });
 
     pintarRecorrido();

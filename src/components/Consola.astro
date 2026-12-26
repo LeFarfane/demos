@@ -1,0 +1,103 @@
+---
+/**
+ * La consola del banco de pruebas: una bitácora que acompaña a la página de
+ * caso. Al abrir dice con qué arrancó la demo (datos simulados, semilla,
+ * cuántos registros) y después anota cada cosa que se mueve: un filtro, una
+ * noche elegida, la salida de un fragmento de código.
+ *
+ * Es un extra con JavaScript: el marcado nace oculto y src/scripts/consola.ts
+ * lo enciende. En pantallas anchas va a un lado de la página y se queda a la
+ * vista; en las demás es un cajón pegado abajo que se abre al tocarlo. Las
+ * líneas no las escribe la consola: llegan por src/lib/consola.ts.
+ */
+import type { IdProyecto } from '../data/proyectos';
+import { LOCALE, type Idioma } from '../i18n/ui';
+import { arranques } from '../lib/arranque';
+
+interface Props {
+  id: IdProyecto;
+  lang: Idioma;
+}
+
+const { id, lang } = Astro.props;
+const a = arranques[id];
+const cuenta = new Intl.NumberFormat(LOCALE[lang]).format(a.cuenta);
+
+const t = {
+  es: {
+    nombre: 'Consola del banco de pruebas',
+    titulo: 'consola',
+    limpiar: 'Limpiar',
+    ocultar: 'Ocultar',
+    abrir: 'Abrir la consola',
+    cerrar: 'Cerrar la consola',
+    fijar: 'Volver a poner la consola a un lado',
+    nuevas: 'líneas nuevas',
+    espera: 'esperando la siguiente acción',
+    limpia: 'consola limpia',
+    arranque: [
+      ['arranque', 'banco de pruebas en marcha', ''],
+      ['datos', 'simulados: ningún dato de cliente ✓', 'ok'],
+      a.semilla === null ? ['guion', 'fijo, sin sorteo ✓', 'ok'] : ['semilla', `${a.semilla} ✓`, 'ok'],
+      ['datos', `${cuenta} ${a.registros.es} ✓`, 'ok'],
+      ['listo', 'lo que se mueva en la demo queda anotado aquí', ''],
+    ],
+  },
+  en: {
+    nombre: 'Test bench console',
+    titulo: 'console',
+    limpiar: 'Clear',
+    ocultar: 'Hide',
+    abrir: 'Open the console',
+    cerrar: 'Close the console',
+    fijar: 'Dock the console to the side again',
+    nuevas: 'new lines',
+    espera: 'waiting for the next action',
+    limpia: 'console cleared',
+    arranque: [
+      ['boot', 'test bench up', ''],
+      ['data', 'synthetic: no client data ✓', 'ok'],
+      a.semilla === null ? ['script', 'fixed, nothing drawn ✓', 'ok'] : ['seed', `${a.semilla} ✓`, 'ok'],
+      ['data', `${cuenta} ${a.registros.en} ✓`, 'ok'],
+      ['ready', 'whatever moves in the demo is logged here', ''],
+    ],
+  },
+}[lang];
+---
+
+<aside class="consola" data-consola data-consola-arranque={JSON.stringify(t.arranque)} data-consola-limpia={t.limpia} data-consola-abrir={t.abrir} data-consola-cerrar={t.cerrar} data-consola-fijar={t.fijar} aria-label={t.nombre} hidden>
+  <div class="consola__caja">
+    <header class="consola__cab">
+      <button type="button" class="consola__asa" data-consola-asa aria-expanded="false" aria-controls="consola-cuerpo" aria-label={t.abrir}>
+        <span class="consola__luces" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <span class="consola__titulo">{t.titulo}</span>
+        <span class="consola__ultima" data-consola-ultima aria-hidden="true"></span>
+        <span class="consola__nuevas" data-consola-nuevas hidden>
+          <span data-consola-cuantas>0</span>
+          <span class="visualmente-oculto">{t.nuevas}</span>
+        </span>
+        <svg class="consola__flecha" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2.5 7.5 6 4l3.5 3.5"></path>
+        </svg>
+      </button>
+      <button type="button" class="consola__boton" data-consola-limpiar>{t.limpiar}</button>
+      <button type="button" class="consola__boton" data-consola-ocultar>{t.ocultar}</button>
+    </header>
+    <div class="consola__cuerpo" id="consola-cuerpo" data-consola-cuerpo tabindex="0" role="log" aria-live="off" aria-label={t.nombre}>
+      <ol class="consola__lineas" data-consola-lineas></ol>
+    </div>
+    <p class="consola__pie" aria-hidden="true">
+      <span class="consola__signo">›</span>
+      <span>{t.espera}</span>
+      <span class="consola__cursor"></span>
+    </p>
+  </div>
+</aside>
+
+<script>
+  import '../scripts/consola.ts';
+</script>

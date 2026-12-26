@@ -215,6 +215,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/transcripcion.json';
+  import { registrar } from '../../lib/consola';
   import { html } from '../../lib/graficas';
 
   type Palabra = { p: string; t: number; ui: number; ultima: boolean };
@@ -225,6 +226,16 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        audio: 'audio',
+        bloque: 'bloque',
+        velocidad: 'velocidad',
+        corre: (t: string) => `reproduciendo desde ${t}`,
+        pausa: (t: string) => `en pausa a ${t}`,
+        fin: (n: number) => `llamada terminada: ${n} líneas impresas`,
+        reinicio: 'de vuelta al inicio',
+        corte: (b: number, lat: string, n: number, p: number) => `${b} s → latencia media de ${lat} s, ${n} líneas, ${p} frases partidas`,
+      },
       hablantes: { nurse: 'Enfermera', patient: 'Paciente' } as Record<Quien, string>,
       reproducir: '▶ Reproducir llamada',
       pausar: '❚❚ Pausar',
@@ -238,6 +249,16 @@ const t = {
       partidasSub: (n: number) => `de ${n} intervenciones`,
     },
     en: {
+      log: {
+        audio: 'audio',
+        bloque: 'block',
+        velocidad: 'speed',
+        corre: (t: string) => `playing from ${t}`,
+        pausa: (t: string) => `paused at ${t}`,
+        fin: (n: number) => `call finished: ${n} lines printed`,
+        reinicio: 'back to the start',
+        corte: (b: number, lat: string, n: number, p: number) => `${b} s → ${lat} s mean latency, ${n} lines, ${p} split sentences`,
+      },
       hablantes: { nurse: 'Nurse', patient: 'Patient' } as Record<Quien, string>,
       reproducir: '▶ Play call',
       pausar: '❚❚ Pause',
@@ -384,6 +405,7 @@ const t = {
       if (s >= duracion) {
         corriendo = false;
         play.textContent = X.repetir;
+        registrar(X.log.audio, X.log.fin(lineas.length), 'ok');
         return;
       }
       requestAnimationFrame(cuadro);
@@ -393,11 +415,13 @@ const t = {
       if (corriendo) {
         corriendo = false;
         play.textContent = X.reproducir;
+        registrar(X.log.audio, X.log.pausa(mmss(s)));
         return;
       }
       if (s >= duracion) s = 0;
       corriendo = true;
       play.textContent = X.pausar;
+      registrar(X.log.audio, X.log.corre(mmss(s)));
       anterior = performance.now();
       requestAnimationFrame(cuadro);
     });
@@ -406,6 +430,7 @@ const t = {
       s = 0;
       pintar(true);
       if (!corriendo) play.textContent = X.reproducir;
+      registrar(X.log.audio, X.log.reinicio);
     });
 
     raiz.querySelectorAll<HTMLButtonElement>('[data-bloque]').forEach((b, _, todos) =>
@@ -417,6 +442,9 @@ const t = {
         duracion = Math.max(...lineas.map((l) => l.imprime)) + 0.4;
         pintarMetricas();
         pintar(true);
+        const latencias = lineas.flatMap((l) => l.latencias);
+        const media = latencias.reduce((a, c) => a + c, 0) / latencias.length;
+        registrar(X.log.bloque, X.log.corte(B, dec1.format(media), lineas.length, frasesPartidas(B)));
       }),
     );
 
@@ -424,6 +452,7 @@ const t = {
       b.addEventListener('click', () => {
         todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
         velocidad = Number(b.dataset.velocidad);
+        registrar(X.log.velocidad, `×${velocidad}`);
       }),
     );
 

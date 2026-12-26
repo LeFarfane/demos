@@ -173,6 +173,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/calidad.json';
+  import { registrar } from '../../lib/consola';
   import { formateadores, html, svg, type Idioma } from '../../lib/graficas';
 
   type Linea = {
@@ -191,6 +192,11 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        etq: 'pruebas',
+        rota: (falla: string, n: number, de: number) => `«${falla}» → ${n} de ${de} pruebas en rojo`,
+        limpia: (de: number) => `datos sin tocar: pasan las ${de} pruebas`,
+      },
       fallas: {
         cantidad: 'Cambiar una cantidad',
         duplicada: 'Duplicar una línea',
@@ -221,6 +227,11 @@ const t = {
       todoBien: 'Todo cuadra. Descompón algo con los botones de arriba.',
     },
     en: {
+      log: {
+        etq: 'tests',
+        rota: (falla: string, n: number, de: number) => `“${falla}” → ${n} of ${de} tests failing`,
+        limpia: (de: number) => `data untouched: all ${de} tests pass`,
+      },
       fallas: {
         cantidad: 'Change a quantity',
         duplicada: 'Duplicate a line',
@@ -397,6 +408,14 @@ const t = {
       }
     }
 
+    /** Cuántas pruebas truenan con lo que está roto ahora, a la consola de la página. */
+    function anotar(falla?: Falla) {
+      const res = Object.values(correrPruebas(conFallas()));
+      const rojas = res.filter((r) => r.malas.size > 0).length;
+      if (rojas === 0) registrar(T.log.etq, T.log.limpia(res.length), 'ok');
+      else registrar(T.log.etq, T.log.rota(falla ? T.fallas[falla] : [...activas].map((a) => T.fallas[a]).join(' + '), rojas, res.length), 'mal');
+    }
+
     // ------------------------------------------------------- controles
     for (const falla of ORDEN) {
       const b = html('button', '', T.fallas[falla], contFallas) as HTMLButtonElement;
@@ -408,6 +427,7 @@ const t = {
         else activas.add(falla);
         b.setAttribute('aria-pressed', String(activas.has(falla)));
         pintar();
+        anotar(activas.has(falla) ? falla : undefined);
       });
     }
 
@@ -415,6 +435,7 @@ const t = {
       activas.clear();
       contFallas.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
       pintar();
+      anotar();
     });
 
     pintar();

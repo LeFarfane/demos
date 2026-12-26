@@ -1,0 +1,154 @@
+---
+/**
+ * «De dónde salen estos datos»: tres recortes del repositorio que se escriben
+ * solos cuando la sección entra en pantalla. Al terminar, cada uno enseña lo
+ * que ese código produce de verdad y lo manda a la consola de la página.
+ *
+ * Todo se arma al construir el sitio: el resaltado, los tiempos de escritura y
+ * la salida. Antes de pintar, cada recorte se compara con su archivo; si ya no
+ * coincide, la construcción falla (src/lib/fragmentos.ts). Sin JavaScript los
+ * tres recortes quedan a la vista, uno debajo del otro y ya escritos; con
+ * movimiento reducido hay pestañas pero nada se escribe.
+ */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import type { IdProyecto } from '../data/proyectos';
+import { LOCALE, type Idioma } from '../i18n/ui';
+import { fragmentos } from '../data/fragmentos';
+import { comprobar, resaltar } from '../lib/fragmentos';
+
+interface Props {
+  id: IdProyecto;
+  lang: Idioma;
+}
+
+const { id, lang } = Astro.props;
+const entero = new Intl.NumberFormat(LOCALE[lang]);
+const REPO = 'https://github.com/LeFarfane/demos/blob/main/';
+
+// Ritmo de escritura: milisegundos por letra y respiro entre renglones.
+const MS_LETRA = 11;
+const MS_RENGLON = 50;
+
+const pasos = fragmentos[id].map((f, i) => {
+  const fuente = readFileSync(path.resolve(process.cwd(), f.archivo), 'utf8');
+  const faltas = comprobar(f.codigo, fuente);
+  if (faltas.length) {
+    throw new Error(`El fragmento ${i + 1} de «${id}» ya no coincide con ${f.archivo}:\n- ${faltas.join('\n- ')}`);
+  }
+  let espera = 0;
+  const renglones = resaltar(f.codigo).map((r) => {
+    const inicio = espera;
+    // Un paso más que letras: el último es el cursor.
+    const dura = (r.largo + 1) * MS_LETRA;
+    if (r.largo) espera += dura + MS_RENGLON;
+    return { ...r, inicio, dura };
+  });
+  return { ...f, renglones, dura: espera, salida: f.salida(lang, (v) => entero.format(v)) };
+});
+const renglonesMax = Math.max(...pasos.map((p) => p.renglones.length));
+
+const t = {
+  es: {
+    ceja: 'Código',
+    titulo: 'De dónde salen estos datos',
+    bajada: 'Tres recortes del repositorio de este sitio, tal como están en el código. Al construir el sitio se comparan con su archivo: si dejan de coincidir, no se publica.',
+    pasos: 'Los tres recortes',
+    ver: 'Ver el archivo',
+    repetir: 'Volver a escribir',
+    escribiendo: 'Escribiendo',
+    listo: 'Listo',
+    salida: 'Salida',
+    etqCodigo: 'código',
+    etqSalida: 'salida',
+  },
+  en: {
+    ceja: 'Code',
+    titulo: 'Where this data comes from',
+    bajada: 'Three excerpts from this site’s repository, exactly as they are in the code. They are compared with their file when the site is built: if they stop matching, it does not ship.',
+    pasos: 'The three excerpts',
+    ver: 'View the file',
+    repetir: 'Type it again',
+    escribiendo: 'Typing',
+    listo: 'Done',
+    salida: 'Output',
+    etqCodigo: 'code',
+    etqSalida: 'output',
+  },
+}[lang];
+---
+
+<div
+  class="fragmentos"
+  data-fragmentos
+  data-fragmentos-escribiendo={t.escribiendo}
+  data-fragmentos-listo={t.listo}
+  data-fragmentos-codigo={t.etqCodigo}
+  data-fragmentos-salida={t.etqSalida}
+  style={`--renglones:${renglonesMax}`}
+>
+  <header class="fragmentos__cab">
+    <p class="ceja">{t.ceja}</p>
+    <h2 class="fragmentos__titulo">{t.titulo}</h2>
+    <p class="fragmentos__bajada">{t.bajada}</p>
+  </header>
+
+  <div class="fragmentos__cuerpo">
+    <ol class="fragmentos__pasos" aria-label={t.pasos} data-fragmentos-pasos>
+      {
+        pasos.map((p, i) => (
+          <li>
+            <a class="fragmentos__paso" href={`#fragmento-${i + 1}`} data-fragmento-paso={i}>
+              <span class="fragmentos__num">{String(i + 1).padStart(2, '0')}</span>
+              <strong>{p.titulo[lang]}</strong>
+              <span class="fragmentos__nota">{p.nota[lang]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="fragmentos__ventanas">
+      {
+        pasos.map((p, i) => (
+          <figure class="fragmento" id={`fragmento-${i + 1}`} data-fragmento={i} data-fragmento-dura={p.dura} data-fragmento-titulo={p.titulo[lang]} data-fragmento-archivo={p.archivo}>
+            <figcaption class="fragmento__barra">
+              <span class="fragmento__luces" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span class="fragmento__archivo">{p.archivo}</span>
+              <span class="fragmento__estado" data-fragmento-estado aria-hidden="true" />
+              <button type="button" class="fragmento__accion" data-fragmento-repetir hidden>
+                {t.repetir}
+              </button>
+              <a class="fragmento__accion" href={`${REPO}${p.archivo}`}>
+                {t.ver}
+              </a>
+            </figcaption>
+            <div class="fragmento__codigo" tabindex="0" role="group" aria-label={`${p.titulo[lang]}: ${p.archivo}`}>
+              <code>
+                {p.renglones.map((r) =>
+                  r.largo ? (
+                    <span class="fragmento__ln" style={`--s:${r.sangria};--m:${r.largo + 1};--d:${r.inicio}ms;--t:${r.dura}ms`}><span class="fragmento__texto">{r.piezas.map((q) => (q.clase ? <span class={`fr-${q.clase}`}>{q.texto}</span> : q.texto))}</span></span>
+                  ) : (
+                    <span class="fragmento__ln fragmento__ln--blanco" />
+                  ),
+                )}
+              </code>
+            </div>
+            <p class="fragmento__salida">
+              <span class="fragmento__salida-etq">{t.salida}</span>
+              <span data-fragmento-salida>{p.salida}</span>
+            </p>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/fragmentos.ts';
+</script>

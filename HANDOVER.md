@@ -77,19 +77,23 @@ scripts/generar-datos.mjs   genera los JSON de las demos
 src/
   casos/{es,en}/*.md        el texto largo de cada caso, uno por idioma
   components/               encabezado, portada, franja de estado, tarjetas y miniaturas,
-                            página de caso, línea de arranque, diagrama de flujo,
-                            figuras de cubos, cierre
+                            página de caso, línea de arranque, fragmentos de código,
+                            consola, diagrama de flujo, figuras de cubos, cierre
   components/demos/         una demo por proyecto + TarjetaGrafica.astro
   data/perfil.ts            marca, contacto, trayectoria; formación y herramientas del fundador
   data/proyectos.ts         tarjetas, cifras, stack, pasos del diagrama, slugs por idioma
+  data/fragmentos.ts        los tres recortes de código que enseña cada caso
   data/demo/*.json          datos generados (se versionan)
   i18n/                     idiomas y construcción de rutas
   lib/graficas.ts           líneas, barras, mapa de calor, dispersión, tooltip, tabla
   lib/tablero.ts            los datos del tablero de la portada, a partir de una semilla
   lib/miniaturas.ts         la geometría de las nueve miniaturas, desde data/demo/*.json
   lib/arranque.ts           semilla y conteo de registros que anuncia cada caso
+  lib/fragmentos.ts         resalta los recortes y comprueba que salgan de su archivo
+  lib/consola.ts            el canal por el que las demos le escriben a la consola
   lib/azar.ts, pantalla.ts  azar con semilla y utilidades (movimiento reducido, scroll)
-  scripts/                  base, portada, proyectos, caso, enfoque, trayectoria
+  scripts/                  base, portada, proyectos, caso, fragmentos, consola,
+                            enfoque, trayectoria
   layouts/Base.astro        <head>, tema claro/oscuro, hreflang
   pages/                    /  |  /proyectos/[slug]  |  /en/  |  /en/projects/[slug]
   styles/global.css         tokens de color, tipografía y espaciado
@@ -98,6 +102,7 @@ src/
   styles/portada.css        portada, tablero y franja de estado
   styles/piezas.css         miniaturas y línea de datos entre tarjetas
   styles/caso.css           cabecera de caso, arranque, diagrama y transición entre páginas
+  styles/banco.css          fragmentos de código y consola de la página de caso
   styles/enfoque.css        cubos del flujo de trabajo y gráfica de la trayectoria
 ```
 
@@ -109,6 +114,7 @@ Cosas que conviene saber antes de tocar:
 - **Accesibilidad.** Cada gráfica tiene vista de tabla, leyenda cuando hay dos o más series, y navegación por teclado. El tooltip nunca es la única forma de leer un dato.
 - **Estilos de las demos.** Los elementos se crean desde JavaScript, así que sus estilos son globales (`demos.css` o `<style is:global>`), no estilos de componente. Por lo mismo, **los nombres de clase y los atributos `data-` del sitio no deben repetir los de una demo**: la agenda usa `.tablero` y `data-cuenta`, y por eso el tablero de la portada se llama `.banco` y las cifras que suben, `data-sube`.
 - **Banco de pruebas (2026-12-25).** Es el concepto visual del sitio: la portada es un tablero dibujado en un lienzo con datos generados de una semilla visible, rodeado de anillos de rayas que giran y que la sonda (o el clic sostenido) convierte en valores, cada tarjeta lleva una miniatura hecha con los datos de su demo, una línea punteada une las tarjetas al bajar, cada caso abre con su línea de arranque, el flujo de trabajo se explica con cubos que caen enteros y con peso (los tiempos de cada figura se calculan en `FiguraCubos.astro`) y la trayectoria es una gráfica de ramas. La regla es una sola: **el estado de reposo es el completo.** El script en `<head>` pone `con-js` en `<html>`; cada módulo agrega después la clase que hace entrar su pieza. Sin JavaScript o con movimiento reducido, todo se ve terminado y quieto.
+- **Fragmentos de código y consola (2026-12-26).** Cada caso enseña, debajo de su demo, tres recortes del repositorio que se escriben solos y terminan con la salida que ese código produce de verdad. Los recortes se eligen a mano en `src/data/fragmentos.ts`; un renglón `// …` marca lo omitido y los saltos de línea se pueden acomodar, pero al construir el sitio cada recorte se compara con su archivo (`src/lib/fragmentos.ts`) y **la construcción falla si ya no coincide**. Si cambias el generador o `lib/arranque.ts` y el build se queja, actualiza el recorte: no lo «arregles» aflojando la comprobación. La consola acompaña a la página: a un lado en ventanas de 1440 px o más (la página pasa a dos columnas y el encabezado se ensancha igual; la clase `consola-lateral` la pone un script en línea de `Caso.astro` antes de pintar) y como cajón inferior en las demás. No conoce a las demos: cada demo le avisa lo que pasó con `registrar(etiqueta, texto, tono)` de `src/lib/consola.ts`, con textos en los dos idiomas dentro de su diccionario (`log`). Una demo nueva debe hacer lo mismo en sus controles; los deslizadores avisan al soltarse (`change`), no en cada paso. Sin JavaScript no hay consola y los tres recortes se ven completos, uno debajo del otro.
 - **Transición entre páginas.** `caso.css` activa las transiciones de vista entre documentos y la miniatura de la tarjeta lleva el mismo `view-transition-name` que la de la cabecera del caso. Es una mejora progresiva: donde el navegador no la tiene, la página cambia como siempre.
 
 ## 6. Los datos simulados

@@ -654,6 +654,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/agenda.json';
+  import { registrar } from '../../lib/consola';
   import { html } from '../../lib/graficas';
 
   type Guion = { llega: number; entra: number; sale: number; paga: number | null } | { noAsiste: true } | null;
@@ -692,6 +693,20 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        reloj: 'reloj',
+        cita: 'cita',
+        qr: 'llegada',
+        corre: (h: string) => `el día corre desde las ${h}`,
+        pausa: (h: string) => `en pausa a las ${h}`,
+        salto: (h: string) => `a las ${h}`,
+        inicio: 'día restablecido',
+        elegida: (p: string, h: string, d: string) => `${p} · ${h} · ${d}`,
+        accion: (p: string, a: string) => `${p}: ${a}`,
+        sinCita: 'ese número no tiene cita pendiente hoy',
+        encontrada: (p: string, h: string) => `${p}, cita de las ${h}: falta confirmar`,
+        llego: (p: string, h: string) => `${p} avisó su llegada a las ${h}`,
+      },
       estados: {
         futura: 'Sin confirmar',
         confirmada: 'Confirmada',
@@ -747,6 +762,20 @@ const t = {
       qrOtro: 'De acuerdo. Por favor pase a recepción.',
     },
     en: {
+      log: {
+        reloj: 'clock',
+        cita: 'appointment',
+        qr: 'check-in',
+        corre: (h: string) => `the day runs from ${h}`,
+        pausa: (h: string) => `paused at ${h}`,
+        salto: (h: string) => `at ${h}`,
+        inicio: 'day reset',
+        elegida: (p: string, h: string, d: string) => `${p} · ${h} · ${d}`,
+        accion: (p: string, a: string) => `${p}: ${a}`,
+        sinCita: 'no pending appointment today for that number',
+        encontrada: (p: string, h: string) => `${p}, ${h} appointment: confirmation pending`,
+        llego: (p: string, h: string) => `${p} checked in at ${h}`,
+      },
       estados: {
         futura: 'Unconfirmed',
         confirmada: 'Confirmed',
@@ -1098,6 +1127,7 @@ const t = {
         b.type = 'button';
         b.addEventListener('click', () => {
           aplicar(tomar(c));
+          registrar(X.log.cita, X.log.accion(c.pac, texto.toLowerCase()));
           firmaDetalle = '';
           pintar();
         });
@@ -1125,6 +1155,7 @@ const t = {
         b.type = 'button';
         b.addEventListener('click', () => {
           manual.delete(c.id);
+          registrar(X.log.cita, X.log.accion(c.pac, X.acciones.deshacer.toLowerCase()));
           firmaDetalle = '';
           pintar();
         });
@@ -1136,6 +1167,8 @@ const t = {
       firmaDetalle = '';
       pintar();
       if (seleccion === null) return;
+      const elegida = citas.find((c) => c.id === id);
+      if (elegida) registrar(X.log.cita, X.log.elegida(elegida.pac, hora(elegida.ini), docCorto(elegida.doc)));
       if (desdeRiel) bloques.get(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
       else if (window.matchMedia('(max-width: 980px)').matches) detalleEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -1155,9 +1188,14 @@ const t = {
     };
 
     play.addEventListener('click', () => {
-      if (reloj) return detener();
+      if (reloj) {
+        detener();
+        registrar(X.log.reloj, X.log.pausa(hora(T)));
+        return;
+      }
       if (T >= cierre) T = apertura;
       play.textContent = X.pausar;
+      registrar(X.log.reloj, X.log.corre(hora(T)));
       reloj = window.setInterval(() => {
         T = Math.min(cierre, T + 2);
         pintar();
@@ -1169,6 +1207,8 @@ const t = {
       T = Number(slider.value);
       pintar();
     });
+    // A la consola solo va la hora en que se suelta el control.
+    slider.addEventListener('change', () => registrar(X.log.reloj, X.log.salto(hora(T))));
     raiz.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => {
       b.textContent = hora(Number(b.dataset.ir));
       b.addEventListener('click', () => {
@@ -1176,6 +1216,7 @@ const t = {
         T = Number(b.dataset.ir);
         pintar();
         centrar(true);
+        registrar(X.log.reloj, X.log.salto(hora(T)));
       });
     });
     raiz.querySelector('[data-restablecer]')!.addEventListener('click', () => {
@@ -1187,6 +1228,7 @@ const t = {
       firmas.clear();
       pintar();
       centrar(true);
+      registrar(X.log.reloj, X.log.inicio);
     });
 
     // ------------------------------------------------------ llegada QR
@@ -1226,8 +1268,10 @@ const t = {
         .sort((a, b) => a.ini - b.ini)[0];
       if (!c) {
         html('p', '', X.qrNoEncontrado, mensaje);
+        registrar(X.log.qr, X.log.sinCita, 'aviso');
         return;
       }
+      registrar(X.log.qr, X.log.encontrada(c.pac, hora(c.ini)));
       html('p', 'telefono__pregunta', X.qrPregunta(c.pac, hora(c.ini), docCorto(c.doc)), mensaje);
       const acciones = html('div', 'telefono__acciones', undefined, mensaje);
       const si = html('button', 'accion accion--principal', X.qrSi, acciones);
@@ -1244,6 +1288,7 @@ const t = {
         entrada.value = '';
         mensaje.replaceChildren();
         html('p', 'telefono__listo', X.qrListo, mensaje);
+        registrar(X.log.qr, X.log.llego(c.pac, hora(T)), 'ok');
       });
       no.addEventListener('click', () => {
         mensaje.replaceChildren();

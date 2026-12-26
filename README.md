@@ -72,6 +72,8 @@ cifras de las demás.
 | Miniatura de cada tarjeta | `src/lib/miniaturas.ts` (geometría) y `src/styles/piezas.css` (animación) |
 | Figuras de cubos del flujo de trabajo (y el reparto de tiempos de su caída) | `src/components/FiguraCubos.astro`, `src/styles/enfoque.css` |
 | Línea de «Banco de pruebas» de cada caso | `src/lib/arranque.ts` |
+| Recortes de código de cada caso («De dónde salen estos datos») | `src/data/fragmentos.ts`; se comparan con su archivo al construir |
+| Consola de la página de caso | `src/components/Consola.astro` y `src/scripts/consola.ts`; cada demo le escribe con `registrar` de `src/lib/consola.ts` |
 | Colores, tipografía, espaciado | `src/styles/global.css` (tokens al inicio) |
 | Demos | `src/components/demos/` |
 
@@ -86,7 +88,8 @@ scripts/generar-datos.mjs   datos simulados de todas las demos
 src/
   casos/{es,en}/            caso largo de cada proyecto, en Markdown
   components/               encabezado, portada, tarjetas y sus miniaturas,
-                            página de caso, flujo, figuras de cubos, cierre
+                            página de caso, fragmentos de código, consola,
+                            flujo, figuras de cubos, cierre
   components/demos/         farmacia (+ pruebas), agenda, infraestructura,
                             miRNA, código postal, transcriptor, control de proceso,
                             colposcopía, servicio en campo
@@ -94,10 +97,11 @@ src/
   i18n/                     idiomas y rutas
   lib/graficas.ts           primitivas de gráficas (líneas, barras, calor, dispersión)
   lib/                      además: tablero de la portada, miniaturas, azar con
-                            semilla y utilidades de pantalla
+                            semilla, utilidades de pantalla, y el resaltado y la
+                            comprobación de los recortes de código
   pages/                    /  |  /proyectos/…  |  /en/  |  /en/projects/…
   scripts/                  movimiento de cada parte: base, portada, proyectos,
-                            caso, enfoque y trayectoria
+                            caso, fragmentos, consola, enfoque y trayectoria
   styles/                   tokens y estilos globales; un archivo por parte
                             del banco de pruebas
 wrangler.jsonc              configuración del Worker (publica dist/)
@@ -128,6 +132,13 @@ mantener presionado extiende la medición a todo el giro hasta soltar (en
 pantalla táctil, un toque manda un solo pulso). En el flujo de trabajo, cada
 cubo cae entero: la opacidad va en sus caras y nunca en el cubo, porque ahí lo
 aplanaría y se vería caer como una hoja.
+
+En cada caso, tres recortes del código de este repositorio se escriben solos
+al entrar en pantalla y terminan con la salida real de ese código. No son
+decorado: al construir el sitio se comparan con su archivo y, si ya no
+coinciden, la construcción falla. Una consola acompaña a la página (a un lado
+en pantallas anchas, como cajón inferior en las demás) y anota lo que pasa:
+el arranque, cada cambio en la demo y la salida de cada recorte.
 
 ## Publicar
 

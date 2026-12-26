@@ -1,0 +1,679 @@
+/* =====================================================================
+   Banco de pruebas en la página de caso: los fragmentos de código que se
+   escriben solos (src/components/Fragmentos.astro) y la consola que anota
+   lo que pasa en la página (src/components/Consola.astro).
+
+   Las dos piezas son ventanas oscuras en los dos temas, como una terminal.
+   El estado de reposo es el completo: sin JavaScript los fragmentos están
+   escritos y la consola no existe; el tecleo solo corre cuando
+   src/scripts/fragmentos.ts pone su clase, y nunca con movimiento reducido.
+   ===================================================================== */
+.fragmento,
+.consola {
+  --v-fondo: #1f1f1d;
+  --v-barra: #2a2a28;
+  --v-linea: #3d3c38;
+  --v-tinta: #f1efe8;
+  --v-tinta-2: #c9c6bc;
+  --v-apagado: #a09d94;
+  --v-verde: #5dcaa5;
+  --v-pieza: #9fe1cb;
+  --v-ambar: #f2c46d;
+  --v-naranja: #f0a070;
+  --v-azul: #8dbbf1;
+  --v-rojo: #f39a8f;
+}
+
+/* ----- La hoja del caso y su consola -----
+   En pantallas anchas la consola va a un lado: la página se acomoda en dos
+   columnas y el encabezado se ensancha lo mismo, para que las orillas sigan
+   alineadas. La clase la pone un script en línea antes de pintar (Caso.astro)
+   y la mantiene consola.ts; sin ella, la página es la de siempre. */
+@media (min-width: 1440px) {
+  .consola-lateral .caso-plano {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 22vw, 340px);
+    column-gap: 28px;
+    align-items: start;
+    width: 100%;
+    max-width: calc(var(--contenedor) + 368px);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .consola-lateral .caso-plano__hoja > .contenedor {
+    max-width: none;
+    padding-inline: 0;
+  }
+  .consola-lateral .encabezado > .contenedor {
+    max-width: calc(var(--contenedor) + 368px);
+  }
+}
+
+/* ----- Fragmentos de código ----- */
+.caso-fragmentos {
+  padding-block: clamp(40px, 6vw, 72px) 0;
+}
+
+.fragmentos {
+  display: grid;
+  gap: 22px;
+}
+.fragmentos__cab {
+  display: grid;
+  gap: 8px;
+}
+.fragmentos__titulo {
+  font-family: var(--font-titulos);
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.fragmentos__bajada {
+  max-width: 68ch;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.fragmentos__cuerpo {
+  display: grid;
+  gap: 16px;
+}
+.fragmentos__pasos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fragmentos__paso {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 4px 10px;
+  height: 100%;
+  padding: 13px 14px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.fragmentos__paso:hover {
+  border-color: var(--verde);
+}
+.fragmentos__num {
+  padding-top: 0.2em;
+  color: var(--muted);
+  font-family: var(--font-etiqueta);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+.fragmentos__paso strong {
+  font-family: var(--font-titulos);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.fragmentos__nota {
+  grid-column: 2;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.fragmentos__ventanas {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Con JavaScript los tres pasos son pestañas y solo se ve una ventana. */
+.fragmentos--pestanas .fragmentos__cuerpo {
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.fragmentos--pestanas .fragmentos__pasos {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fragmentos--pestanas .fragmentos__paso {
+  cursor: pointer;
+}
+.fragmentos--pestanas .fragmentos__paso[aria-selected='true'] {
+  border-color: var(--verde);
+  background: var(--accent-soft);
+}
+.fragmentos--pestanas .fragmentos__paso[aria-selected='true'] .fragmentos__num {
+  color: var(--accent);
+}
+.fragmentos--pestanas .fragmento__codigo {
+  /* Las tres ventanas miden lo mismo: cambiar de paso no mueve la página. */
+  min-height: calc(var(--renglones) * 1.65em + 30px);
+}
+
+@media (max-width: 860px) {
+  .fragmentos__pasos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fragmentos--pestanas .fragmentos__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .fragmentos--pestanas .fragmentos__pasos {
+    gap: 6px;
+  }
+  /* En pestañas y con poco ancho, solo el paso elegido lleva su explicación. */
+  .fragmentos--pestanas .fragmentos__paso {
+    padding: 10px 12px;
+  }
+  .fragmentos--pestanas .fragmentos__paso:not([aria-selected='true']) .fragmentos__nota {
+    display: none;
+  }
+}
+
+/* La ventana */
+.fragmento {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--v-linea);
+  border-radius: var(--radius);
+  background: var(--v-fondo);
+  box-shadow: var(--shadow);
+  color: var(--v-tinta);
+}
+.fragmento__barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--v-linea);
+  background: var(--v-barra);
+  color: var(--v-tinta-2);
+  font-family: var(--font-etiqueta);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+.fragmento__luces,
+.consola__luces {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+}
+.fragmento__luces i,
+.consola__luces i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #55534d;
+}
+.fragmento__luces i:first-child,
+.consola__luces i:first-child {
+  background: var(--v-verde);
+}
+.fragmento__archivo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fragmento__estado {
+  flex: none;
+  color: var(--v-verde);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fragmento__estado:empty {
+  display: none;
+}
+.fragmento__estado[data-fragmento-estado='escribiendo'] {
+  color: var(--v-ambar);
+}
+.fragmento__accion,
+.consola__boton {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid var(--v-linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--v-tinta-2);
+  font: inherit;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fragmento__accion:hover,
+.consola__boton:hover {
+  border-color: var(--v-verde);
+  color: var(--v-tinta);
+}
+.fragmento :focus-visible,
+.consola :focus-visible {
+  outline-color: var(--v-verde);
+}
+
+.fragmento__codigo {
+  padding: 14px 16px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  scrollbar-width: thin;
+  scrollbar-color: #55534d transparent;
+}
+.fragmento__codigo:focus-visible {
+  outline-offset: -3px;
+}
+.fragmento__codigo code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font: inherit;
+}
+.fragmento__ln {
+  display: block;
+  min-height: 1.65em;
+  /* La sangría va en el relleno: así el tecleo empieza en la primera letra. */
+  padding-left: calc(var(--s, 0) * 1ch);
+}
+.fragmento__texto {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: pre;
+}
+.fr-com {
+  color: var(--v-apagado);
+}
+.fr-cad {
+  color: var(--v-ambar);
+}
+.fr-num {
+  color: var(--v-naranja);
+}
+.fr-clave {
+  color: var(--v-pieza);
+}
+.fr-fn {
+  color: var(--v-azul);
+}
+
+.fragmento__salida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px dashed var(--v-linea);
+  color: var(--v-pieza);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.fragmento__salida-etq {
+  color: var(--v-apagado);
+  font-family: var(--font-etiqueta);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+  .fragmento__codigo {
+    padding-inline: 12px;
+    font-size: 0.72rem;
+  }
+  .fragmento__salida {
+    padding-inline: 12px;
+  }
+  .fragmento__estado {
+    display: none;
+  }
+}
+
+/* El tecleo. Cada renglón crece letra por letra (--m pasos de 1ch: sus letras
+   más el cursor) después de esperar su turno (--d). El cursor es el último
+   ch de la caja y solo se ve mientras su renglón se escribe. */
+@keyframes fragmento-escribe {
+  from {
+    width: 0;
+  }
+}
+@keyframes fragmento-cursor {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fragmento-salida {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes consola-parpadea {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes consola-entra {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Antes de escribirse espera en blanco: así no se ve escrito, borrado y vuelto a escribir. */
+  .fragmento--espera .fragmento__texto,
+  .fragmento--espera .fragmento__salida > *,
+  .fragmento--escribe .fragmento__salida > * {
+    visibility: hidden;
+  }
+  .fragmento--escribe .fragmento__texto {
+    width: calc(var(--m) * 1ch);
+    overflow: hidden;
+    animation: fragmento-escribe var(--t) steps(var(--m), end) var(--d) both;
+  }
+  .fragmento--escribe .fragmento__texto::after {
+    content: '';
+    position: absolute;
+    top: 0.2em;
+    right: 0;
+    bottom: 0.2em;
+    width: 1ch;
+    background: var(--v-verde);
+    opacity: 0;
+    animation: fragmento-cursor var(--t) linear var(--d);
+  }
+  .fragmento--escrito .fragmento__salida > * {
+    animation: fragmento-salida 0.35s ease both;
+  }
+  .fragmento__estado[data-fragmento-estado='escribiendo']::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 0.95em;
+    margin-left: 0.5em;
+    vertical-align: -0.12em;
+    background: currentColor;
+    animation: consola-parpadea 0.9s steps(1) infinite;
+  }
+}
+
+/* ----- Consola -----
+   Por omisión es un cajón pegado abajo a la derecha: cerrado enseña la última
+   línea y se abre al tocarlo. Con .consola-lateral (pantallas anchas) es una
+   columna que se queda a la vista junto a la página. */
+.consola {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  width: min(460px, calc(100vw - 32px));
+  color: var(--v-tinta);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+/* Al final de la página se aparta para no tapar el cierre. */
+.consola--fuera {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(18px);
+}
+.consola__caja {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--v-linea);
+  border-radius: var(--radius);
+  background: var(--v-fondo);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    0 14px 34px rgba(0, 0, 0, 0.26);
+}
+.consola__cab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 10px 4px 4px;
+  background: var(--v-barra);
+  font-family: var(--font-etiqueta);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+.consola__asa {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.consola__titulo {
+  flex: none;
+  color: var(--v-tinta-2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.consola__ultima {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--v-apagado);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.consola__nuevas {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--v-verde);
+  color: #10261f;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  text-align: center;
+}
+.consola__flecha {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--v-tinta-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+.consola--abierta .consola__flecha {
+  transform: rotate(180deg);
+}
+.consola__cuerpo {
+  display: flex;
+  flex: none;
+  /* Al revés: el fondo de la bitácora es el punto fijo, lo nuevo no la brinca. */
+  flex-direction: column-reverse;
+  height: min(44vh, 300px);
+  min-height: 0;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border-top: 1px solid var(--v-linea);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #55534d transparent;
+}
+.consola__cuerpo:focus-visible {
+  outline-offset: -3px;
+}
+.consola__lineas {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.consola__linea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 9px;
+}
+.consola__linea time {
+  color: #8a877f;
+}
+.consola__linea p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--v-tinta-2);
+}
+.consola__etq {
+  margin-right: 0.6em;
+  color: var(--v-azul);
+}
+.consola__linea--ok p {
+  color: var(--v-pieza);
+}
+.consola__linea--aviso p {
+  color: var(--v-ambar);
+}
+.consola__linea--mal p {
+  color: var(--v-rojo);
+}
+.consola__linea--salida p {
+  color: var(--v-tinta);
+}
+.consola__linea--salida .consola__etq {
+  color: var(--v-verde);
+}
+.consola__pie {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--v-linea);
+  color: #8a877f;
+}
+.consola__signo {
+  color: var(--v-verde);
+}
+.consola__cursor {
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--v-verde);
+}
+
+/* Cajón cerrado: solo la barra. */
+.consola:not(.consola--abierta) .consola__cuerpo,
+.consola:not(.consola--abierta) .consola__pie,
+.consola:not(.consola--abierta) .consola__boton {
+  display: none;
+}
+.consola--abierta .consola__ultima,
+.consola--abierta .consola__nuevas {
+  display: none;
+}
+.consola--abierta .consola__titulo {
+  flex: 1;
+}
+/* Ocultar es de la consola lateral; al cajón lo cierra su propia barra. */
+.consola [data-consola-ocultar] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .consola {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+  }
+}
+
+@media (min-width: 1440px) {
+  .consola-lateral .consola {
+    position: sticky;
+    top: 84px;
+    right: auto;
+    bottom: auto;
+    z-index: 2;
+    width: auto;
+    height: min(calc(100vh - 104px), 720px);
+    /* Arriba se alinea con la cabecera del caso; abajo no llega a tocar el pie. */
+    margin-block: clamp(32px, 6vw, 72px) 40px;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .consola-lateral .consola .consola__cuerpo {
+    display: flex;
+    flex: 1;
+    height: auto;
+  }
+  .consola-lateral .consola .consola__pie {
+    display: flex;
+  }
+  .consola-lateral .consola .consola__boton {
+    display: inline-block;
+  }
+  .consola-lateral .consola .consola__asa {
+    cursor: default;
+  }
+  .consola-lateral .consola .consola__titulo {
+    flex: 1;
+  }
+  .consola-lateral .consola .consola__ultima,
+  .consola-lateral .consola .consola__nuevas,
+  .consola-lateral .consola .consola__flecha {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consola__linea {
+    animation: consola-entra 0.25s ease both;
+  }
+  .consola__cursor {
+    animation: consola-parpadea 1.1s steps(1) infinite;
+  }
+}
+
+@media print {
+  .consola {
+    display: none !important;
+  }
+  .fragmento {
+    break-inside: avoid;
+  }
+}

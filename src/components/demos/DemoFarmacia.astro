@@ -107,6 +107,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/farmacia.json';
+  import { registrar } from '../../lib/consola';
   import {
     barrasAgrupadas,
     barrasH,
@@ -131,6 +132,12 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        tablero: 'tablero',
+        periodo: 'periodo',
+        ejecutivo: (p: string, t: string, v: string) => `${p}: ${t} tickets, venta de ${v}`,
+        operativo: (n: string, de: string, v: string) => `operativo: ${n} de ${de} lotes en riesgo de caducar, ${v} a costo`,
+      },
       venta: 'Venta',
       utilidad: 'Utilidad',
       margen: 'Margen',
@@ -192,6 +199,12 @@ const t = {
       descRiesgo: 'Gráfica de dispersión de cobertura contra caducidad por lote. La vista de tabla tiene los lotes en riesgo.',
     },
     en: {
+      log: {
+        tablero: 'dashboard',
+        periodo: 'period',
+        ejecutivo: (p: string, t: string, v: string) => `${p}: ${t} transactions, ${v} in sales`,
+        operativo: (n: string, de: string, v: string) => `operations: ${n} of ${de} lots at risk of expiring, ${v} at cost`,
+      },
       venta: 'Revenue',
       utilidad: 'Gross profit',
       margen: 'Gross margin',
@@ -280,6 +293,10 @@ const t = {
       b.addEventListener('click', () => {
         pestanas.forEach((o) => o.setAttribute('aria-selected', String(o === b)));
         raiz.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+        if (b.dataset.tab === 'operativo') {
+          const k = datos.operativo.kpis;
+          registrar(T.log.tablero, T.log.operativo(f.entero(k.lotesRiesgo), f.entero(k.lotesRevisados), f.moneda(k.valorRiesgo)), 'aviso');
+        } else anotarPeriodo(T.log.tablero);
       }),
     );
 
@@ -294,6 +311,11 @@ const t = {
     const notaGenpat = raiz.querySelector<HTMLElement>('[data-nota-genpat]')!;
 
     const actual = () => datos.periodos[periodo];
+    /** El periodo que se ve, a la consola de la página. */
+    const anotarPeriodo = (etq: string) => {
+      const p = actual();
+      registrar(etq, T.log.ejecutivo(p[lang], f.entero(p.kpis.tickets), f.moneda(p.kpis.venta)));
+    };
 
     const serie = alRedimensionar(gSerie.lienzo, (ancho) => {
       const p = actual();
@@ -483,6 +505,7 @@ const t = {
         periodo = b.dataset.periodo as ClavePeriodo;
         todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
         pintarEjecutivo();
+        anotarPeriodo(T.log.periodo);
       }),
     );
 

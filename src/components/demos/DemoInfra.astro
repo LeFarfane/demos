@@ -149,6 +149,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/infra.json';
+  import { registrar } from '../../lib/consola';
   import { alRedimensionar, formateadores, html, leyenda, svg, tablaDatos, tarjeta, type Idioma } from '../../lib/graficas';
 
   type Noche = [string, string, number, number, number[]]; // fecha, estado, total, etapa que falló, duraciones
@@ -158,6 +159,7 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: { noche: 'noche', causa: 'causa' },
       ok: 'Terminó a tiempo',
       tarde: 'Terminó tarde',
       fallo: 'No terminó',
@@ -185,6 +187,7 @@ const t = {
       manana: 'A la mañana siguiente los tableros muestran los datos de antier, con el aviso de que la última carga no corrió.',
     },
     en: {
+      log: { noche: 'night', causa: 'cause' },
       ok: 'Finished on time',
       tarde: 'Finished late',
       fallo: 'Never finished',
@@ -247,6 +250,14 @@ const t = {
       html('span', 'cifra__delta', sub, c);
     }
 
+    /** La noche elegida, a la consola de la página: su estado y, si se cayó, por qué. */
+    function anotar() {
+      const n = NOCHES[elegida];
+      const estado = n[1] as Estado;
+      registrar(T.log.noche, `${fechaLarga(n[0])} · ${T[estado].toLowerCase()} · ${duracion(n[2])}`, estado === 'ok' ? 'ok' : estado === 'tarde' ? 'aviso' : 'mal');
+      if (n[3] >= 0) registrar(T.log.causa, `${ETAPAS[n[3]][lang]}: ${datos.causas[ETAPAS[n[3]].id as keyof typeof datos.causas][lang]}`, 'mal');
+    }
+
     // ---------------------------------------------------- el calendario
     function pintarCalendario() {
       gNoches.lienzo.replaceChildren();
@@ -267,6 +278,7 @@ const t = {
           elegida = i;
           pintarCalendario();
           pintarNoche();
+          anotar();
         });
       });
 
@@ -371,6 +383,7 @@ const t = {
         }
         pintarCalendario();
         pintarNoche();
+        anotar();
       }),
     );
 

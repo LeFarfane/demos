@@ -89,6 +89,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/codigopostal.json';
+  import { registrar } from '../../lib/consola';
   import { alRedimensionar, dispersion, formateadores, graficaLineas, html, leyenda, svg, tablaDatos, tarjeta, type Idioma } from '../../lib/graficas';
 
   type Punto = [number, number, number, number]; // x, y, zona real, zona del servicio
@@ -103,6 +104,10 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        etq: 'votación',
+        voto: (r: number, u: number, c: number, i: number, e: number) => `radio ${r} · acuerdo ≥ ${u} % → ${c} corregidas, ${i} a revisión, ${e} mal`,
+      },
       correcto: 'Ya venía bien',
       corregido: 'Corregido por los vecinos',
       incierto: 'Sin acuerdo: a revisión',
@@ -128,6 +133,10 @@ const t = {
       ejeUmbral: 'Umbral de acuerdo',
     },
     en: {
+      log: {
+        etq: 'vote',
+        voto: (r: number, u: number, c: number, i: number, e: number) => `radius ${r} · agreement ≥ ${u}% → ${c} corrected, ${i} for review, ${e} wrong`,
+      },
       correcto: 'Correct as returned',
       corregido: 'Corrected by neighbors',
       incierto: 'No agreement: flagged',
@@ -368,6 +377,13 @@ const t = {
           todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
           alCambiar(b.dataset.radio ?? b.dataset.umbral ?? '');
           pintar();
+          const estados = resolver(radio, umbral);
+          const cuantos = (e: Estado) => estados.filter((x) => x === e).length;
+          registrar(
+            T.log.etq,
+            T.log.voto(radio, Math.round(umbral * 100), cuantos('corregido'), cuantos('incierto'), cuantos('errado')),
+            cuantos('errado') < erroresServicio ? 'ok' : 'aviso',
+          );
         }),
       );
     grupo('[data-radio]', (v) => (radio = Number(v)));

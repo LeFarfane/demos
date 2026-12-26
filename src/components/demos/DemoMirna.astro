@@ -96,6 +96,7 @@ const t = {
 
 <script>
   import datos from '../../data/demo/mirna.json';
+  import { registrar } from '../../lib/consola';
   import { alRedimensionar, dispersion, formateadores, html, leyenda, svg, tablaDatos, tarjeta, ticksDesdeCero, type Idioma } from '../../lib/graficas';
 
   type Fila = [string, number, number, number]; // id, log2FC, padj, baseMean
@@ -105,6 +106,10 @@ const t = {
 
   const TEXTOS = {
     es: {
+      log: {
+        etq: 'filtro',
+        filtro: (c: string, p: number, u: number, s: number, b: number) => `conjunto ${c} · padj ≤ ${p} · |log2FC| ≥ ${u} → ${s} suben, ${b} bajan`,
+      },
       detectados: 'miRNAs detectados',
       detectadosSub: 'tras el filtro RPM ≥ 100',
       suben: 'Suben',
@@ -125,6 +130,10 @@ const t = {
       vacio: 'Ningún miRNA pasa los umbrales en al menos dos conjuntos.',
     },
     en: {
+      log: {
+        etq: 'filter',
+        filtro: (c: string, p: number, u: number, s: number, b: number) => `dataset ${c} · padj ≤ ${p} · |log2FC| ≥ ${u} → ${s} up, ${b} down`,
+      },
       detectados: 'miRNAs detected',
       detectadosSub: 'after the RPM ≥ 100 filter',
       suben: 'Upregulated',
@@ -279,6 +288,9 @@ const t = {
           todos.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
           alCambiar(b.dataset.conjunto ?? b.dataset.corte ?? b.dataset.umbral ?? '');
           pintar();
+          const clases = filas().map(clase);
+          const cuantos = (c: Clase) => clases.filter((x) => x === c).length;
+          registrar(T.log.etq, T.log.filtro(conjunto, corte, umbral, cuantos('sube'), cuantos('baja')));
         }),
       );
     grupo('[data-conjunto]', (v) => (conjunto = v));
