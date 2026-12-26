@@ -16,6 +16,10 @@
 /* ----- Figuras de cubos ----- */
 .cubos {
   --u: 27px;
+  /* Qué tan redondas son las esquinas de un cubo, y lo poco que se redondea una cara donde se
+     junta con otra (ver .cubo__cara). */
+  --redondo: 4.5px;
+  --junta: 0.8px;
   --c-arriba: #9fe1cb;
   --c-frente: #5dcaa5;
   --c-lado: #1d9e75;
@@ -106,16 +110,29 @@
   border: 0.5px solid rgb(0 0 0 / 0.22);
   opacity: var(--cubo-ve, 1);
 }
+/* Esquinas redondeadas. El cubo se ve como un hexágono y cada una de sus seis puntas se redondea
+   en la cara, o las dos caras, que la forman:
+     - donde la punta es de una sola cara, la esquina va redonda pareja (--redondo);
+     - donde se juntan dos caras, cada una se redondea a lo largo de la orilla de afuera y casi
+       nada (--junta) a lo largo de la arista que comparten: así la silueta gira suave y entre
+       las dos caras no queda una muesca;
+     - la esquina del centro, donde se juntan las tres, se queda recta: redondeada abriría un
+       hueco por el que se vería el fondo.
+   Cada border-radius va en el orden de CSS (arriba-izquierda, arriba-derecha, abajo-derecha,
+   abajo-izquierda), primero los radios horizontales y, tras la diagonal, los verticales. */
 .cubo__cara--arriba {
+  border-radius: var(--redondo) var(--redondo) 0 var(--junta) / var(--redondo) var(--junta) 0 var(--redondo);
   background: var(--c-arriba);
   transform: translateZ(var(--u));
 }
 .cubo__cara--frente {
+  border-radius: var(--junta) 0 var(--redondo) var(--redondo) / var(--redondo) 0 var(--junta) var(--redondo);
   background: var(--c-frente);
   transform: rotateX(-90deg);
   transform-origin: 50% 100%;
 }
 .cubo__cara--lado {
+  border-radius: var(--redondo) var(--redondo) var(--junta) 0 / var(--junta) var(--redondo) var(--redondo) 0;
   background: var(--c-lado);
   transform: rotateY(90deg);
   transform-origin: 100% 50%;
@@ -127,11 +144,14 @@
 .cubo__sombra {
   position: absolute;
   inset: 0;
+  border-radius: var(--redondo);
   background: rgb(0 0 0 / 0.42);
   opacity: var(--cubo-sombra, 0);
   transform: translateZ(calc(var(--cubo-sube, 0) * var(--u) * -1 / var(--cubo-alto, 1) + 0.5px));
 }
 .cubo__sombra--encima {
+  /* Con la forma de la cara de arriba, para no asomarse por sus esquinas. */
+  border-radius: var(--redondo) var(--redondo) 0 var(--junta) / var(--redondo) var(--junta) 0 var(--redondo);
   opacity: 0;
   transform: translateZ(calc(var(--u) + 0.5px));
 }
